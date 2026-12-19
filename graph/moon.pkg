@@ -1,0 +1,7 @@
+import {
+  "STW135-2026/moondocklint/ast",
+}
+
+import {
+  "STW135-2026/moondocklint/parser",
+} for "test"
