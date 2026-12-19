@@ -1,6 +1,6 @@
 # 验证记录
 
-本记录对应 `0.1.0` 本地全量复核结果（2026-12-19）。完整验收命令见 [MVP 验收指南](MVP.zh-CN.md)，双平台自动检查与发布包构建见 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)。
+本记录对应 `0.1.0` 本地全量复核与双平台 CI 验证结果（2026-12-19）。完整验收命令见 [MVP 验收指南](MVP.zh-CN.md)，双平台自动检查与发布包构建见 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)。
 
 ## 验证环境
 
@@ -39,8 +39,13 @@ python tools/check_release.py
 | 预编译发布包构建与沙箱校验（`tools/package_release.py` + `tools/check_release.py`） | 通过（`moondocklint-0.1.0-windows-x86_64.zip` 校验 `.sha256`、`BUILD.json` 逐文件哈希、含空格临时目录、空 `PATH` 与无 `MOON_HOME` 环境、`--help`、错误退出码 `1/2` 仅写 `stderr`、演示与缺失程序报错） |
 | 核心分析库覆盖率（`moon test --enable-coverage`） | 核心包 1647 / 2031（**81.1%**），含 `rules/rules.mbt` 97.7%、`cache_rules.mbt` 92.8%、`reliability_rules.mbt` 92.4% |
 
+## GitHub Actions 双平台 CI 验证
+
+- 工作流记录：[MoonBit Checks #2](https://github.com/STW135-2026/moondocklint/actions/runs/50467581499)（commit `ae4989d`，分支 `main`，状态 **Success**，总耗时 `1m 7s`）
+- `verify-and-package (ubuntu-24.04)`：通过（`31s`），在洁净 Linux 环境完成全目标检查与测试（33/33）、14 项集成测试、MVP 演示、源码包独立消费校验，以及 Linux x86_64 预编译发布包打包与沙箱校验，已上传产物 `moondocklint-ubuntu-24.04`（`624 KB`）
+- `verify-and-package (windows-2025)`：通过（`1m 5s`），在洁净 Windows 环境完成全部同口径校验与 Windows x86_64 预编译发布包打包校验，已上传产物 `moondocklint-windows-2025`（`415 KB`）
+
 ## 尚需外部验证的事项
 
-- GitHub Actions 双平台 CI（`ubuntu-24.04` 与 `windows-2025`）及 Linux 预编译包需推送公开仓库后以对应 commit 的 Actions 记录为准；
 - 发布至 Mooncakes 后需补充运行 `python tools/check_module.py --registry` 验证在线包安装；
 - 暂未与真实 `hadolint` 命令行在大规模公开 Dockerfile 语料库上逐条对拍。
