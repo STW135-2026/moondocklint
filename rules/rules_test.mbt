@@ -1,0 +1,189 @@
+///|
+fn lint_ids(src : String) -> Array[String] {
+  let df = @parser.parse(src)
+  let g = @graph.analyze(df)
+  let diags = @rules.check(df, g, @ast.LintConfig::default())
+  let ids : Array[String] = []
+  for d in diags {
+    ids.push(d.rule_id)
+  }
+  ids
+}
+
+///|
+fn has_id(ids : Array[String], target : String) -> Bool {
+  for id in ids {
+    if id == target {
+      return true
+    }
+  }
+  false
+}
+
+///|
+test "security rules MDL001-MDL009 detect issues accurately" {
+  let src =
+    #|FROM ubuntu:latest
+    #|ENV DB_PASSWORD=supersecret123
+    #|ADD app.py /app/
+    #|RUN curl -sSL https://example.com/install.sh | bash
+    #|RUN sudo apt-get update
+    #|RUN chmod 777 /app
+    #|EXPOSE 22 99999
+  let ids = lint_ids(src)
+  assert_true(has_id(ids, "MDL001")) // runs as root
+  assert_true(has_id(ids, "MDL002")) // hardcoded secret
+  assert_true(has_id(ids, "MDL003")) // ADD local file
+  assert_true(has_id(ids, "MDL004")) // curl | bash
+  assert_true(has_id(ids, "MDL005")) // sudo
+  assert_true(has_id(ids, "MDL006")) // chmod 777
+  assert_true(has_id(ids, "MDL007")) // missing healthcheck
+  assert_true(has_id(ids, "MDL008")) // ubuntu:latest
+  assert_true(has_id(ids, "MDL009")) // expose 22 / 99999
+}
+
+///|
+test "cache and performance rules MDL010-MDL018 detect issues accurately" {
+  let src =
+    #|FROM node:20-bookworm
+    #|WORKDIR /app
+    #|COPY . .
+    #|RUN npm install
+    #|RUN apt-get update
+    #|RUN apt-get install -y curl
+    #|RUN apk add git
+    #|RUN pip install flask
+    #|RUN yum install -y jq
+  let ids = lint_ids(src)
+  assert_true(has_id(ids, "MDL010")) // COPY . . before npm install
+  assert_true(has_id(ids, "MDL011")) // standalone apt-get update
+  assert_true(has_id(ids, "MDL012")) // missing --no-install-recommends
+  assert_true(has_id(ids, "MDL013")) // missing rm -rf /var/lib/apt/lists/*
+  assert_true(has_id(ids, "MDL014")) // apk add without --no-cache
+  assert_true(has_id(ids, "MDL015")) // pip without --no-cache-dir
+  assert_true(has_id(ids, "MDL016")) // npm install vs npm ci
+  assert_true(has_id(ids, "MDL017")) // consecutive RUN
+  assert_true(has_id(ids, "MDL018")) // yum without clean all
+}
+
+///|
+test "manifest-first COPY avoids false positive on MDL010" {
+  let src =
+    #|FROM node:20-alpine
+    #|WORKDIR /app
+    #|COPY package.json package-lock.json ./
+    #|RUN npm ci
+    #|COPY . .
+    #|USER node
+    #|HEALTHCHECK NONE
+    #|CMD ["node", "server.js"]
+  let ids = lint_ids(src)
+  assert_false(has_id(ids, "MDL010"))
+  assert_false(has_id(ids, "MDL001"))
+  assert_false(has_id(ids, "MDL007"))
+  assert_false(has_id(ids, "MDL016"))
+  assert_eq(ids.length(), 0)
+}
+
+///|
+test "reliability and style rules MDL019-MDL032 detect issues accurately" {
+  let src =
+    #|from alpine:3.20 AS unused_stage
+    #|RUN echo hi
+    #|
+    #|FROM alpine:3.20 AS app
+    #|MAINTAINER Dev <dev@example.com>
+    #|ENV MODE production
+    #|WORKDIR app/sub
+    #|COPY a.txt b.txt /dest
+    #|COPY --from=99 /x /y
+    #|RUN cd /tmp && echo ok | grep ok
+    #|RUN apk add --no-cache curl
+    #|CMD node index.js
+    #|CMD node other.js
+    #|ENTRYPOINT /bin/sh
+    #|ENTRYPOINT /bin/ash
+    #|USER 10001
+    #|HEALTHCHECK NONE
+  let ids = lint_ids(src)
+  assert_true(has_id(ids, "MDL019")) // unused stage
+  assert_true(has_id(ids, "MDL021")) // invalid --from=99
+  assert_true(has_id(ids, "MDL022")) // cd in RUN
+  assert_true(has_id(ids, "MDL023")) // relative WORKDIR
+  assert_true(has_id(ids, "MDL024")) // duplicate CMD
+  assert_true(has_id(ids, "MDL025")) // duplicate ENTRYPOINT
+  assert_true(has_id(ids, "MDL026")) // shell form CMD/ENTRYPOINT
+  assert_true(has_id(ids, "MDL027")) // pipe without pipefail
+  assert_true(has_id(ids, "MDL028")) // MAINTAINER
+  assert_true(has_id(ids, "MDL029")) // legacy ENV
+  assert_true(has_id(ids, "MDL030")) // multi-source COPY without /
+  assert_true(has_id(ids, "MDL031")) // lowercase `from`
+  assert_true(has_id(ids, "MDL032")) // unpinned curl in apk add
+}
+
+///|
+test "inline moondocklint and hadolint ignore comments suppress rules" {
+  let src =
+    #|# hadolint ignore=DL3007
+    #|# moondocklint ignore=MDL001,MDL007
+    #|FROM node:latest
+    #|WORKDIR /app
+    #|# moondocklint ignore=MDL026
+    #|CMD node server.js
+  let ids = lint_ids(src)
+  assert_false(has_id(ids, "MDL008"))
+  assert_false(has_id(ids, "MDL001"))
+  assert_false(has_id(ids, "MDL007"))
+  assert_false(has_id(ids, "MDL026"))
+  assert_eq(ids.length(), 0)
+}
+
+///|
+test "autofix fixes safe rules and reduces diagnostics" {
+  let src =
+    #|from alpine:3.20
+    #|MAINTAINER Alice <alice@example.com>
+    #|ENV APP_ENV prod mode
+    #|WORKDIR /app
+    #|ADD app.js /app/
+    #|COPY a.txt b.txt /app
+    #|RUN apk add curl=8.9.0-r0
+    #|USER 10001
+    #|HEALTHCHECK NONE
+    #|CMD node app.js
+  let df = @parser.parse(src)
+  let fixed = @rules.autofix(df)
+  assert_true(fixed.applied.length() >= 6)
+  assert_true(fixed.fixed_source.contains("FROM alpine:3.20"))
+  assert_true(
+    fixed.fixed_source.contains(
+      "LABEL org.opencontainers.image.authors=\"Alice <alice@example.com>\"",
+    ),
+  )
+  assert_true(fixed.fixed_source.contains("ENV APP_ENV=\"prod mode\""))
+  assert_true(fixed.fixed_source.contains("COPY app.js /app/"))
+  assert_true(fixed.fixed_source.contains("COPY a.txt b.txt /app/"))
+  assert_true(fixed.fixed_source.contains("apk add --no-cache curl=8.9.0-r0"))
+  assert_true(fixed.fixed_source.contains("CMD [\"node\", \"app.js\"]"))
+
+  // Re-linting the fixed Dockerfile should have 0 issues!
+  let after_ids = lint_ids(fixed.fixed_source)
+  assert_eq(after_ids.length(), 0)
+}
+
+///|
+test "distroless nonroot and scratch base images pass cleanly" {
+  let src =
+    #|FROM golang:1.23-alpine AS builder
+    #|WORKDIR /src
+    #|COPY go.mod go.sum ./
+    #|RUN go mod download
+    #|COPY . .
+    #|RUN go build -o /out/server ./cmd/server
+    #|
+    #|FROM gcr.io/distroless/static-debian12:nonroot
+    #|COPY --from=builder /out/server /server
+    #|ENTRYPOINT ["/server"]
+  let ids = lint_ids(src)
+  assert_eq(ids.length(), 0)
+}

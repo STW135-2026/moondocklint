@@ -1,0 +1,54 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "STW135-2026/moondocklint/rules"
+
+import {
+  "STW135-2026/moondocklint/ast",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn all_rules() -> Array[@ast.RuleInfo]
+
+pub fn autofix(@ast.Dockerfile) -> FixResult
+
+pub fn check(@ast.Dockerfile, @ast.StageGraph, @ast.LintConfig) -> Array[@ast.Diagnostic]
+
+pub fn command_text(@ast.CommandForm) -> String
+
+pub fn compute_score(Array[@ast.Diagnostic]) -> (Int32, String)
+
+pub fn contains_word(String, String) -> Bool
+
+pub fn has_single_pipe(String) -> Bool
+
+pub fn is_inst_ignored(@ast.Instruction, String) -> Bool
+
+pub fn normalize_rule_id(String) -> String
+
+pub fn run_cache_rules(@ast.StageGraph, Array[@ast.Diagnostic]) -> Unit
+
+pub fn run_reliability_and_style_rules(@ast.Dockerfile, @ast.StageGraph, Bool, Array[@ast.Diagnostic]) -> Unit
+
+pub fn run_security_rules(@ast.Dockerfile, @ast.StageGraph, Array[@ast.Diagnostic]) -> Unit
+
+pub fn split_shell_segments(String) -> Array[String]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AppliedFix {
+  rule_id : String
+  line : Int32
+  description : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FixResult {
+  fixed_source : String
+  applied : Array[AppliedFix]
+}
+
+// Type aliases
+
+// Traits
