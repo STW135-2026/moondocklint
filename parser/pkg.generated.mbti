@@ -1,0 +1,27 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "STW135-2026/moondocklint/parser"
+
+import {
+  "STW135-2026/moondocklint/ast",
+}
+
+// Values
+pub fn parse(String, source_name? : String) -> @ast.Dockerfile
+
+pub fn parse_exec_array(String) -> Array[String]?
+
+pub fn parse_image_ref(String) -> (String, String?, String?)
+
+pub fn split_lines(String) -> Array[String]
+
+pub fn split_shell_tokens(String) -> Array[String]
+
+pub fn trim_ws(String) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,203 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "STW135-2026/moondocklint/ast"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct BuildStage {
+  index : Int32
+  alias_name : String?
+  from_spec : FromSpec
+  span : Span
+  instructions : Array[Instruction]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Category {
+  Security
+  Performance
+  MultiStage
+  Reliability
+  Style
+}
+pub fn Category::label(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CommandForm {
+  Exec(Array[String])
+  Shell(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CopySpec {
+  from_stage : String?
+  chown : String?
+  chmod : String?
+  link : Bool
+  sources : Array[String]
+  dest : String
+  is_heredoc : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Diagnostic {
+  rule_id : String
+  severity : Severity
+  category : Category
+  span : Span
+  message : String
+  suggestion : String
+  fixable : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Directive {
+  name : String
+  value : String
+  line : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Dockerfile {
+  source_name : String
+  escape_char : Char
+  directives : Array[Directive]
+  instructions : Array[Instruction]
+  lines : Array[String]
+  parse_warnings : Array[Diagnostic]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FromSpec {
+  platform : String?
+  image : String
+  tag : String?
+  digest : String?
+  alias_name : String?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HealthcheckSpec {
+  NoneCheck
+  Cmd(Array[String], CommandForm)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Instruction {
+  keyword : String
+  raw_keyword : String
+  raw_args : String
+  raw_text : String
+  kind : InstructionKind
+  span : Span
+  ignored_rules : Array[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum InstructionKind {
+  From(FromSpec)
+  Run(Array[String], CommandForm)
+  Copy(CopySpec)
+  Add(CopySpec)
+  Env(Array[KeyValue], Bool)
+  Arg(Array[KeyValue])
+  Workdir(String)
+  User(String)
+  Expose(Array[String])
+  Label(Array[KeyValue])
+  Cmd(CommandForm)
+  Entrypoint(CommandForm)
+  Volume(Array[String])
+  Shell(Array[String])
+  Healthcheck(HealthcheckSpec)
+  StopSignal(String)
+  Onbuild(String)
+  Maintainer(String)
+  Unknown(String, String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KeyValue {
+  key : String
+  value : String?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LintConfig {
+  ignored_rules : Array[String]
+  min_severity : Severity
+  strict_pinning : Bool
+}
+pub fn LintConfig::allows(Self, Diagnostic) -> Bool
+pub fn LintConfig::default() -> Self
+pub fn LintConfig::is_ignored(Self, String) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LintResult {
+  dockerfile : Dockerfile
+  graph : StageGraph
+  diagnostics : Array[Diagnostic]
+  score : Int32
+  grade : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RuleInfo {
+  id : String
+  title : String
+  severity : Severity
+  category : Category
+  fixable : Bool
+  hadolint_alias : String?
+  description : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Severity {
+  Error
+  Warning
+  Info
+  Style
+}
+pub fn Severity::from_string(String) -> Self?
+pub fn Severity::label(Self) -> String
+pub fn Severity::rank(Self) -> Int32
+pub fn Severity::sarif_level(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Span {
+  start_line : Int32
+  end_line : Int32
+}
+pub fn Span::range(Int32, Int32) -> Self
+pub fn Span::single(Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StageEdge {
+  provider_stage : Int32
+  consumer_stage : Int32
+  reason : String
+  line : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StageGraph {
+  global_args : Array[Instruction]
+  stages : Array[BuildStage]
+  edges : Array[StageEdge]
+  reachable_stages : Array[Int32]
+  unused_stages : Array[Int32]
+  duplicate_aliases : Array[(String, Int32, Int32)]
+  invalid_from_refs : Array[(Int32, String, Int32)]
+}
+
+// Type aliases
+
+// Traits
