@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoonDockLint — Pure MoonBit Dockerfile Analyzer Playground</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --border: #273449;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --purple: #c084fc;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 22px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.2px;
+    }
+    .badge-moon {
+      font-size: 11px;
+      font-family: var(--mono);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover {
+      background: #273549;
+      border-color: var(--accent);
+    }
+    button.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+      font-weight: 600;
+    }
+    button.primary:hover { background: #0369a1; }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(340px, 1fr) minmax(400px, 1.15fr);
+      gap: 16px;
+      padding: 16px 22px 22px;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .editor-wrap {
+      flex: 1;
+      display: flex;
+      min-height: 460px;
+      background: #090e1a;
+    }
+    .gutter {
+      padding: 12px 10px;
+      text-align: right;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.6;
+      color: #475569;
+      user-select: none;
+      border-right: 1px solid var(--border);
+      min-width: 42px;
+    }
+    textarea {
+      flex: 1;
+      border: 0;
+      outline: 0;
+      resize: none;
+      padding: 12px 14px;
+      background: transparent;
+      color: #f1f5f9;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.6;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+    }
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      background: #0f172a;
+    }
+    .score-pill {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+    }
+    .score-num { font-size: 22px; font-weight: 700; }
+    .grade-A { color: var(--green); }
+    .grade-B { color: var(--accent); }
+    .grade-C { color: var(--yellow); }
+    .grade-D, .grade-F { color: var(--red); }
+    .stat-chip {
+      font-size: 12px;
+      font-family: var(--mono);
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .dag-box {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      background: #0b1220;
+    }
+    .dag-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 8px 12px 0;
+      border-bottom: 1px solid var(--border);
+      background: #0f172a;
+    }
+    .tab {
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 12px;
+      font-size: 12px;
+    }
+    .tab.active {
+      background: var(--panel);
+      color: var(--accent);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+    .tab-body {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      max-height: 460px;
+    }
+    .diag-item {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #0f172a;
+    }
+    .diag-item.sev-error { border-left-color: var(--red); }
+    .diag-item.sev-warning { border-left-color: var(--yellow); }
+    .diag-item.sev-info { border-left-color: var(--accent); }
+    .diag-item.sev-style { border-left-color: var(--purple); }
+    .diag-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .sev-tag {
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    .sev-error .sev-tag { background: rgba(239,68,68,.18); color: #fca5a5; }
+    .sev-warning .sev-tag { background: rgba(245,158,11,.18); color: #fcd34d; }
+    .sev-info .sev-tag { background: rgba(56,189,248,.18); color: #7dd3fc; }
+    .sev-style .sev-tag { background: rgba(192,132,252,.18); color: #d8b4fe; }
+    .fix-tag {
+      background: rgba(34,197,94,.18);
+      color: #86efac;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .diag-msg { font-size: 13px; margin-bottom: 5px; }
+    .diag-hint { font-size: 12px; color: var(--muted); }
+    pre.code-out {
+      margin: 0;
+      padding: 12px;
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .diff-add { color: #4ade80; }
+    .diff-del { color: #f87171; }
+    .diff-hunk { color: #38bdf8; }
+    table.rules-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.rules-tbl th, table.rules-tbl td {
+      text-align: left;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.rules-tbl th { color: var(--muted); font-weight: 600; }
+    .clean-banner {
+      padding: 18px;
+      text-align: center;
+      border: 1px dashed rgba(34,197,94,.5);
+      border-radius: 10px;
+      color: #86efac;
+      background: rgba(34,197,94,.08);
+    }
+    .err-banner {
+      margin: 18px 22px;
+      padding: 14px;
+      border-radius: 10px;
+      background: rgba(239,68,68,.15);
+      border: 1px solid rgba(239,68,68,.4);
+      color: #fecaca;
+      font-size: 13px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>MoonDockLint Playground</h1>
+      <span class="badge-moon">Powered by Pure MoonBit</span>
+    </div>
+    <div class="presets">
+      <span style="font-size:12px;color:var(--muted)">Presets:</span>
+      <button data-demo="multistage">Multi-Stage (Bad)</button>
+      <button data-demo="node">Node.js (Bad)</button>
+      <button data-demo="python">Python (Bad)</button>
+      <button data-demo="good">Go Distroless (Clean)</button>
+      <button id="btn-fix" class="primary">Apply Safe Auto-Fix</button>
+    </div>
+  </header>
+
+  <div id="load-error" class="err-banner"></div>
+
+  <main>
+    <section class="card">
+      <div class="card-head">
+        <span>Dockerfile Editor</span>
+        <span id="line-count" style="font-family:var(--mono);color:var(--muted);font-weight:400">0 lines</span>
+      </div>
+      <div class="editor-wrap">
+        <div id="gutter" class="gutter">1</div>
+        <textarea id="editor" spellcheck="false"></textarea>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="summary-bar">
+        <div class="score-pill">
+          <span style="font-size:12px;color:var(--muted)">Score</span>
+          <span id="score-num" class="score-num">--</span>
+          <span id="grade-badge" style="font-weight:700">--</span>
+        </div>
+        <span id="stat-errors" class="stat-chip">0 errors</span>
+        <span id="stat-warnings" class="stat-chip">0 warnings</span>
+        <span id="stat-info" class="stat-chip">0 info</span>
+        <span id="stat-fixable" class="stat-chip">0 fixable</span>
+      </div>
+
+      <div class="dag-box">
+        <div class="dag-label">Multi-Stage Build Graph (SVG rendered by MoonBit)</div>
+        <div id="dag-svg"></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="diagnostics">Diagnostics</button>
+        <button class="tab" data-tab="diff">Auto-Fix Diff</button>
+        <button class="tab" data-tab="sarif">SARIF 2.1.0</button>
+        <button class="tab" data-tab="markdown">Markdown</button>
+        <button class="tab" data-tab="rules">32 Rules</button>
+      </div>
+      <div id="tab-body" class="tab-body"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    const errBox = document.getElementById('load-error');
+    let mod;
+    try {
+      mod = await import('./moondocklint.mjs');
+    } catch (e) {
+      errBox.style.display = 'block';
+      errBox.innerHTML =
+        'Failed to load <code>./moondocklint.mjs</code>. Browsers block ES module imports over <code>file://</code>. ' +
+        'Serve the <code>web/</code> folder via a local HTTP server (e.g., <code>python -m http.server -d web 8080</code> or <code>npx serve web</code>) or GitHub Pages.';
+      throw e;
+    }
+
+    const editor = document.getElementById('editor');
+    const gutter = document.getElementById('gutter');
+    const lineCountEl = document.getElementById('line-count');
+    const scoreNum = document.getElementById('score-num');
+    const gradeBadge = document.getElementById('grade-badge');
+    const statErrors = document.getElementById('stat-errors');
+    const statWarnings = document.getElementById('stat-warnings');
+    const statInfo = document.getElementById('stat-info');
+    const statFixable = document.getElementById('stat-fixable');
+    const dagSvg = document.getElementById('dag-svg');
+    const tabBody = document.getElementById('tab-body');
+
+    let activeTab = 'diagnostics';
+    let lastReport = null;
+    const allRules = JSON.parse(mod.list_rules_json());
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function updateGutter() {
+      const count = editor.value.split('\n').length;
+      lineCountEl.textContent = `${count} lines`;
+      gutter.textContent = Array.from({ length: count }, (_, i) => i + 1).join('\n');
+    }
+
+    function renderTab() {
+      if (!lastReport) return;
+      const src = editor.value;
+      if (activeTab === 'diagnostics') {
+        if (lastReport.diagnostics.length === 0) {
+          tabBody.innerHTML = '<div class="clean-banner">All checks passed! Zero issues detected.</div>';
+          return;
+        }
+        tabBody.innerHTML = lastReport.diagnostics.map(d => {
+          const loc = d.start_line === d.end_line ? `L${d.start_line}` : `L${d.start_line}-L${d.end_line}`;
+          return `
+            <div class="diag-item sev-${d.severity}">
+              <div class="diag-top">
+                <span class="sev-tag">${d.severity}</span>
+                <strong>${escapeHtml(d.rule_id)}</strong>
+                <span style="color:var(--muted)">(${escapeHtml(d.category)})</span>
+                <span style="color:var(--accent)">${loc}</span>
+                ${d.fixable ? '<span class="fix-tag">auto-fixable</span>' : ''}
+              </div>
+              <div class="diag-msg">${escapeHtml(d.message)}</div>
+              <div class="diag-hint">Hint: ${escapeHtml(d.suggestion)}</div>
+            </div>`;
+        }).join('');
+      } else if (activeTab === 'diff') {
+        const diff = mod.autofix_diff(src, 'Dockerfile');
+        const html = diff.split('\n').map(line => {
+          const esc = escapeHtml(line);
+          if (line.startsWith('+') && !line.startsWith('+++')) return `<span class="diff-add">${esc}</span>`;
+          if (line.startsWith('-') && !line.startsWith('---')) return `<span class="diff-del">${esc}</span>`;
+          if (line.startsWith('@@')) return `<span class="diff-hunk">${esc}</span>`;
+          return esc;
+        }).join('\n');
+        tabBody.innerHTML = `<pre class="code-out">${html}</pre>`;
+      } else if (activeTab === 'sarif') {
+        tabBody.innerHTML = `<pre class="code-out">${escapeHtml(mod.lint_sarif(src, 'Dockerfile'))}</pre>`;
+      } else if (activeTab === 'markdown') {
+        tabBody.innerHTML = `<pre class="code-out">${escapeHtml(mod.lint_markdown(src, 'Dockerfile'))}</pre>`;
+      } else if (activeTab === 'rules') {
+        const rows = allRules.map(r => `
+          <tr>
+            <td style="font-family:var(--mono);color:var(--accent)">${escapeHtml(r.id)}</td>
+            <td>${escapeHtml(r.severity)}</td>
+            <td>${escapeHtml(r.category)}</td>
+            <td>${r.fixable ? 'Yes' : '-'}</td>
+            <td>${escapeHtml(r.title)}</td>
+          </tr>`).join('');
+        tabBody.innerHTML = `
+          <table class="rules-tbl">
+            <thead><tr><th>ID</th><th>Severity</th><th>Category</th><th>Fix</th><th>Title</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+      }
+    }
+
+    function runAnalysis() {
+      updateGutter();
+      const src = editor.value;
+      lastReport = JSON.parse(mod.lint_json(src, 'Dockerfile'));
+      scoreNum.textContent = `${lastReport.score}/100`;
+      scoreNum.className = `score-num grade-${lastReport.grade}`;
+      gradeBadge.textContent = `Grade ${lastReport.grade}`;
+      gradeBadge.className = `grade-${lastReport.grade}`;
+      statErrors.textContent = `${lastReport.summary.errors} errors`;
+      statWarnings.textContent = `${lastReport.summary.warnings} warnings`;
+      statInfo.textContent = `${lastReport.summary.info + lastReport.summary.style} info/style`;
+      statFixable.textContent = `${lastReport.summary.fixable} fixable`;
+      dagSvg.innerHTML = mod.render_dag_svg(src);
+      renderTab();
+    }
+
+    document.querySelectorAll('[data-demo]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        editor.value = mod.get_demo(btn.dataset.demo);
+        runAnalysis();
+      });
+    });
+
+    document.getElementById('btn-fix').addEventListener('click', () => {
+      editor.value = mod.autofix_source(editor.value);
+      runAnalysis();
+    });
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        renderTab();
+      });
+    });
+
+    editor.addEventListener('input', runAnalysis);
+    editor.addEventListener('scroll', () => { gutter.scrollTop = editor.scrollTop; });
+
+    // Initialize with multi-stage demo
+    editor.value = mod.get_demo('multistage');
+    runAnalysis();
+  </script>
+</body>
+</html>

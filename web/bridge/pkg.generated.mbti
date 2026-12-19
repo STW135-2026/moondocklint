@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "STW135-2026/moondocklint/web/bridge"
+
+// Values
+pub fn autofix_diff(String, String) -> String
+
+pub fn autofix_source(String) -> String
+
+pub fn get_demo(String) -> String
+
+pub fn lint_json(String, String) -> String
+
+pub fn lint_markdown(String, String) -> String
+
+pub fn lint_sarif(String, String) -> String
+
+pub fn list_rules_json() -> String
+
+pub fn render_dag_mermaid(String) -> String
+
+pub fn render_dag_svg(String) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

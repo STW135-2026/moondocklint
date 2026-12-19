@@ -1,0 +1,11 @@
+import {
+  "STW135-2026/moondocklint" @lib,
+}
+
+pkgtype(kind: "foreign_library")
+
+supported_targets = "js"
+
+options(
+  link: { "js": { "format": "esm" } },
+)
