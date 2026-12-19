@@ -1,0 +1,38 @@
+# MoonDockLint 架构设计说明
+
+本文档说明 `MoonDockLint` 的模块划分、关键工程权衡与实现原理，便于维护、二次开发及技术评审。
+
+---
+
+## 1. 设计目标与依赖策略
+
+1. **核心库零外部依赖**：`ast`、`parser`、`graph`、`rules`、`report` 及根门面包 `moondocklint` 仅依赖 `moonbitlang/core`，确保核心分析能力能够无障碍编译至 **Wasm、JS、Native** 全后端。
+2. **I/O 与纯计算彻底解耦**：仅 `cmd/main` 依赖 `moonbitlang/x/fs` 与 `moonbitlang/x/sys` 负责命令行参数、文件读写与进程退出码；核心逻辑全为纯函数，天然适合单元测试与浏览器沙箱运行。
+3. **无损行号追踪**：解析器保留原始源码行数组（`lines`）及每条指令的 `[start_line, end_line]` 跨度，用于精确报错、源码片段高亮以及安全行级自动修复。
+
+---
+
+## 2. 包职责说明
+
+| 包路径 | 职责 |
+| :--- | :--- |
+| `ast` | 定义核心数据结构：`Span`、`Severity`、`Category`、`Directive`、`Instruction`、`InstructionKind`、`StageGraph`、`Diagnostic`、`LintConfig`、`LintResult`。 |
+| `parser` | 手写确定性 Dockerfile 解析器：CRLF 归一化、顶部解析指令（`syntax`/`escape`）、行内忽略注释积累、多行续行（含中间注释跳过）、BuildKit Heredoc、JSON Exec 形式解析、注册表端口感知的 `parse_image_ref`、标志与键值对解析，以及未知指令容错（`MDL000`）。 |
+| `graph` | 多阶段构建图分析：将指令切分为全局 `ARG` 与有序 `BuildStage`；解析 `FROM <stage>` 与 `COPY --from=<stage>` 边（自动区分外部镜像如 `ghcr.io/a/b:1` 与非法本地阶段引用）；从最终阶段执行反向 BFS 计算 `reachable_stages` 与 `unused_stages`；内置 ASCII、Mermaid 与原生 SVG 渲染器。 |
+| `rules` | 分文件组织 32 条静态分析规则（`security_rules.mbt`、`cache_rules.mbt`、`reliability_rules.mbt`）、规则目录与 Hadolint 别名映射（`catalog.mbt`）、健康分计算与排序编排（`rules.mbt`）、确定性安全自动修复器（`fixer.mbt`）。 |
+| `report` | 多格式输出器：ANSI 终端诊断（带源码上下文与修复提示）、严格转义 JSON、标准 SARIF 2.1.0、PR 友好型 Markdown（附带 Mermaid 图）以及 Unified Diff 生成器。 |
+| `cmd/main` | 跨后端 CLI 入口，兼容 Wasm/Native/Node.js 参数偏移，支持文件检查、内置 `--demo`、自动修复写回（`--write`）和可配置 CI 退出码（`--fail-on`）。 |
+| `web/bridge` | 使用 MoonBit `link.js.exports` 导出 9 个 ESM 函数，编译为 `web/moondocklint.mjs`，直接驱动零框架单页交互 Playground（`web/index.html`）。 |
+
+---
+
+## 3. 关键工程细节
+
+* **镜像引用端口与标签区分（`parser/parser.mbt`）**：在 `localhost:5000/org/app` 中冒号位于最后一个 `/` 之前，属于 registry 端口而非版本标签；`parse_image_ref` 先拆分 `@digest`，再比较 `last_colon > last_slash`，避免把端口号误判为已固定版本。
+* **BuildKit 缓存失效检测（`MDL010`）**：在每个构建阶段内维护状态机，记录是否在依赖安装前已先复制过依赖清单（`package.json`、`requirements.txt`、`go.mod`、`Cargo.toml`、`moon.mod` 等）；仅当未先复制清单而直接执行宽泛 `COPY . .` 且后续出现包管理器安装命令时触发警告，大幅降低误报。
+* **减少误报的上下文感知**：
+  * 自动豁免 `scratch` 与 `:nonroot`（如 Distroless）基础镜像的 root/HEALTHCHECK 告警；
+  * 识别 `RUN --mount=type=cache` 与 `ENV PIP_NO_CACHE_DIR=1`，不重复报缓存清理警告；
+  * 识别阶段内 `SHELL ["/bin/bash", "-o", "pipefail", "-c"]` 以免误报 `MDL027`；
+  * 区分 `API_KEY_FILE` / `PUBLIC_*` / `$VAR` 等非硬编码变量，降低 `MDL002` 误报。
+* **安全幂等自动修复（`rules/fixer.mbt`）**：仅对语义等价、不会改变构建意图的操作执行自动修改（如关键字大写、`MAINTAINER -> LABEL`、无未引号 Shell 元字符的 `CMD -> Exec`、`apk add --no-cache` 等），并在测试中验证 `autofix(autofix(x)) == autofix(x)` 的幂等性。

@@ -1,0 +1,189 @@
+"""End-to-end CLI integration regressions against the compiled native release binary."""
+import json
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from demo import ROOT, binary, run_cli
+
+
+class CliIntegrationTests(unittest.TestCase):
+    def test_help_and_version_exit_zero_no_stderr(self):
+        for flag, expected in (("--help", "MoonDockLint v0.1.0"), ("--version", "moondocklint 0.1.0")):
+            res = run_cli(flag)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertEqual(res.stderr, "")
+            self.assertIn(expected, res.stdout)
+
+    def test_invalid_option_exits_2_stderr_only(self):
+        for args in (["--unknown-flag"], ["--format", "xml", "examples/good_go.Dockerfile"], ["--demo", "bad"]):
+            res = run_cli(*args)
+            self.assertEqual(res.returncode, 2, (args, res.stdout, res.stderr))
+            self.assertEqual(res.stdout, "", "invalid arguments must not write to stdout")
+            self.assertIn("error:", res.stderr)
+            self.assertIn("Use --help", res.stderr)
+
+    def test_missing_file_exits_1_stderr_only(self):
+        res = run_cli("examples/does_not_exist.Dockerfile")
+        self.assertEqual(res.returncode, 1)
+        self.assertEqual(res.stdout, "")
+        self.assertIn("error: failed to read", res.stderr)
+
+    def test_good_go_passes_with_score_100_and_dag(self):
+        res = run_cli("examples/good_go.Dockerfile", "--graph", "--no-color")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(res.stderr, "")
+        self.assertIn("No issues found!", res.stdout)
+        self.assertIn("Health Score: 100/100 (Grade A)", res.stdout)
+        self.assertIn("COPY --from=builder", res.stdout)
+
+    def test_bad_multistage_default_fail_on_error_exits_1(self):
+        res = run_cli("examples/bad_multistage.Dockerfile", "--no-color")
+        self.assertEqual(res.returncode, 1)
+        self.assertEqual(res.stderr, "")
+        self.assertIn("MDL030", res.stdout)
+        self.assertIn("MDL010", res.stdout)
+        self.assertIn("MDL019", res.stdout)
+
+    def test_bad_multistage_fail_on_none_json_schema(self):
+        res = run_cli(
+            "examples/bad_multistage.Dockerfile", "--format", "json", "--fail-on", "none"
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(res.stderr, "")
+        data = json.loads(res.stdout)
+        self.assertEqual(data["summary"]["stages"], 4)
+        self.assertEqual(data["summary"]["unused_stages"], 1)
+        self.assertEqual(len(data["edges"]), 2)
+        self.assertEqual(data["score"], 36)
+        self.assertEqual(data["grade"], "F")
+
+    def test_graph_mermaid_and_svg_modes(self):
+        m = run_cli("examples/bad_multistage.Dockerfile", "--graph", "mermaid", "--fail-on", "none")
+        self.assertEqual(m.returncode, 0, m.stderr)
+        self.assertIn("flowchart LR", m.stdout)
+        self.assertIn("unused", m.stdout)
+
+        s = run_cli("examples/bad_multistage.Dockerfile", "--graph", "svg", "--fail-on", "none")
+        self.assertEqual(s.returncode, 0, s.stderr)
+        self.assertTrue(s.stdout.strip().startswith("<svg "))
+        self.assertIn("UNUSED", s.stdout)
+        self.assertIn("FINAL", s.stdout)
+
+    def test_bad_python_sarif_and_markdown_reports(self):
+        sarif = run_cli(
+            "examples/bad_python.Dockerfile", "--format", "sarif", "--fail-on", "none"
+        )
+        self.assertEqual(sarif.returncode, 0, sarif.stderr)
+        payload = json.loads(sarif.stdout)
+        self.assertEqual(payload["version"], "2.1.0")
+        self.assertEqual(len(payload["runs"][0]["tool"]["driver"]["rules"]), 32)
+        self.assertGreaterEqual(len(payload["runs"][0]["results"]), 10)
+
+        md = run_cli(
+            "examples/bad_python.Dockerfile", "--format", "markdown", "--fail-on", "none"
+        )
+        self.assertEqual(md.returncode, 0, md.stderr)
+        self.assertIn("## MoonDockLint Report:", md.stdout)
+        self.assertIn("```mermaid", md.stdout)
+
+    def test_autofix_and_diff_improve_score(self):
+        diff = run_cli("examples/bad_node.Dockerfile", "--diff")
+        self.assertEqual(diff.returncode, 0, diff.stderr)
+        self.assertIn("+FROM node:latest", diff.stdout)
+        self.assertIn("+COPY package.json /app/", diff.stdout)
+        self.assertIn('+CMD ["node", "server.js"]', diff.stdout)
+
+        fixed = run_cli("examples/bad_node.Dockerfile", "--fix")
+        self.assertEqual(fixed.returncode, 0, fixed.stderr)
+        self.assertIn("LABEL org.opencontainers.image.authors=", fixed.stdout)
+
+    def test_write_flag_updates_temp_file_in_place(self):
+        with tempfile.TemporaryDirectory(prefix="moondocklint-write-") as tmp:
+            copy_path = Path(tmp) / "test.Dockerfile"
+            shutil.copy2(ROOT / "examples/bad_multistage.Dockerfile", copy_path)
+            res = run_cli(str(copy_path), "--write")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertIn("Applied 3 safe auto-fix(es)", res.stdout)
+            updated = copy_path.read_text(encoding="utf-8")
+            self.assertIn("apk add --no-cache curl bash", updated)
+            self.assertIn("COPY nginx.conf mime.types /etc/nginx/", updated)
+            self.assertIn('CMD ["nginx", "-g", "daemon off;"]', updated)
+            # Re-running --write must be idempotent (0 further fixes)
+            res2 = run_cli(str(copy_path), "--write")
+            self.assertEqual(res2.returncode, 0, res2.stderr)
+            self.assertIn("Applied 0 safe auto-fix(es)", res2.stdout)
+
+    def test_ignore_rules_and_hadolint_alias(self):
+        res = run_cli(
+            "examples/bad_node.Dockerfile",
+            "--format",
+            "json",
+            "--ignore",
+            "MDL002,DL3007,MDL004",
+            "--fail-on",
+            "none",
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        ids = {d["rule_id"] for d in json.loads(res.stdout)["diagnostics"]}
+        self.assertNotIn("MDL002", ids)
+        self.assertNotIn("MDL008", ids)  # mapped from DL3007
+        self.assertNotIn("MDL004", ids)
+
+    def test_min_severity_and_fail_on_warning(self):
+        res = run_cli(
+            "examples/bad_python.Dockerfile",
+            "--format",
+            "json",
+            "--min-severity",
+            "error",
+            "--fail-on",
+            "none",
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        diags = json.loads(res.stdout)["diagnostics"]
+        self.assertTrue(len(diags) >= 2)
+        self.assertTrue(all(d["severity"] == "error" for d in diags))
+
+        # File with only a warning (no errors) should pass on --fail-on error, fail on --fail-on warning
+        with tempfile.TemporaryDirectory(prefix="moondocklint-warn-") as tmp:
+            p = Path(tmp) / "warn.Dockerfile"
+            p.write_text(
+                "FROM alpine:latest\nWORKDIR /app\nUSER 10001\nHEALTHCHECK NONE\nCMD [\"/bin/true\"]\n",
+                encoding="utf-8",
+            )
+            r_err = run_cli(str(p), "--fail-on", "error", "--no-color")
+            self.assertEqual(r_err.returncode, 0)
+            r_warn = run_cli(str(p), "--fail-on", "warning", "--no-color")
+            self.assertEqual(r_warn.returncode, 1)
+
+    def test_builtin_demo_and_rules_table(self):
+        rules = run_cli("--rules")
+        self.assertEqual(rules.returncode, 0, rules.stderr)
+        self.assertIn("32 rules", rules.stdout)
+        self.assertIn("MDL001", rules.stdout)
+        self.assertIn("MDL032", rules.stdout)
+
+        demo_good = run_cli("--demo", "good", "--no-color")
+        self.assertEqual(demo_good.returncode, 0, demo_good.stderr)
+        self.assertIn("100/100 (Grade A)", demo_good.stdout)
+
+    def test_api_example_binary_runs_cleanly(self):
+        res = subprocess.run(
+            [binary("examples/lint_api")],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=15,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(res.stderr, "")
+        self.assertIn("good_go=100/100 (Grade A)", res.stdout)
+        self.assertIn("fixes=3", res.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

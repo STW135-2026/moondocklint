@@ -1,0 +1,67 @@
+name: MoonBit Checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      MOON_REGISTRY_API: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned MoonBit v1.0.0-rc1 with SHA-256 verification
+        shell: bash
+        run: |
+          python tools/install_toolchain.py "$RUNNER_TEMP/moondocklint-moon"
+          echo "MOON_HOME=$RUNNER_TEMP/moondocklint-moon" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/moondocklint-moon/bin" >> "$GITHUB_PATH"
+
+      - name: Format, interface, and strict all-target checks
+        shell: bash
+        run: |
+          moon version --all
+          moon fmt --check
+          moon info
+          git diff --exit-code -- '*.mbti'
+          moon check --target all --deny-warn
+          moon test --target all --deny-warn
+          moon build --target native --release --deny-warn
+          moon build --target js --release
+
+      - name: Run 14 CLI end-to-end integration tests
+        run: python tools/test_integration.py
+
+      - name: Run documented offline MVP demo
+        run: python tools/demo.py --no-build
+
+      - name: Verify Mooncakes source package from an independent consumer
+        run: python tools/check_module.py
+
+      - name: Build and verify standalone distribution archive
+        shell: bash
+        run: |
+          python tools/package_release.py --require-clean
+          python tools/check_release.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moondocklint-${{ matrix.os }}
+          path: dist/*
+          if-no-files-found: error
