@@ -1,0 +1,6 @@
+import {
+  "STW135-2026/moondocklint/ast",
+  "STW135-2026/moondocklint/graph",
+  "STW135-2026/moondocklint/parser",
+  "STW135-2026/moondocklint/rules",
+}

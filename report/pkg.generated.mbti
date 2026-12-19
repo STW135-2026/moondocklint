@@ -1,0 +1,33 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "STW135-2026/moondocklint/report"
+
+import {
+  "STW135-2026/moondocklint/ast",
+}
+
+// Values
+pub fn count_summary(Array[@ast.Diagnostic]) -> (Int32, Int32, Int32, Int32, Int32)
+
+pub fn escape_json(String) -> String
+
+pub fn format_json(@ast.LintResult) -> String
+
+pub fn format_markdown(@ast.LintResult) -> String
+
+pub fn format_rules_json(Array[@ast.RuleInfo]) -> String
+
+pub fn format_rules_table(Array[@ast.RuleInfo]) -> String
+
+pub fn format_sarif(@ast.LintResult) -> String
+
+pub fn format_terminal(@ast.LintResult, use_color? : Bool, show_graph? : Bool) -> String
+
+pub fn format_unified_diff(String, String, filename? : String) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
