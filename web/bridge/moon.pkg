@@ -1,5 +1,6 @@
 import {
   "STW135-2026/moondocklint" @lib,
+  "STW135-2026/moondocklint/ast",
 }
 
 pkgtype(kind: "foreign_library")

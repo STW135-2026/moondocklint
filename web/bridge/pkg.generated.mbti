@@ -8,7 +8,11 @@ pub fn autofix_source(String) -> String
 
 pub fn get_demo(String) -> String
 
+pub fn lint_github(String, String) -> String
+
 pub fn lint_json(String, String) -> String
+
+pub fn lint_json_with_options(String, String, String, String, Bool, String) -> String
 
 pub fn lint_markdown(String, String) -> String
 
@@ -19,6 +23,8 @@ pub fn list_rules_json() -> String
 pub fn render_dag_mermaid(String) -> String
 
 pub fn render_dag_svg(String) -> String
+
+pub fn render_dag_svg_for_target(String, String) -> String
 
 // Errors
 

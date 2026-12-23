@@ -9,11 +9,15 @@ import {
 // Values
 pub fn all_rules() -> Array[@ast.RuleInfo]
 
-pub fn analyze_graph(String, source_name? : String) -> @ast.StageGraph
+pub fn analyze_graph(String, source_name? : String, target_stage? : String?) -> @ast.StageGraph
 
 pub fn autofix(String, source_name? : String) -> @rules.FixResult
 
 pub fn demo_dockerfile(String) -> (String, String)
+
+pub fn find_stage_index(@ast.StageGraph, String) -> Int32?
+
+pub fn format_github(@ast.LintResult) -> String
 
 pub fn format_json(@ast.LintResult) -> String
 
@@ -25,13 +29,15 @@ pub fn format_rules_table() -> String
 
 pub fn format_sarif(@ast.LintResult) -> String
 
+pub fn format_sarif_multi(Array[@ast.LintResult]) -> String
+
 pub fn format_terminal(@ast.LintResult, use_color? : Bool, show_graph? : Bool) -> String
 
 pub fn format_unified_diff(String, String, filename? : String) -> String
 
-pub fn lint(String, source_name? : String) -> @ast.LintResult
+pub fn lint(String, source_name? : String, target_stage? : String?) -> @ast.LintResult
 
-pub fn lint_with_config(String, @ast.LintConfig, source_name? : String) -> @ast.LintResult
+pub fn lint_with_config(String, @ast.LintConfig, source_name? : String, target_stage? : String?) -> @ast.LintResult
 
 pub fn render_dag_ascii(@ast.StageGraph) -> String
 

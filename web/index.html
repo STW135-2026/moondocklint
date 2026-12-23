@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MoonDockLint — Pure MoonBit Dockerfile Analyzer Playground</title>
+  <title>MoonDockLint v0.2.0 — Pure MoonBit Dockerfile Analyzer Playground</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -64,19 +64,23 @@
       gap: 8px;
       align-items: center;
     }
-    button {
+    button, select, input[type="search"] {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 6px 12px;
+      padding: 6px 11px;
       font-size: 12px;
-      cursor: pointer;
       transition: background 0.15s, border-color 0.15s;
     }
-    button:hover {
+    button { cursor: pointer; }
+    button:hover:not(:disabled) {
       background: #273549;
       border-color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
     }
     button.primary {
       background: #0284c7;
@@ -84,11 +88,38 @@
       color: #fff;
       font-weight: 600;
     }
-    button.primary:hover { background: #0369a1; }
+    button.primary:hover:not(:disabled) { background: #0369a1; }
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 22px;
+      background: #0d1526;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .control-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+    }
+    .control-label input[type="checkbox"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: minmax(340px, 1fr) minmax(400px, 1.15fr);
+      grid-template-columns: minmax(340px, 1fr) minmax(420px, 1.15fr);
       gap: 16px;
       padding: 16px 22px 22px;
     }
@@ -103,20 +134,30 @@
       flex-direction: column;
       overflow: hidden;
     }
+    .card.drag-over {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+    }
     .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       padding: 10px 14px;
       background: #0f172a;
       border-bottom: 1px solid var(--border);
       font-size: 13px;
       font-weight: 600;
     }
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
     .editor-wrap {
       flex: 1;
       display: flex;
-      min-height: 460px;
+      min-height: 480px;
       background: #090e1a;
     }
     .gutter {
@@ -129,6 +170,8 @@
       user-select: none;
       border-right: 1px solid var(--border);
       min-width: 42px;
+      overflow: hidden;
+      white-space: pre;
     }
     textarea {
       flex: 1;
@@ -148,7 +191,7 @@
     .summary-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
       padding: 14px;
       border-bottom: 1px solid var(--border);
@@ -183,19 +226,33 @@
       overflow-x: auto;
       background: #0b1220;
     }
+    .dag-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
     .dag-label {
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--muted);
-      margin-bottom: 8px;
     }
     .tabs {
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 4px;
       padding: 8px 12px 0;
       border-bottom: 1px solid var(--border);
       background: #0f172a;
+    }
+    .tab-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
     }
     .tab {
       border: 1px solid transparent;
@@ -203,7 +260,7 @@
       border-radius: 8px 8px 0 0;
       background: transparent;
       color: var(--muted);
-      padding: 7px 12px;
+      padding: 7px 11px;
       font-size: 12px;
     }
     .tab.active {
@@ -225,6 +282,12 @@
       padding: 10px 12px;
       margin-bottom: 10px;
       background: #0f172a;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .diag-item:hover {
+      background: #162235;
+      border-color: var(--accent);
     }
     .diag-item.sev-error { border-left-color: var(--red); }
     .diag-item.sev-warning { border-left-color: var(--yellow); }
@@ -275,6 +338,10 @@
     .diff-add { color: #4ade80; }
     .diff-del { color: #f87171; }
     .diff-hunk { color: #38bdf8; }
+    .rules-search {
+      width: 100%;
+      margin-bottom: 10px;
+    }
     table.rules-tbl {
       width: 100%;
       border-collapse: collapse;
@@ -304,30 +371,66 @@
       font-size: 13px;
       display: none;
     }
+    .toast {
+      font-size: 11px;
+      color: #86efac;
+      font-family: var(--mono);
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
       <h1>MoonDockLint Playground</h1>
-      <span class="badge-moon">Powered by Pure MoonBit</span>
+      <span class="badge-moon">v0.2.0 · Pure MoonBit</span>
     </div>
     <div class="presets">
       <span style="font-size:12px;color:var(--muted)">Presets:</span>
-      <button data-demo="multistage">Multi-Stage (Bad)</button>
-      <button data-demo="node">Node.js (Bad)</button>
-      <button data-demo="python">Python (Bad)</button>
+      <button data-demo="multistage">Multi-Stage</button>
+      <button data-demo="buildkit">BuildKit (Advanced)</button>
+      <button data-demo="node">Node.js</button>
+      <button data-demo="python">Python</button>
       <button data-demo="good">Go Distroless (Clean)</button>
       <button id="btn-fix" class="primary">Apply Safe Auto-Fix</button>
     </div>
   </header>
 
+  <div class="controls-bar">
+    <div class="control-group">
+      <label class="control-label">
+        Target Stage:
+        <select id="target-select">
+          <option value="">(Final stage)</option>
+        </select>
+      </label>
+      <label class="control-label">
+        Min Severity:
+        <select id="severity-select">
+          <option value="style" selected>Style+</option>
+          <option value="info">Info+</option>
+          <option value="warning">Warning+</option>
+          <option value="error">Error only</option>
+        </select>
+      </label>
+      <label class="control-label">
+        <input type="checkbox" id="strict-pinning" />
+        Strict Pinning (MDL032 -> Warning)
+      </label>
+    </div>
+    <div class="control-group">
+      <input type="file" id="file-input" style="display:none" />
+      <button id="btn-upload">Load Local Dockerfile</button>
+      <button id="btn-download-df">Download Dockerfile</button>
+      <span id="toast" class="toast"></span>
+    </div>
+  </div>
+
   <div id="load-error" class="err-banner"></div>
 
   <main>
-    <section class="card">
+    <section id="editor-card" class="card">
       <div class="card-head">
-        <span>Dockerfile Editor</span>
+        <span id="editor-title">Dockerfile Editor (drop a file here)</span>
         <span id="line-count" style="font-family:var(--mono);color:var(--muted);font-weight:400">0 lines</span>
       </div>
       <div class="editor-wrap">
@@ -350,16 +453,23 @@
       </div>
 
       <div class="dag-box">
-        <div class="dag-label">Multi-Stage Build Graph (SVG rendered by MoonBit)</div>
+        <div class="dag-head">
+          <div class="dag-label">Multi-Stage Build Graph (SVG rendered by MoonBit)</div>
+          <button id="btn-download-svg" style="padding:3px 8px;font-size:11px">Download SVG</button>
+        </div>
         <div id="dag-svg"></div>
       </div>
 
       <div class="tabs">
-        <button class="tab active" data-tab="diagnostics">Diagnostics</button>
-        <button class="tab" data-tab="diff">Auto-Fix Diff</button>
-        <button class="tab" data-tab="sarif">SARIF 2.1.0</button>
-        <button class="tab" data-tab="markdown">Markdown</button>
-        <button class="tab" data-tab="rules">32 Rules</button>
+        <div class="tab-list">
+          <button class="tab active" data-tab="diagnostics">Diagnostics</button>
+          <button class="tab" data-tab="diff">Auto-Fix Diff</button>
+          <button class="tab" data-tab="sarif">SARIF 2.1.0</button>
+          <button class="tab" data-tab="markdown">Markdown</button>
+          <button class="tab" data-tab="github">GitHub CI</button>
+          <button class="tab" data-tab="rules" id="tab-rules">36 Rules</button>
+        </div>
+        <button id="btn-copy-tab" style="margin-bottom:6px;padding:4px 9px;font-size:11px">Copy Output</button>
       </div>
       <div id="tab-body" class="tab-body"></div>
     </section>
@@ -379,6 +489,8 @@
     }
 
     const editor = document.getElementById('editor');
+    const editorCard = document.getElementById('editor-card');
+    const editorTitle = document.getElementById('editor-title');
     const gutter = document.getElementById('gutter');
     const lineCountEl = document.getElementById('line-count');
     const scoreNum = document.getElementById('score-num');
@@ -389,10 +501,26 @@
     const statFixable = document.getElementById('stat-fixable');
     const dagSvg = document.getElementById('dag-svg');
     const tabBody = document.getElementById('tab-body');
+    const btnFix = document.getElementById('btn-fix');
+    const targetSelect = document.getElementById('target-select');
+    const severitySelect = document.getElementById('severity-select');
+    const strictPinning = document.getElementById('strict-pinning');
+    const fileInput = document.getElementById('file-input');
+    const toast = document.getElementById('toast');
 
     let activeTab = 'diagnostics';
+    let activeFilename = 'Dockerfile';
     let lastReport = null;
+    let lastSvg = '';
+    let rulesFilter = '';
     const allRules = JSON.parse(mod.list_rules_json());
+    document.getElementById('tab-rules').textContent = `${allRules.length} Rules`;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { toast.textContent = ''; }, 2200);
+    }
 
     function escapeHtml(s) {
       return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -402,6 +530,41 @@
       const count = editor.value.split('\n').length;
       lineCountEl.textContent = `${count} lines`;
       gutter.textContent = Array.from({ length: count }, (_, i) => i + 1).join('\n');
+    }
+
+    function jumpToLine(lineNum) {
+      const lines = editor.value.split('\n');
+      const idx = Math.max(0, Math.min(lines.length - 1, lineNum - 1));
+      let offset = 0;
+      for (let i = 0; i < idx; i++) offset += lines[i].length + 1;
+      editor.focus();
+      editor.setSelectionRange(offset, offset + lines[idx].length);
+      const lineHeight = 20.8;
+      editor.scrollTop = Math.max(0, idx * lineHeight - editor.clientHeight / 3);
+      gutter.scrollTop = editor.scrollTop;
+    }
+
+    function syncStageSelector(stages) {
+      const prev = targetSelect.value;
+      const options = ['<option value="">(Final stage)</option>'];
+      for (const st of stages) {
+        const val = st.alias ? st.alias : String(st.index);
+        const label = st.alias ? `${st.alias} (stage ${st.index})` : `stage ${st.index}`;
+        options.push(`<option value="${escapeHtml(val)}">${escapeHtml(label)}</option>`);
+      }
+      targetSelect.innerHTML = options.join('');
+      const hasPrev = Array.from(targetSelect.options).some(o => o.value === prev);
+      targetSelect.value = hasPrev ? prev : '';
+    }
+
+    function getCurrentTabPlainText() {
+      const src = editor.value;
+      if (activeTab === 'diff') return mod.autofix_diff(src, activeFilename);
+      if (activeTab === 'sarif') return mod.lint_sarif(src, activeFilename);
+      if (activeTab === 'markdown') return mod.lint_markdown(src, activeFilename);
+      if (activeTab === 'github') return mod.lint_github(src, activeFilename);
+      if (activeTab === 'rules') return JSON.stringify(allRules, null, 2);
+      return JSON.stringify(lastReport, null, 2);
     }
 
     function renderTab() {
@@ -415,7 +578,7 @@
         tabBody.innerHTML = lastReport.diagnostics.map(d => {
           const loc = d.start_line === d.end_line ? `L${d.start_line}` : `L${d.start_line}-L${d.end_line}`;
           return `
-            <div class="diag-item sev-${d.severity}">
+            <div class="diag-item sev-${d.severity}" data-line="${d.start_line}" title="Click to jump to line ${d.start_line}">
               <div class="diag-top">
                 <span class="sev-tag">${d.severity}</span>
                 <strong>${escapeHtml(d.rule_id)}</strong>
@@ -427,8 +590,11 @@
               <div class="diag-hint">Hint: ${escapeHtml(d.suggestion)}</div>
             </div>`;
         }).join('');
+        tabBody.querySelectorAll('.diag-item').forEach(el => {
+          el.addEventListener('click', () => jumpToLine(Number(el.dataset.line)));
+        });
       } else if (activeTab === 'diff') {
-        const diff = mod.autofix_diff(src, 'Dockerfile');
+        const diff = mod.autofix_diff(src, activeFilename);
         const html = diff.split('\n').map(line => {
           const esc = escapeHtml(line);
           if (line.startsWith('+') && !line.startsWith('+++')) return `<span class="diff-add">${esc}</span>`;
@@ -438,30 +604,59 @@
         }).join('\n');
         tabBody.innerHTML = `<pre class="code-out">${html}</pre>`;
       } else if (activeTab === 'sarif') {
-        tabBody.innerHTML = `<pre class="code-out">${escapeHtml(mod.lint_sarif(src, 'Dockerfile'))}</pre>`;
+        tabBody.innerHTML = `<pre class="code-out">${escapeHtml(mod.lint_sarif(src, activeFilename))}</pre>`;
       } else if (activeTab === 'markdown') {
-        tabBody.innerHTML = `<pre class="code-out">${escapeHtml(mod.lint_markdown(src, 'Dockerfile'))}</pre>`;
+        tabBody.innerHTML = `<pre class="code-out">${escapeHtml(mod.lint_markdown(src, activeFilename))}</pre>`;
+      } else if (activeTab === 'github') {
+        const gh = mod.lint_github(src, activeFilename) || '(no GitHub Actions annotations)';
+        tabBody.innerHTML = `<pre class="code-out">${escapeHtml(gh)}</pre>`;
       } else if (activeTab === 'rules') {
-        const rows = allRules.map(r => `
+        const q = rulesFilter.trim().toLowerCase();
+        const filtered = q
+          ? allRules.filter(r =>
+              r.id.toLowerCase().includes(q) ||
+              r.title.toLowerCase().includes(q) ||
+              r.category.toLowerCase().includes(q) ||
+              (r.hadolint_alias && r.hadolint_alias.toLowerCase().includes(q)))
+          : allRules;
+        const rows = filtered.map(r => `
           <tr>
             <td style="font-family:var(--mono);color:var(--accent)">${escapeHtml(r.id)}</td>
             <td>${escapeHtml(r.severity)}</td>
             <td>${escapeHtml(r.category)}</td>
             <td>${r.fixable ? 'Yes' : '-'}</td>
-            <td>${escapeHtml(r.title)}</td>
+            <td>${escapeHtml(r.title)}${r.hadolint_alias ? ` <span style="color:var(--muted)">(${escapeHtml(r.hadolint_alias)})</span>` : ''}</td>
           </tr>`).join('');
         tabBody.innerHTML = `
+          <input type="search" id="rules-search" class="rules-search" placeholder="Filter rules by ID, Hadolint alias (e.g. DL3014), category, or keyword..." value="${escapeHtml(rulesFilter)}" />
           <table class="rules-tbl">
             <thead><tr><th>ID</th><th>Severity</th><th>Category</th><th>Fix</th><th>Title</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>`;
+        const searchEl = document.getElementById('rules-search');
+        searchEl.focus();
+        searchEl.setSelectionRange(searchEl.value.length, searchEl.value.length);
+        searchEl.addEventListener('input', e => {
+          rulesFilter = e.target.value;
+          renderTab();
+        });
       }
     }
 
     function runAnalysis() {
       updateGutter();
       const src = editor.value;
-      lastReport = JSON.parse(mod.lint_json(src, 'Dockerfile'));
+      const target = targetSelect.value;
+      const rawJson = mod.lint_json_with_options(
+        src,
+        activeFilename,
+        '',
+        severitySelect.value,
+        strictPinning.checked,
+        target,
+      );
+      lastReport = JSON.parse(rawJson);
+      syncStageSelector(lastReport.stages);
       scoreNum.textContent = `${lastReport.score}/100`;
       scoreNum.className = `score-num grade-${lastReport.grade}`;
       gradeBadge.textContent = `Grade ${lastReport.grade}`;
@@ -470,20 +665,55 @@
       statWarnings.textContent = `${lastReport.summary.warnings} warnings`;
       statInfo.textContent = `${lastReport.summary.info + lastReport.summary.style} info/style`;
       statFixable.textContent = `${lastReport.summary.fixable} fixable`;
-      dagSvg.innerHTML = mod.render_dag_svg(src);
+      btnFix.disabled = lastReport.summary.fixable === 0;
+      btnFix.textContent = lastReport.summary.fixable > 0
+        ? `Apply Safe Auto-Fix (${lastReport.summary.fixable})`
+        : 'Apply Safe Auto-Fix';
+      lastSvg = mod.render_dag_svg_for_target(src, targetSelect.value);
+      dagSvg.innerHTML = lastSvg;
       renderTab();
+    }
+
+    function downloadText(filename, content, mime = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function loadFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        activeFilename = file.name || 'Dockerfile';
+        editorTitle.textContent = `${activeFilename} (local file)`;
+        editor.value = String(reader.result || '');
+        targetSelect.value = '';
+        runAnalysis();
+        showToast(`Loaded ${activeFilename}`);
+      };
+      reader.readAsText(file);
     }
 
     document.querySelectorAll('[data-demo]').forEach(btn => {
       btn.addEventListener('click', () => {
+        activeFilename = `examples/${btn.dataset.demo}.Dockerfile`;
+        editorTitle.textContent = `Dockerfile Editor — ${btn.textContent}`;
         editor.value = mod.get_demo(btn.dataset.demo);
+        targetSelect.value = '';
         runAnalysis();
       });
     });
 
-    document.getElementById('btn-fix').addEventListener('click', () => {
+    btnFix.addEventListener('click', () => {
+      const beforeScore = lastReport ? lastReport.score : 0;
       editor.value = mod.autofix_source(editor.value);
       runAnalysis();
+      const delta = lastReport.score - beforeScore;
+      showToast(delta > 0 ? `Applied safe fixes (+${delta} pts)` : 'Applied safe fixes');
     });
 
     document.querySelectorAll('.tab').forEach(btn => {
@@ -495,6 +725,42 @@
       });
     });
 
+    document.getElementById('btn-copy-tab').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(getCurrentTabPlainText());
+        showToast('Copied output to clipboard');
+      } catch {
+        showToast('Clipboard blocked by browser');
+      }
+    });
+
+    document.getElementById('btn-download-svg').addEventListener('click', () => {
+      downloadText('moondocklint-dag.svg', lastSvg, 'image/svg+xml;charset=utf-8');
+      showToast('Downloaded SVG');
+    });
+
+    document.getElementById('btn-download-df').addEventListener('click', () => {
+      downloadText('Dockerfile', editor.value);
+      showToast('Downloaded Dockerfile');
+    });
+
+    document.getElementById('btn-upload').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', e => loadFile(e.target.files[0]));
+
+    editorCard.addEventListener('dragover', e => {
+      e.preventDefault();
+      editorCard.classList.add('drag-over');
+    });
+    editorCard.addEventListener('dragleave', () => editorCard.classList.remove('drag-over'));
+    editorCard.addEventListener('drop', e => {
+      e.preventDefault();
+      editorCard.classList.remove('drag-over');
+      loadFile(e.dataTransfer.files[0]);
+    });
+
+    targetSelect.addEventListener('change', runAnalysis);
+    severitySelect.addEventListener('change', runAnalysis);
+    strictPinning.addEventListener('change', runAnalysis);
     editor.addEventListener('input', runAnalysis);
     editor.addEventListener('scroll', () => { gutter.scrollTop = editor.scrollTop; });
 

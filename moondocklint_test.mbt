@@ -66,10 +66,53 @@ test "end-to-end lint with custom config filters ignored rules and min severity"
 }
 
 ///|
-test "rule catalog exposes all 32 rules and valid JSON" {
+test "rule catalog exposes all 36 rules and valid JSON" {
   let catalog = @moondocklint.all_rules()
-  assert_eq(catalog.length(), 32)
+  assert_eq(catalog.length(), 36)
   let json = @moondocklint.format_rules_json()
   assert_true(json.contains("MDL001"))
-  assert_true(json.contains("MDL032"))
+  assert_true(json.contains("MDL036"))
+}
+
+///|
+test "buildkit demo showcases RUN --mount bind edges, multi-heredoc, and target switching" {
+  let (name, src) = @moondocklint.demo_dockerfile("buildkit")
+  let res = @moondocklint.lint(src, source_name=name)
+  // Stage 0 (tools) is reached via RUN --mount=type=bind,from=tools; only dev (stage 1) is unused
+  assert_eq(res.graph.stages.length(), 3)
+  assert_eq(res.graph.edges.length(), 1)
+  assert_eq(res.graph.unused_stages, [1])
+
+  let mut saw_mdl033 = false
+  let mut saw_mdl034 = false
+  let mut saw_mdl035 = false
+  let mut saw_mdl036 = false
+  for d in res.diagnostics {
+    if d.rule_id == "MDL033" {
+      saw_mdl033 = true
+    }
+    if d.rule_id == "MDL034" {
+      saw_mdl034 = true
+    }
+    if d.rule_id == "MDL035" {
+      saw_mdl035 = true
+    }
+    if d.rule_id == "MDL036" {
+      saw_mdl036 = true
+    }
+  }
+  assert_true(saw_mdl033)
+  assert_true(saw_mdl034)
+  assert_true(saw_mdl035)
+  assert_true(saw_mdl036)
+
+  // Targeting `dev` marks `tools` and `runtime` unused instead
+  let dev_res = @moondocklint.lint(
+    src,
+    source_name=name,
+    target_stage=Some("dev"),
+  )
+  assert_eq(dev_res.graph.target_stage, Some(1))
+  assert_eq(dev_res.graph.unused_stages, [0, 2])
+  assert_true(@moondocklint.format_github(dev_res).contains("::error "))
 }

@@ -10,6 +10,8 @@ pub fn count_summary(Array[@ast.Diagnostic]) -> (Int32, Int32, Int32, Int32, Int
 
 pub fn escape_json(String) -> String
 
+pub fn format_github_annotations(@ast.LintResult) -> String
+
 pub fn format_json(@ast.LintResult) -> String
 
 pub fn format_markdown(@ast.LintResult) -> String
@@ -19,6 +21,8 @@ pub fn format_rules_json(Array[@ast.RuleInfo]) -> String
 pub fn format_rules_table(Array[@ast.RuleInfo]) -> String
 
 pub fn format_sarif(@ast.LintResult) -> String
+
+pub fn format_sarif_multi(Array[@ast.LintResult]) -> String
 
 pub fn format_terminal(@ast.LintResult, use_color? : Bool, show_graph? : Bool) -> String
 

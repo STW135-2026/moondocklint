@@ -10,6 +10,8 @@ priv enum CliAction {
 priv struct CliOptions {
   format : String
   graph_mode : String?
+  target_stage : String?
+  output_file : String?
   show_fix : Bool
   show_diff : Bool
   write_fix : Bool
@@ -18,46 +20,50 @@ priv struct CliOptions {
   min_severity : @ast.Severity
   fail_on : String
   demo_name : String?
-  target_file : String?
+  target_files : Array[String]
   ignored_rules : Array[String]
 }
 
 ///|
 fn usage_text() -> String {
   let text =
-    #|MoonDockLint v0.1.0 — Pure MoonBit Dockerfile Static Analyzer & Build Graph Inspector
+    #|MoonDockLint v0.2.0 — Pure MoonBit Dockerfile Static Analyzer & Build Graph Inspector
     #|
     #|Usage:
-    #|  moondocklint [OPTIONS] <Dockerfile>
-    #|  moondocklint --demo [node|python|multistage|good] [OPTIONS]
+    #|  moondocklint [OPTIONS] <Dockerfile> [Dockerfile...]
+    #|  moondocklint --demo [node|python|multistage|buildkit|good] [OPTIONS]
     #|  moon run cmd/main -- [OPTIONS] <Dockerfile>
     #|
     #|Options:
-    #|  -f, --format <fmt>        Output format: text (default), json, sarif, markdown
+    #|  -f, --format <fmt>        Output format: text (default), json, sarif, markdown, github
     #|  -g, --graph [mode]        Render multi-stage DAG: ascii (default), mermaid, svg
+    #|      --target <stage>      Analyze reachability & runtime rules for a specific stage alias/index
+    #|  -o, --output <file>       Write formatted report or graph output to <file> (UTF-8)
     #|      --fix                 Print auto-fixed Dockerfile to stdout
     #|      --diff                Print unified diff of safe auto-fixes
-    #|      --write               Apply safe auto-fixes directly to the target file
+    #|      --write               Apply safe auto-fixes directly to target file(s)
     #|      --ignore <ids>        Comma-separated rule IDs to ignore (e.g., MDL001,DL3007)
     #|      --min-severity <lvl>  Minimum severity: error, warning, info, style (default)
     #|      --strict-pinning      Upgrade unpinned package versions (MDL032) to Warning
-    #|      --fail-on <lvl>       Exit with code 1 when issues >= error|warning|none (default: error)
+    #|      --fail-on <lvl>       Exit 1 when issues >= error|warning|info|style|none (default: error)
     #|      --no-color            Disable ANSI colors in terminal output
-    #|      --rules               List all 32 built-in lint rules
-    #|      --demo [name]         Run built-in demo: node (default), python, multistage, good
+    #|      --rules               List all 36 built-in lint rules
+    #|      --demo [name]         Run built-in demo: node (default), python, multistage, buildkit, good
     #|  -v, --version             Show version
     #|  -h, --help                Show this help message
     #|
     #|Exit codes:
     #|  0  No issues meeting --fail-on threshold (or informational command succeeded)
     #|  1  Lint issues met --fail-on threshold, or target file could not be read/written
-    #|  2  Invalid command-line arguments
+    #|  2  Invalid command-line arguments or unknown --target stage
     #|
     #|Examples:
     #|  moondocklint examples/good_go.Dockerfile --graph
     #|  moondocklint examples/bad_multistage.Dockerfile --graph --fail-on none
+    #|  moondocklint examples/bad_buildkit.Dockerfile --target dev --graph --fail-on none
     #|  moondocklint examples/bad_multistage.Dockerfile --diff
-    #|  moondocklint examples/bad_python.Dockerfile --format sarif --fail-on none
+    #|  moondocklint examples/bad_python.Dockerfile --format sarif -o results.sarif --fail-on none
+    #|  moondocklint examples/bad_node.Dockerfile --format github --fail-on none
   text
 }
 
@@ -111,6 +117,8 @@ fn parse_options(raw_args : Array[String]) -> Result[CliAction, String] {
 
   let mut format = "text"
   let mut graph_mode : String? = None
+  let mut target_stage : String? = None
+  let mut output_file : String? = None
   let mut show_fix = false
   let mut show_diff = false
   let mut write_fix = false
@@ -119,7 +127,7 @@ fn parse_options(raw_args : Array[String]) -> Result[CliAction, String] {
   let mut min_severity = @ast.Severity::Style
   let mut fail_on = "error"
   let mut demo_name : String? = None
-  let mut target_file : String? = None
+  let target_files : Array[String] = []
   let ignored_rules : Array[String] = []
 
   let mut i = 0
@@ -154,17 +162,19 @@ fn parse_options(raw_args : Array[String]) -> Result[CliAction, String] {
         if i + 1 < n {
           let fmt = args[i + 1].to_lower()
           match fmt {
-            "text" | "json" | "sarif" | "markdown" | "md" => {
+            "text" | "json" | "sarif" | "markdown" | "md" | "github" => {
               format = fmt
               i = i + 2
             }
             _ =>
               return Err(
-                "unsupported --format `\{args[i + 1]}` (use text|json|sarif|markdown)",
+                "unsupported --format `\{args[i + 1]}` (use text|json|sarif|markdown|github)",
               )
           }
         } else {
-          return Err("--format requires an argument (text|json|sarif|markdown)")
+          return Err(
+            "--format requires an argument (text|json|sarif|markdown|github)",
+          )
         }
       "-g" | "--graph" =>
         if i + 1 < n &&
@@ -178,6 +188,20 @@ fn parse_options(raw_args : Array[String]) -> Result[CliAction, String] {
         } else {
           graph_mode = Some("ascii")
           i = i + 1
+        }
+      "--target" =>
+        if i + 1 < n && !args[i + 1].has_prefix("-") {
+          target_stage = Some(args[i + 1])
+          i = i + 2
+        } else {
+          return Err("--target requires a stage alias or numeric index")
+        }
+      "-o" | "--output" =>
+        if i + 1 < n && !args[i + 1].has_prefix("-") {
+          output_file = Some(args[i + 1])
+          i = i + 2
+        } else {
+          return Err("--output requires a destination file path")
         }
       "--ignore" =>
         if i + 1 < n {
@@ -209,29 +233,29 @@ fn parse_options(raw_args : Array[String]) -> Result[CliAction, String] {
         if i + 1 < n {
           let lvl = args[i + 1].to_lower()
           match lvl {
-            "error" | "warning" | "none" => {
+            "error" | "warning" | "info" | "style" | "none" => {
               fail_on = lvl
               i = i + 2
             }
             _ =>
               return Err(
-                "invalid --fail-on `\{args[i + 1]}` (use error|warning|none)",
+                "invalid --fail-on `\{args[i + 1]}` (use error|warning|info|style|none)",
               )
           }
         } else {
-          return Err("--fail-on requires error|warning|none")
+          return Err("--fail-on requires error|warning|info|style|none")
         }
       "--demo" =>
         if i + 1 < n && !args[i + 1].has_prefix("-") {
           let d = args[i + 1].to_lower()
           match d {
-            "node" | "python" | "multistage" | "good" => {
+            "node" | "python" | "multistage" | "buildkit" | "good" => {
               demo_name = Some(d)
               i = i + 2
             }
             _ =>
               return Err(
-                "unknown --demo preset `\{args[i + 1]}` (use node|python|multistage|good)",
+                "unknown --demo preset `\{args[i + 1]}` (use node|python|multistage|buildkit|good)",
               )
           }
         } else {
@@ -241,19 +265,17 @@ fn parse_options(raw_args : Array[String]) -> Result[CliAction, String] {
       _ =>
         if arg.has_prefix("-") {
           return Err("unknown option `\{arg}`")
-        } else if target_file is Some(_) {
-          return Err("unexpected extra positional argument `\{arg}`")
         } else {
-          target_file = Some(arg)
+          target_files.push(arg)
           i = i + 1
         }
     }
   }
 
-  if demo_name is None && target_file is None {
+  if demo_name is None && target_files.is_empty() {
     return Err("please specify a Dockerfile path or pass `--demo`")
   }
-  if write_fix && target_file is None {
+  if write_fix && target_files.is_empty() {
     return Err("--write requires a target file path (cannot write `--demo`)")
   }
 
@@ -261,6 +283,8 @@ fn parse_options(raw_args : Array[String]) -> Result[CliAction, String] {
     Run({
       format,
       graph_mode,
+      target_stage,
+      output_file,
       show_fix,
       show_diff,
       write_fix,
@@ -269,7 +293,7 @@ fn parse_options(raw_args : Array[String]) -> Result[CliAction, String] {
       min_severity,
       fail_on,
       demo_name,
-      target_file,
+      target_files,
       ignored_rules,
     }),
   )

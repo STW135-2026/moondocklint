@@ -1,9 +1,62 @@
 ///|
+fn parse_ignored_csv(csv : String) -> Array[String] {
+  let out : Array[String] = []
+  let buf = StringBuilder()
+  for c in csv {
+    if c == ',' {
+      let item = buf.to_string().trim().to_owned()
+      if item != "" {
+        out.push(item)
+      }
+      buf.reset()
+    } else {
+      buf.write_char(c)
+    }
+  }
+  let last = buf.to_string().trim().to_owned()
+  if last != "" {
+    out.push(last)
+  }
+  out
+}
+
+///|
 /// Lint a Dockerfile string and return the JSON report string (for JS/Browser usage).
 #export_name("lint_json")
 pub fn lint_json(source : String, filename : String) -> String {
   let name = if filename == "" { "Dockerfile" } else { filename }
   @lib.format_json(@lib.lint(source, source_name=name))
+}
+
+///|
+/// Lint a Dockerfile string with interactive Playground options (ignore CSV, severity, strict pinning, target stage).
+#export_name("lint_json_with_options")
+pub fn lint_json_with_options(
+  source : String,
+  filename : String,
+  ignored_csv : String,
+  min_severity : String,
+  strict_pinning : Bool,
+  target_stage : String,
+) -> String {
+  let name = if filename == "" { "Dockerfile" } else { filename }
+  let sev = match @ast.Severity::from_string(min_severity) {
+    Some(s) => s
+    None => @ast.Severity::Style
+  }
+  let config : @ast.LintConfig = {
+    ignored_rules: parse_ignored_csv(ignored_csv),
+    min_severity: sev,
+    strict_pinning,
+  }
+  let target : String? = if target_stage == "" {
+    None
+  } else {
+    Some(target_stage)
+  }
+  @lib.format_json(
+    @lib.lint_with_config(source, config, source_name=name, target_stage=target),
+  )
 }
 
 ///|
@@ -23,10 +76,33 @@ pub fn lint_markdown(source : String, filename : String) -> String {
 }
 
 ///|
+/// Lint a Dockerfile string and return GitHub Actions workflow annotations.
+#export_name("lint_github")
+pub fn lint_github(source : String, filename : String) -> String {
+  let name = if filename == "" { "Dockerfile" } else { filename }
+  @lib.format_github(@lib.lint(source, source_name=name))
+}
+
+///|
 /// Render the multi-stage build DAG as an SVG markup string.
 #export_name("render_dag_svg")
 pub fn render_dag_svg(source : String) -> String {
   @lib.render_dag_svg(@lib.analyze_graph(source))
+}
+
+///|
+/// Render the multi-stage build DAG as an SVG markup string for a specific target stage alias/index.
+#export_name("render_dag_svg_for_target")
+pub fn render_dag_svg_for_target(
+  source : String,
+  target_stage : String,
+) -> String {
+  let target : String? = if target_stage == "" {
+    None
+  } else {
+    Some(target_stage)
+  }
+  @lib.render_dag_svg(@lib.analyze_graph(source, target_stage=target))
 }
 
 ///|
@@ -53,14 +129,14 @@ pub fn autofix_diff(source : String, filename : String) -> String {
 }
 
 ///|
-/// Return the built-in 32-rule catalog as JSON.
+/// Return the built-in 36-rule catalog as JSON.
 #export_name("list_rules_json")
 pub fn list_rules_json() -> String {
   @lib.format_rules_json()
 }
 
 ///|
-/// Return a built-in demo Dockerfile by preset key (`node`, `python`, `multistage`, `good`).
+/// Return a built-in demo Dockerfile by preset key (`node`, `python`, `multistage`, `buildkit`, `good`).
 #export_name("get_demo")
 pub fn get_demo(name : String) -> String {
   let (_, src) = @lib.demo_dockerfile(name)

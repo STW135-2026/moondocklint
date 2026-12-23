@@ -43,4 +43,18 @@ test "reporters produce valid terminal, json, sarif, markdown, and diff outputs"
   assert_true(diff.contains("--- a/Dockerfile"))
   assert_true(diff.contains("+FROM node:latest"))
   assert_true(diff.contains("+CMD [\"node\", \"server.js\"]"))
+
+  // SARIF includes helpUri and properties metadata
+  assert_true(sarif.contains("\"helpUri\""))
+  assert_true(sarif.contains("\"tags\""))
+
+  // GitHub Actions annotations format
+  let gh = @report.format_github_annotations(res)
+  assert_true(gh.contains("::warning file=examples/sample.Dockerfile"))
+  assert_true(gh.contains("title=MDL010"))
+
+  // Multi-file SARIF combines results cleanly
+  let multi_sarif = @report.format_sarif_multi([res, res])
+  assert_true(multi_sarif.contains("\"version\": \"2.1.0\""))
+  assert_true(multi_sarif.contains("\"version\": \"0.2.0\""))
 }

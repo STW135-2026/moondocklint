@@ -3,8 +3,14 @@
 pub fn lint(
   source : String,
   source_name~ : String = "Dockerfile",
+  target_stage~ : String? = None,
 ) -> @ast.LintResult {
-  lint_with_config(source, @ast.LintConfig::default(), source_name~)
+  lint_with_config(
+    source,
+    @ast.LintConfig::default(),
+    source_name~,
+    target_stage~,
+  )
 }
 
 ///|
@@ -13,9 +19,10 @@ pub fn lint_with_config(
   source : String,
   config : @ast.LintConfig,
   source_name~ : String = "Dockerfile",
+  target_stage~ : String? = None,
 ) -> @ast.LintResult {
   let df = @parser.parse(source, source_name~)
-  let g = @graph.analyze(df)
+  let g = @graph.analyze(df, target_stage~)
   let diags = @rules.check(df, g, config)
   let (score, grade) = @rules.compute_score(diags)
   { dockerfile: df, graph: g, diagnostics: diags, score, grade, }
@@ -36,8 +43,15 @@ pub fn autofix(
 pub fn analyze_graph(
   source : String,
   source_name~ : String = "Dockerfile",
+  target_stage~ : String? = None,
 ) -> @ast.StageGraph {
-  @graph.analyze(@parser.parse(source, source_name~))
+  @graph.analyze(@parser.parse(source, source_name~), target_stage~)
+}
+
+///|
+/// Locate a stage index in a `StageGraph` by alias name (case-insensitive) or numeric index string.
+pub fn find_stage_index(graph : @ast.StageGraph, target : String) -> Int32? {
+  @graph.find_stage_index(graph, target)
 }
 
 ///|
@@ -81,6 +95,18 @@ pub fn format_sarif(result : @ast.LintResult) -> String {
 }
 
 ///|
+/// Format multiple lint results as a combined SARIF 2.1.0 JSON document.
+pub fn format_sarif_multi(results : Array[@ast.LintResult]) -> String {
+  @report.format_sarif_multi(results)
+}
+
+///|
+/// Format a lint result as GitHub Actions workflow annotations.
+pub fn format_github(result : @ast.LintResult) -> String {
+  @report.format_github_annotations(result)
+}
+
+///|
 /// Format a lint result as a Markdown report.
 pub fn format_markdown(result : @ast.LintResult) -> String {
   @report.format_markdown(result)
@@ -97,7 +123,7 @@ pub fn format_unified_diff(
 }
 
 ///|
-/// Return metadata for all 32 built-in lint rules.
+/// Return metadata for all 36 built-in lint rules.
 pub fn all_rules() -> Array[@ast.RuleInfo] {
   @rules.all_rules()
 }
@@ -116,9 +142,37 @@ pub fn format_rules_json() -> String {
 
 ///|
 /// Return a built-in realistic sample Dockerfile for `--demo` mode and playground presets.
-/// Supported names: `node`, `python`, `multistage`, `good`.
+/// Supported names: `node`, `python`, `multistage`, `buildkit`, `good`.
 pub fn demo_dockerfile(name : String) -> (String, String) {
   match name.to_lower() {
+    "buildkit" => {
+      let src =
+        #|# syntax=docker/dockerfile:1.7
+        #|FROM ${BASE_TOOLS}:3.20 AS tools
+        #|RUN apk add --no-cache curl=8.9.0-r0
+        #|
+        #|FROM debian:12-slim AS dev
+        #|WORKDIR /app
+        #|COPY .env /app/.env
+        #|RUN apt-get update && apt-get upgrade -y && apt-get install curl
+        #|COPY <<EOF1 <<EOF2 /app/
+        #|hello
+        #|EOF1
+        #|world
+        #|EOF2
+        #|USER 10001
+        #|HEALTHCHECK NONE
+        #|CMD ["/bin/sh"]
+        #|
+        #|FROM alpine:3.20 AS runtime
+        #|WORKDIR /app
+        #|RUN --mount=type=bind,from=tools,source=/etc/os-release,target=/tmp/os-release \
+        #|    cat /tmp/os-release > /app/tools-info.txt
+        #|USER 10001
+        #|HEALTHCHECK NONE
+        #|CMD ["cat", "/app/tools-info.txt"]
+      ("examples/bad_buildkit.Dockerfile", src)
+    }
     "python" => {
       let src =
         #|FROM python:latest

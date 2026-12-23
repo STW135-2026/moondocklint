@@ -181,6 +181,11 @@ pub fn format_json(result : @ast.LintResult) -> String {
   buf.write_string("    \"style\": \{styles},\n")
   buf.write_string("    \"fixable\": \{fixable},\n")
   buf.write_string("    \"stages\": \{result.graph.stages.length()},\n")
+  let target_json = match result.graph.target_stage {
+    Some(t) => "\{t}"
+    None => "null"
+  }
+  buf.write_string("    \"target_stage\": \{target_json},\n")
   buf.write_string(
     "    \"unused_stages\": \{result.graph.unused_stages.length()}\n",
   )
@@ -248,8 +253,8 @@ pub fn format_json(result : @ast.LintResult) -> String {
 }
 
 ///|
-/// Format a lint result as SARIF 2.1.0 JSON (compatible with GitHub Code Scanning).
-pub fn format_sarif(result : @ast.LintResult) -> String {
+/// Format one or more lint results as a single SARIF 2.1.0 JSON document (compatible with GitHub Code Scanning).
+pub fn format_sarif_multi(results : Array[@ast.LintResult]) -> String {
   let catalog = @rules.all_rules()
   let buf = StringBuilder()
   buf.write_string("{\n")
@@ -261,7 +266,7 @@ pub fn format_sarif(result : @ast.LintResult) -> String {
   buf.write_string("      \"tool\": {\n")
   buf.write_string("        \"driver\": {\n")
   buf.write_string("          \"name\": \"MoonDockLint\",\n")
-  buf.write_string("          \"version\": \"0.1.0\",\n")
+  buf.write_string("          \"version\": \"0.2.0\",\n")
   buf.write_string(
     "          \"informationUri\": \"https://github.com/STW135-2026/moondocklint\",\n",
   )
@@ -271,6 +276,7 @@ pub fn format_sarif(result : @ast.LintResult) -> String {
     if i > 0 {
       buf.write_char(',')
     }
+    let anchor = r.id.to_lower()
     buf.write_string("\n            {\n")
     buf.write_string("              \"id\": \"\{escape_json(r.id)}\",\n")
     buf.write_string(
@@ -280,38 +286,107 @@ pub fn format_sarif(result : @ast.LintResult) -> String {
       "              \"fullDescription\": {\"text\": \"\{escape_json(r.description)}\"},\n",
     )
     buf.write_string(
-      "              \"defaultConfiguration\": {\"level\": \"\{r.severity.sarif_level()}\"}\n",
+      "              \"helpUri\": \"https://github.com/STW135-2026/moondocklint/blob/main/docs/RULES.md#\{anchor}\",\n",
+    )
+    buf.write_string(
+      "              \"defaultConfiguration\": {\"level\": \"\{r.severity.sarif_level()}\"},\n",
+    )
+    buf.write_string(
+      "              \"properties\": {\"tags\": [\"dockerfile\", \"\{r.category.label()}\"], \"fixable\": \{r.fixable}}\n",
     )
     buf.write_string("            }")
   }
   buf.write_string("\n          ]\n        }\n      },\n")
   buf.write_string("      \"results\": [")
-  for i = 0; i < result.diagnostics.length(); i = i + 1 {
-    let d = result.diagnostics[i]
-    if i > 0 {
-      buf.write_char(',')
+  let mut emitted = 0
+  for result in results {
+    for d in result.diagnostics {
+      if emitted > 0 {
+        buf.write_char(',')
+      }
+      emitted = emitted + 1
+      buf.write_string("\n        {\n")
+      buf.write_string("          \"ruleId\": \"\{escape_json(d.rule_id)}\",\n")
+      buf.write_string(
+        "          \"level\": \"\{d.severity.sarif_level()}\",\n",
+      )
+      buf.write_string(
+        "          \"message\": {\"text\": \"\{escape_json(d.message)} Hint: \{escape_json(d.suggestion)}\"},\n",
+      )
+      buf.write_string("          \"locations\": [\n            {\n")
+      buf.write_string("              \"physicalLocation\": {\n")
+      buf.write_string(
+        "                \"artifactLocation\": {\"uri\": \"\{escape_json(result.dockerfile.source_name)}\"},\n",
+      )
+      buf.write_string(
+        "                \"region\": {\"startLine\": \{d.span.start_line}, \"endLine\": \{d.span.end_line}}\n",
+      )
+      buf.write_string("              }\n            }\n          ]\n")
+      buf.write_string("        }")
     }
-    buf.write_string("\n        {\n")
-    buf.write_string("          \"ruleId\": \"\{escape_json(d.rule_id)}\",\n")
-    buf.write_string("          \"level\": \"\{d.severity.sarif_level()}\",\n")
-    buf.write_string(
-      "          \"message\": {\"text\": \"\{escape_json(d.message)} Hint: \{escape_json(d.suggestion)}\"},\n",
-    )
-    buf.write_string("          \"locations\": [\n            {\n")
-    buf.write_string("              \"physicalLocation\": {\n")
-    buf.write_string(
-      "                \"artifactLocation\": {\"uri\": \"\{escape_json(result.dockerfile.source_name)}\"},\n",
-    )
-    buf.write_string(
-      "                \"region\": {\"startLine\": \{d.span.start_line}, \"endLine\": \{d.span.end_line}}\n",
-    )
-    buf.write_string("              }\n            }\n          ]\n")
-    buf.write_string("        }")
   }
-  if !result.diagnostics.is_empty() {
+  if emitted > 0 {
     buf.write_string("\n      ")
   }
   buf.write_string("]\n    }\n  ]\n}\n")
+  buf.to_string()
+}
+
+///|
+/// Format a lint result as SARIF 2.1.0 JSON (compatible with GitHub Code Scanning).
+pub fn format_sarif(result : @ast.LintResult) -> String {
+  format_sarif_multi([result])
+}
+
+///|
+/// Escape text for GitHub Actions workflow command data payload.
+fn escape_gh_data(s : String) -> String {
+  let buf = StringBuilder()
+  for c in s {
+    match c {
+      '%' => buf.write_string("%25")
+      '\r' => buf.write_string("%0D")
+      '\n' => buf.write_string("%0A")
+      _ => buf.write_char(c)
+    }
+  }
+  buf.to_string()
+}
+
+///|
+/// Escape text for GitHub Actions workflow command property values.
+fn escape_gh_prop(s : String) -> String {
+  let buf = StringBuilder()
+  for c in s {
+    match c {
+      '%' => buf.write_string("%25")
+      '\r' => buf.write_string("%0D")
+      '\n' => buf.write_string("%0A")
+      ':' => buf.write_string("%3A")
+      ',' => buf.write_string("%2C")
+      _ => buf.write_char(c)
+    }
+  }
+  buf.to_string()
+}
+
+///|
+/// Format a lint result as GitHub Actions workflow annotations (`::error`, `::warning`, `::notice`).
+pub fn format_github_annotations(result : @ast.LintResult) -> String {
+  let buf = StringBuilder()
+  let file = escape_gh_prop(result.dockerfile.source_name)
+  for d in result.diagnostics {
+    let level = match d.severity {
+      @ast.Severity::Error => "error"
+      @ast.Severity::Warning => "warning"
+      @ast.Severity::Info | @ast.Severity::Style => "notice"
+    }
+    let title = escape_gh_prop("\{d.rule_id} (\{d.category.label()})")
+    let body = escape_gh_data("\{d.message} Hint: \{d.suggestion}")
+    buf.write_string(
+      "::\{level} file=\{file},line=\{d.span.start_line},endLine=\{d.span.end_line},title=\{title}::\{body}\n",
+    )
+  }
   buf.to_string()
 }
 
@@ -390,14 +465,34 @@ pub fn format_unified_diff(
   let mut changed = 0
   buf.write_string("--- a/\{filename}\n")
   buf.write_string("+++ b/\{filename}\n")
-  for i = 0; i < n; i = i + 1 {
+  let mut i = 0
+  while i < n {
     let a = if i < orig_lines.length() { orig_lines[i] } else { "" }
     let b = if i < fix_lines.length() { fix_lines[i] } else { "" }
     if a != b {
-      changed = changed + 1
-      buf.write_string("@@ -\{i + 1},1 +\{i + 1},1 @@\n")
-      buf.write_string("-\{a}\n")
-      buf.write_string("+\{b}\n")
+      let start = i
+      while i < n {
+        let la = if i < orig_lines.length() { orig_lines[i] } else { "" }
+        let lb = if i < fix_lines.length() { fix_lines[i] } else { "" }
+        if la != lb {
+          i = i + 1
+        } else {
+          break
+        }
+      }
+      let count = i - start
+      changed = changed + count
+      buf.write_string("@@ -\{start + 1},\{count} +\{start + 1},\{count} @@\n")
+      for k = start; k < i; k = k + 1 {
+        let la = if k < orig_lines.length() { orig_lines[k] } else { "" }
+        buf.write_string("-\{la}\n")
+      }
+      for k = start; k < i; k = k + 1 {
+        let lb = if k < fix_lines.length() { fix_lines[k] } else { "" }
+        buf.write_string("+\{lb}\n")
+      }
+    } else {
+      i = i + 1
     }
   }
   if changed == 0 {
