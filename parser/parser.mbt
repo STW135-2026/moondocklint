@@ -198,6 +198,12 @@ pub fn parse_exec_array(raw : String) -> Array[String]? {
     if i < end {
       if chars[i] == ',' {
         i = i + 1
+        while i < end && is_ws(chars[i]) {
+          i = i + 1
+        }
+        if i >= end {
+          return None
+        }
       } else {
         return None
       }
@@ -364,11 +370,18 @@ fn parse_ignore_comment(line : String) -> Array[String] {
 }
 
 ///|
-/// Detect heredoc marker like `<<EOF`, `<<-EOF`, `<<"EOF"`, `<<'EOF'` in a line.
-/// Returns the closing delimiter token if present.
-fn detect_heredoc_delimiter(line : String) -> String? {
+/// Check whether a character can start a valid BuildKit heredoc delimiter.
+fn is_heredoc_ident_start(c : Char) -> Bool {
+  (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_'
+}
+
+///|
+/// Detect one or more heredoc markers like `<<EOF`, `<<-EOF`, `<<"EOF"`, `<<'EOF'` in a line.
+/// Returns all closing delimiter tokens in order of appearance.
+fn detect_heredoc_delimiters(line : String) -> Array[String] {
   let chars = line.to_array()
   let n = chars.length()
+  let delims : Array[String] = []
   let mut i = 0
   let mut quote : Char? = None
   while i + 1 < n {
@@ -405,6 +418,7 @@ fn detect_heredoc_delimiter(line : String) -> String? {
             match delim_quote {
               Some(dq) =>
                 if dc == dq {
+                  j = j + 1
                   break
                 } else {
                   buf.write_char(dc)
@@ -420,16 +434,17 @@ fn detect_heredoc_delimiter(line : String) -> String? {
             }
           }
           let delim = buf.to_string()
-          if delim != "" {
-            return Some(delim)
+          let dchars = delim.to_array()
+          if !dchars.is_empty() && is_heredoc_ident_start(dchars[0]) {
+            delims.push(delim)
           }
-          i = j + 1
+          i = j
         } else {
           i = i + 1
         }
     }
   }
-  None
+  delims
 }
 
 ///|
@@ -684,6 +699,16 @@ pub fn parse(
               let vc = dir.value.to_array()
               if vc.length() == 1 && (vc[0] == '\\' || vc[0] == '`') {
                 escape_char = vc[0]
+              } else {
+                parse_warnings.push({
+                  rule_id: "MDL000",
+                  severity: @ast.Severity::Error,
+                  category: @ast.Category::Reliability,
+                  span: @ast.Span::single(line_num),
+                  message: "Invalid `# escape` directive value `\{dir.value}` (must be `\\` or `` ` ``).",
+                  suggestion: "Use `# escape=\\` or `# escape=`` at the top of the Dockerfile.",
+                  fixable: false,
+                })
               }
             }
             i = i + 1
@@ -741,14 +766,16 @@ pub fn parse(
       logical_buf.write_string(cur_line)
       i = i + 1
     }
-    // Check for BuildKit heredoc body on RUN / COPY
+    // Check for BuildKit heredoc body (single or multiple) on RUN / COPY
     let logical_header = logical_buf.to_string()
     let (raw_kw_preview, _) = split_keyword_and_args(logical_header)
     let kw_preview = raw_kw_preview.to_upper()
     if kw_preview == "RUN" || kw_preview == "COPY" {
-      match detect_heredoc_delimiter(logical_header) {
-        Some(delim) => {
-          is_heredoc = true
+      let delims = detect_heredoc_delimiters(logical_header)
+      if !delims.is_empty() {
+        is_heredoc = true
+        for delim in delims {
+          let mut closed = false
           while i < n {
             let hline = lines[i]
             raw_buf.write_char('\n')
@@ -758,11 +785,22 @@ pub fn parse(
             end_line = i + 1
             i = i + 1
             if trim_ws(hline) == delim {
+              closed = true
               break
             }
           }
+          if !closed {
+            parse_warnings.push({
+              rule_id: "MDL000",
+              severity: @ast.Severity::Error,
+              category: @ast.Category::Reliability,
+              span: @ast.Span::range(start_line, end_line),
+              message: "Unterminated BuildKit heredoc: missing closing delimiter `\{delim}`.",
+              suggestion: "Add a line containing only `\{delim}` to terminate the heredoc block.",
+              fixable: false,
+            })
+          }
         }
-        None => ()
       }
     }
     let full_logical = logical_buf.to_string()

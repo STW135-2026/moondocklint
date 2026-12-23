@@ -6,7 +6,9 @@ import {
 }
 
 // Values
-pub fn analyze(@ast.Dockerfile) -> @ast.StageGraph
+pub fn analyze(@ast.Dockerfile, target_stage? : String?) -> @ast.StageGraph
+
+pub fn find_stage_index(@ast.StageGraph, String) -> Int32?
 
 pub fn format_from_image(@ast.FromSpec) -> String
 

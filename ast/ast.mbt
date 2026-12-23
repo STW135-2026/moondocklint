@@ -291,6 +291,7 @@ pub(all) struct StageGraph {
   global_args : Array[Instruction]
   stages : Array[BuildStage]
   edges : Array[StageEdge]
+  target_stage : Int32?
   reachable_stages : Array[Int32]
   unused_stages : Array[Int32]
   duplicate_aliases : Array[(String, Int32, Int32)]

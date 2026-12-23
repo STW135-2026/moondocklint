@@ -118,3 +118,51 @@ test "parse custom backtick escape directive" {
   assert_eq(df.instructions.length(), 2)
   assert_eq(df.instructions[1].span, @ast.Span::range(3, 4))
 }
+
+///|
+test "parse multiple BuildKit heredocs in single COPY without false errors" {
+  let src =
+    #|# syntax=docker/dockerfile:1.7
+    #|FROM alpine:3.20
+    #|COPY <<EOF1 <<EOF2 /app/
+    #|first file
+    #|EOF1
+    #|second file
+    #|EOF2
+    #|USER 10001
+  let df = @parser.parse(src)
+  assert_eq(df.parse_warnings.length(), 0)
+  assert_eq(df.instructions.length(), 3)
+  assert_eq(df.instructions[1].span, @ast.Span::range(3, 7))
+  match df.instructions[1].kind {
+    @ast.InstructionKind::Copy(spec) => {
+      assert_eq(spec.is_heredoc, true)
+      assert_eq(spec.dest, "/app/")
+    }
+    _ => fail("expected COPY multi-heredoc")
+  }
+}
+
+///|
+test "unterminated heredoc and invalid escape directive emit MDL000 parse errors" {
+  let src =
+    #|# escape=X
+    #|FROM alpine:3.20
+    #|RUN <<EOF
+    #|echo unclosed
+  let df = @parser.parse(src)
+  assert_eq(df.parse_warnings.length(), 2)
+  assert_eq(df.parse_warnings[0].rule_id, "MDL000")
+  assert_true(df.parse_warnings[0].message.contains("escape"))
+  assert_eq(df.parse_warnings[1].rule_id, "MDL000")
+  assert_true(df.parse_warnings[1].message.contains("Unterminated"))
+}
+
+///|
+test "parse_exec_array rejects trailing comma JSON arrays" {
+  assert_eq(
+    @parser.parse_exec_array("[\"node\", \"app.js\"]"),
+    Some(["node", "app.js"]),
+  )
+  assert_eq(@parser.parse_exec_array("[\"node\", \"app.js\",]"), None)
+}
