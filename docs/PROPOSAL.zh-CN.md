@@ -14,10 +14,10 @@
 
 ## 已完成的功能
 
-- **Dockerfile 解析器（`parser`）**：支持 `# syntax` / `# escape` 指令、跨行续行（含中间注释）、BuildKit Heredoc（`RUN <<EOF` / `COPY <<EOF`）、Exec JSON 数组与 Shell 形式、带端口的镜像名解析（区分 `localhost:5000/app` 与 `:tag`），并同时兼容 `# moondocklint ignore=` 与 `# hadolint ignore=` 行内忽略注释，方便现有项目迁移。
-- **多阶段构建图分析（`graph`）**：抽取 `FROM <stage>` 和 `COPY --from=<stage>` 依赖边，按反向可达性定位孤立阶段、重复别名和非法前向引用，可直接输出 ASCII、Mermaid 及独立 SVG 矢量图。
-- **32 条检查规则与 9 类自动修复（`rules`）**：覆盖安全（`MDL001`–`MDL009`）、BuildKit 缓存与体积（`MDL010`–`MDL018`）、多阶段结构（`MDL019`–`MDL021`）以及可靠性与风格（`MDL022`–`MDL032`）；结合上下文识别 `scratch`、`:nonroot`、`--mount=type=cache`、`PIP_NO_CACHE_DIR=1` 与 `SHELL pipefail` 以减少误报，并支持 `--fix` / `--diff` / `--write` 幂等自动修复。
-- **多格式输出与离线 Playground（`report`、`cmd/main`、`web`）**：支持 0–100 健康评分、终端高亮、JSON、SARIF 2.1.0 和 Markdown 报告；`web/index.html` 直接加载 MoonBit 编译产出的 `web/moondocklint.mjs`，零外部前端框架即可离线运行。
+- **Dockerfile 解析器（`parser`）**：支持 `# syntax` / `# escape` 指令与合法性校验、跨行续行（含中间注释）、BuildKit 单/多 Heredoc（`RUN <<EOF` / `COPY <<EOF1 <<EOF2` 及未闭合检测）、严格 JSON Exec 数组与 Shell 形式、带端口的镜像名解析（区分 `localhost:5000/app` 与 `:tag`），并同时兼容 `# moondocklint ignore=` 与 `# hadolint ignore=` 行内忽略注释，方便现有项目迁移。
+- **多阶段构建图分析（`graph`）**：抽取 `FROM <stage>`、`COPY`/`ADD --from=<stage>` 和 `RUN --mount=...,from=<stage>` 依赖边，支持按最终阶段或 `--target <stage>` 反向可达性定位孤立阶段、重复别名和非法前向引用，可直接输出 ASCII、Mermaid 及多通道防重叠 SVG 矢量图。
+- **36 条检查规则与 10 类自动修复（`rules`）**：覆盖安全（`MDL001`–`MDL009`、`MDL035`）、BuildKit 缓存与体积（`MDL010`–`MDL018`）、多阶段结构（`MDL019`–`MDL021`、`MDL034`）以及可靠性与风格（`MDL022`–`MDL033`、`MDL036`）；支持跨 `FROM <parent>` 阶段继承分析（`USER`、`HEALTHCHECK`、`PIP_NO_CACHE_DIR`、`SHELL pipefail`）与高置信度密钥/敏感文件拦截，并提供 `--fix` / `--diff` / `--write` 幂等自动修复。
+- **多格式输出与离线 Playground（`report`、`cmd/main`、`web`）**：支持多文件批量分析、`-o/--output` 导出、0–100 健康评分、终端高亮、JSON、多文件 SARIF 2.1.0、GitHub Actions 注解和 Markdown 报告；`web/index.html` 直接加载 MoonBit 编译产出的 `web/moondocklint.mjs`，支持目标阶段切换、点击跳转行号与拖拽加载本地文件，零外部前端框架即可离线运行。
 
 ## 复用价值与同类项目关系
 
@@ -27,6 +27,6 @@
 
 ## 验证与边界
 
-项目已在 Windows 本机及 GitHub Actions 双平台（`ubuntu-24.04` / `windows-2025`）通过全套校验：四目标严格检查与测试（`--deny-warn`，各 33/33）、14 项 CLI 端到端集成测试、离线 MVP 演示、源码包独立消费者导入实跑，以及双平台预编译发布包的哈希与空 `PATH` 沙箱校验；详见 [MVP 验收指南](MVP.zh-CN.md) 与 [验证记录](VALIDATION.zh-CN.md)。
+项目已在 Windows 本机及 GitHub Actions 双平台（`ubuntu-24.04` / `windows-2025`）通过全套校验：四目标严格检查与测试（`--deny-warn`）、19 项 CLI 与浏览器 ESM 端到端集成测试、离线 MVP 演示、源码包独立消费者导入实跑，以及双平台预编译发布包的哈希与空 `PATH` 沙箱校验；详见 [MVP 验收指南](MVP.zh-CN.md) 与 [验证记录](VALIDATION.zh-CN.md)。
 
 边界方面，当前聚焦静态文本与构建结构分析，不包含 `RUN` 内部完整 Bash 语法树（不替代完整 ShellCheck），也不做镜像构建期文件系统检查、CVE 漏洞扫描或 `docker-compose.yml` 跨文件联动审计。开发过程中使用 AI 辅助检索、编码、测试与文档整理，架构取舍与全部验收结果均由参赛者核查把关。

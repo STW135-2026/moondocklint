@@ -28,8 +28,10 @@ Windows PowerShell：
 
 ```powershell
 .\bin\moondocklint.exe path\to\Dockerfile --graph
+.\bin\moondocklint.exe path\to\Dockerfile --target dev --graph --fail-on none
 .\bin\moondocklint.exe path\to\Dockerfile --diff
-.\bin\moondocklint.exe path\to\Dockerfile --format sarif --fail-on none
+.\bin\moondocklint.exe path\to\Dockerfile --format sarif -o results.sarif --fail-on none
+.\bin\moondocklint.exe path\to\Dockerfile --format github --fail-on none
 .\bin\moondocklint.exe path\to\Dockerfile --format markdown --fail-on none
 ```
 

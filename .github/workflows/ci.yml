@@ -45,7 +45,7 @@ jobs:
           moon build --target native --release --deny-warn
           moon build --target js --release
 
-      - name: Run 14 CLI end-to-end integration tests
+      - name: Run CLI and Web ESM end-to-end integration tests
         run: python tools/test_integration.py
 
       - name: Run documented offline MVP demo

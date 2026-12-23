@@ -16,7 +16,7 @@ Linux 使用 `python3`。脚本会执行编译后的 `moondocklint` 主程序和
 1. `examples/good_go.Dockerfile`：100/100（Grade A）、2 阶段、0 问题、退出码 0；
 2. `examples/bad_multistage.Dockerfile`：检出 `MDL010`（层缓存失效）、`MDL019`（孤立阶段）、`MDL030`（多源 `COPY` 缺 `/`）、`MDL014`、`MDL026` 及 `unused_stages=1`、`fixable=3`；
 3. `--diff` 安全自动修复：准确生成 `--no-cache`、尾部 `/` 及 Exec JSON 形式 `CMD` 补丁；
-4. `examples/bad_python.Dockerfile --format sarif`：合法 SARIF 2.1.0，注册全部 32 条规则；
+4. `examples/bad_python.Dockerfile --format sarif`：合法 SARIF 2.1.0，注册全部 36 条规则；
 5. `examples/lint_api` 可执行库示例：输出 `good_go=100/100 (Grade A), multistage=36->65/100 (unused_stages=1, fixes=3)`。
 
 全部通过后输出：
@@ -45,8 +45,8 @@ python tools/check_release.py
 ```
 
 检验内容覆盖：
-- **四目标严格检查与单元测试**：`wasm`、`wasm-gc`、`js`、`native` 均 0 警告且 **33/33** 全部通过；
-- **14 组 CLI 端到端集成测试**（`tools/test_integration.py`）：退出码 `0 / 1 / 2`、非法参数与缺失文件仅写 `stderr`、JSON/SARIF/Markdown/Mermaid/SVG、`--write` 原地修复与幂等性、`--ignore` 含 Hadolint 别名、`--min-severity`、`--fail-on`；
+- **四目标严格检查与单元测试**：`wasm`、`wasm-gc`、`js`、`native` 均 0 警告且全部通过；
+- **19 组 CLI 与浏览器 ESM 端到端集成测试**（`tools/test_integration.py`）：退出码 `0 / 1 / 2`、非法参数与缺失文件仅写 `stderr`、多文件批量分析、`--target`、`-o/--output`、JSON/SARIF/Markdown/GitHub 注解/Mermaid/SVG、`--write` 原地修复与幂等性、`--ignore` 含 Hadolint 别名、`--min-severity`、`--fail-on` 以及 `web/moondocklint.mjs` 同步与 Node.js ESM 实跑；
 - **独立消费者源码包验证**（`tools/check_module.py`）：执行 `moon package --frozen`，在干净临时项目中作为依赖导入并实跑；
 - **独立预编译发布包沙箱校验**（`tools/check_release.py`）：校验 `.sha256` 与 `BUILD.json` 逐文件哈希，解压到仓库外**含空格路径**，清空 `PATH` 并移除 `MOON_HOME` 后验证 `--help`、错误退出码、`demo.py` 及缺失二进制文件时的友好报错。
 
@@ -59,9 +59,9 @@ python -m http.server -d web 8080
 ```
 
 浏览器打开 `http://localhost:8080`：
-- 切换 4 组预设 Dockerfile 实时分析评分与诊断卡片；
-- 查看 MoonBit 原生渲染的多阶段构建 DAG 矢量 SVG 图；
-- 点击 **Apply Safe Auto-Fix** 一键修复，并查看彩色 Diff、SARIF 2.1.0、Markdown 与 32 条规则总表。
+- 切换 5 组预设 Dockerfile（含 BuildKit 高级示例）实时分析评分与诊断卡片，点击诊断可跳转对应源码行；
+- 切换 Target Stage 与严重级别过滤，查看 MoonBit 原生渲染的多阶段构建 DAG 矢量 SVG 图并一键下载；
+- 支持拖拽或上传本地 Dockerfile，点击 **Apply Safe Auto-Fix** 一键修复，并查看/复制彩色 Diff、SARIF 2.1.0、Markdown、GitHub CI 注解与可搜索的 36 条规则总表。
 
 ---
 

@@ -106,7 +106,7 @@ def main():
     if (
         sarif_data["version"] != "2.1.0"
         or sarif_data["runs"][0]["tool"]["driver"]["name"] != "MoonDockLint"
-        or len(sarif_data["runs"][0]["tool"]["driver"]["rules"]) != 32
+        or len(sarif_data["runs"][0]["tool"]["driver"]["rules"]) != 36
     ):
         raise ValueError("Unexpected SARIF 2.1.0 payload")
 
@@ -144,7 +144,7 @@ def main():
         )
         print(
             f"  bad_python.Dockerfile     : SARIF {sarif_data['version']} "
-            f"({len(sarif_data['runs'][0]['results'])} findings, 32 rules registered)"
+            f"({len(sarif_data['runs'][0]['results'])} findings, 36 rules registered)"
         )
         print("  " + example.stdout.strip())
         print("PASS: good_go, multistage DAG, autofix diff, SARIF 2.1.0 and API example")

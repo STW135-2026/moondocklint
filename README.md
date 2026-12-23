@@ -14,12 +14,12 @@ MoonDockLint 无需安装 Docker daemon，即可在本地终端、CI 流水线�
 
 | 模块 | 支持内容 |
 | :--- | :--- |
-| 解析器 (`parser`) | `# syntax` / `# escape`（`\` 或 `` ` ``）指令、跨行续行（含中间注释）、BuildKit Heredoc（`RUN <<EOF` / `COPY <<EOF`）、Exec JSON 数组与 Shell 形式、端口感知镜像引用解析（区分 `localhost:5000/app` 与 `:tag`）、行内忽略（兼容 `# moondocklint ignore=` 与 `# hadolint ignore=`） |
-| 多阶段构建图 (`graph`) | 识别 `FROM <stage>` 与 `COPY --from=<stage>` 依赖边，反向可达性检测孤立阶段、重复别名及非法前向引用，输出 ASCII / Mermaid / 独立 SVG 矢量图 |
-| 规则引擎 (`rules`) | 32 条内置规则（`MDL001`–`MDL032`），覆盖安全、BuildKit 缓存与体积、多阶段架构、可靠性与风格；智能识别 `scratch`、`:nonroot`、`--mount=type=cache`、`PIP_NO_CACHE_DIR=1` 与 `SHELL pipefail` 降低误报 |
-| 安全自动修复 (`rules/fixer`) | 9 类安全确定性自动修复（`--fix` / `--diff` / `--write`），并经幂等测试验证 |
-| 报告与 CLI (`report`, `cmd/main`) | 终端高亮（ANSI）、JSON、SARIF 2.1.0（适配 GitHub Code Scanning）、Markdown（含 Mermaid 图）、Unified Diff；错误严格写 `stderr`，退出码明确区分 `0 / 1 / 2` |
-| 浏览器 Playground (`web/`) | 由 `web/bridge` 经 `moon build --target js --release` 编译为 `web/moondocklint.mjs`，零外部前端框架离线运行 |
+| 解析器 (`parser`) | `# syntax` / `# escape`（`\` 或 `` ` ``，含非法指令校验）、跨行续行（含中间注释）、BuildKit 单/多 Heredoc（`RUN <<EOF` / `COPY <<EOF1 <<EOF2` 及未闭合检测）、严格 JSON Exec 数组与 Shell 形式、端口感知镜像引用解析（区分 `localhost:5000/app` 与 `:tag`）、行内忽略（兼容 `# moondocklint ignore=` 与 `# hadolint ignore=`） |
+| 多阶段构建图 (`graph`) | 识别 `FROM <stage>`、`COPY`/`ADD --from=<stage>` 与 `RUN --mount=...,from=<stage>` 依赖边，支持 `--target <stage>` 反向可达性检测孤立阶段、重复别名及非法前向引用，输出 ASCII / Mermaid / 多通道彩色 SVG 矢量图 |
+| 规则引擎 (`rules`) | 36 条内置规则（`MDL001`–`MDL036`），覆盖安全（含高置信度密钥格式与 `.env`/`.git`/私钥复制拦截）、BuildKit 缓存与体积、多阶段架构（含 `FROM` 未声明 `ARG` 校验）、可靠性与风格；支持跨 `FROM <parent>` 阶段继承 `USER`/`HEALTHCHECK`/`PIP_NO_CACHE_DIR`/`SHELL pipefail` 降低误报 |
+| 安全自动修复 (`rules/fixer`) | 10 类安全确定性自动修复（`--fix` / `--diff` / `--write`，含 `apt-get install -y --no-install-recommends` 组合修复与 `PIP_NO_CACHE_DIR` 感知），并经幂等测试验证 |
+| 报告与 CLI (`report`, `cmd/main`) | 终端高亮（ANSI）、JSON、SARIF 2.1.0（单/多文件合并，含 `helpUri` 与标签元数据）、GitHub Actions 注解（`--format github`）、Markdown（含 Mermaid 图）、Unified Diff；支持多文件批量检查、`--target`、`-o/--output` 与明确退出码 `0 / 1 / 2` |
+| 浏览器 Playground (`web/`) | 由 `web/bridge` 经 `moon build --target js --release` 编译为 `web/moondocklint.mjs`（12 个 ESM 导出），支持目标阶段切换、严重级别过滤、点击诊断跳转源码行、本地文件拖拽上传与结果下载，零外部前端框架离线运行 |
 
 当前仅做静态文本与结构分析，不包含 `RUN` 内联完整 Bash 语法树（ShellCheck 全量规则）、镜像 CVE 漏洞扫描或 `docker-compose.yml` 跨文件联动审计。
 
@@ -42,21 +42,25 @@ moon run cmd/main -- examples/good_go.Dockerfile --graph
 # 分析带缓存失效与孤立阶段的多阶段 Dockerfile
 moon run cmd/main -- examples/bad_multistage.Dockerfile --graph --fail-on none
 
+# 指定目标阶段（--target）分析 BuildKit 高级示例并输出 GitHub Actions 注解
+moon run cmd/main -- examples/bad_buildkit.Dockerfile --target dev --graph --fail-on none
+moon run cmd/main -- examples/bad_buildkit.Dockerfile --format github --fail-on none
+
 # 输出安全自动修复的 Unified Diff
 moon run cmd/main -- examples/bad_multistage.Dockerfile --diff
 
-# 输出 GitHub Code Scanning 兼容的 SARIF 2.1.0 报告
-moon run cmd/main -- examples/bad_python.Dockerfile --format sarif --fail-on none
+# 多文件批量输出合并后的 SARIF 2.1.0 报告到指定文件
+moon run cmd/main -- examples/good_go.Dockerfile examples/bad_python.Dockerfile --format sarif -o results.sarif --fail-on none
 
 # 输出含 Mermaid 图的 Markdown PR 报告
 moon run cmd/main -- examples/bad_multistage.Dockerfile --format markdown --fail-on none
 
-# 列出全部 32 条内置规则，或运行内置 --demo 示例
+# 列出全部 36 条内置规则，或运行内置 --demo 示例（node|python|multistage|buildkit|good）
 moon run cmd/main -- --rules
-moon run cmd/main -- --demo multistage --graph --fail-on none
+moon run cmd/main -- --demo buildkit --graph --fail-on none
 ```
 
-退出码：`0` 通过或信息查询成功、`1` 命中 `--fail-on` 阈值或文件读写失败、`2` 参数错误（参数/文件错误仅输出到 `stderr`）。完整参数说明可运行 `moon run cmd/main -- --help`。
+退出码：`0` 通过或信息查询成功、`1` 命中 `--fail-on` 阈值（支持 `error|warning|info|style|none`）或文件读写失败、`2` 参数错误或未知 `--target` 阶段（错误仅输出到 `stderr`）。完整参数说明可运行 `moon run cmd/main -- --help`。
 
 ## 启动浏览器离线 Playground
 
@@ -71,7 +75,7 @@ python -m http.server -d web 8080
 
 ## 作为 MoonBit 库使用
 
-在 `moon.mod` 的 `import` 中加入 `"STW135-2026/moondocklint@0.1.0"`，并在 `moon.pkg` 中导入 `"STW135-2026/moondocklint" @dock`。完整可执行示例见 [examples/lint_api/main.mbt](examples/lint_api/main.mbt)：
+在 `moon.mod` 的 `import` 中加入 `"STW135-2026/moondocklint@0.2.0"`，并在 `moon.pkg` 中导入 `"STW135-2026/moondocklint" @dock`。完整可执行示例见 [examples/lint_api/main.mbt](examples/lint_api/main.mbt)：
 
 ```moonbit
 let (_, src) = @dock.demo_dockerfile("multistage")
@@ -104,6 +108,6 @@ python tools/check_release.py
 * [项目申报书](docs/PROPOSAL.zh-CN.md) · [变更记录](CHANGELOG.md)
 * [MVP 离线验收指南](docs/MVP.zh-CN.md) · [验证记录与覆盖率](docs/VALIDATION.zh-CN.md)
 * [相关项目与差异说明](docs/DIFFERENTIATION.zh-CN.md) · [预编译包说明](docs/BINARY.zh-CN.md)
-* [架构设计说明](docs/ARCHITECTURE.md) · [32 条规则参考表](docs/RULES.md)
+* [架构设计说明](docs/ARCHITECTURE.md) · [36 条规则参考表](docs/RULES.md)
 
 本项目全部源码采用 [Apache-2.0](LICENSE) 许可，规则设计参考 Docker 官方最佳实践、Hadolint 公开规则与 SARIF 2.1.0 规范，未复制任何第三方实现源码。

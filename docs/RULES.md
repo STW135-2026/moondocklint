@@ -1,4 +1,4 @@
-# MoonDockLint 规则参考（32 条内置规则）
+# MoonDockLint 规则参考（36 条内置规则）
 
 | ID | 级别 | 类别 | 自动修复 | Hadolint 别名 | 规则说明 |
 | :--- | :--- | :--- | :---: | :--- | :--- |
@@ -34,6 +34,10 @@
 | `MDL030` | Error | Reliability | Yes | `DL3021` | 多源文件 `COPY` 目标路径未以 `/` 结尾 |
 | `MDL031` | Style | Style | Yes | - | Dockerfile 指令关键字未统一大写 |
 | `MDL032` | Style | Reliability | - | `DL3008` | `apt-get` / `apk` / `pip` 安装的软件包未固定版本号（`--strict-pinning` 可升级为 Warning） |
+| `MDL033` | Warning | Reliability | Yes | `DL3014` | `apt-get install` 缺少 `-y` / `--yes`（非交互构建挂起风险） |
+| `MDL034` | Error | Multi-Stage | - | - | `FROM` 引用了未在全局声明的 `ARG`（自动豁免 BuildKit 内置平台变量如 `BUILDPLATFORM`） |
+| `MDL035` | Error | Security | - | - | `COPY` / `ADD` 将 `.env`、`.git`、SSH 私钥或 `.pem`/`.key` 等敏感文件打入镜像层 |
+| `MDL036` | Warning | Reliability | - | `DL3005` | 在 Dockerfile 中执行 `apt-get upgrade` / `apk upgrade` / `yum`/`dnf upgrade` 全局升级 |
 
 ## 行内忽略用法
 

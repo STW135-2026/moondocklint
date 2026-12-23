@@ -13,7 +13,7 @@
 
 ## 原创性与参考来源
 
-- 本仓库全部 MoonBit 源码（词法/语法解析、多阶段 DAG 分析与 SVG/Mermaid 渲染、32 条规则实现、自动修复器、终端/JSON/SARIF/Markdown 报告器、CLI 与浏览器 Playground）均为从零原创编写，未拷贝上述任何工具的源代码。
+- 本仓库全部 MoonBit 源码（词法/语法解析、多阶段 DAG 分析与 SVG/Mermaid 渲染、36 条规则实现、自动修复器、终端/JSON/SARIF/GitHub 注解/Markdown 报告器、CLI 与浏览器 Playground）均为从零原创编写，未拷贝上述任何工具的源代码。
 - 规则设计思路参考了行业公开规范与最佳实践（Docker 官方 Dockerfile Best Practices、Docker Build Checks、Hadolint 公开规则列表及 OASIS SARIF 2.1.0 规范）。
 - `cmd/main` 的文件读写与退出码调用官方扩展包 `moonbitlang/x@0.5.5`；核心分析库仅依赖 `moonbitlang/core`。
 - 本文档说明的是功能与架构边界，不替代组委会对原创性与重复性的独立评审。

@@ -70,7 +70,7 @@ def check(archive):
 
         # 1. Standalone --help
         help_res = run([str(executable), "--help"])
-        if "MoonDockLint v0.1.0" not in help_res.stdout or help_res.stderr:
+        if "MoonDockLint v0.2.0" not in help_res.stdout or help_res.stderr:
             raise ValueError("Standalone --help is missing or wrote to stderr")
 
         # 2. Invalid arguments exit 2, stderr only

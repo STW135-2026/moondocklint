@@ -17,12 +17,12 @@
 | 包路径 | 职责 |
 | :--- | :--- |
 | `ast` | 定义核心数据结构：`Span`、`Severity`、`Category`、`Directive`、`Instruction`、`InstructionKind`、`StageGraph`、`Diagnostic`、`LintConfig`、`LintResult`。 |
-| `parser` | 手写确定性 Dockerfile 解析器：CRLF 归一化、顶部解析指令（`syntax`/`escape`）、行内忽略注释积累、多行续行（含中间注释跳过）、BuildKit Heredoc、JSON Exec 形式解析、注册表端口感知的 `parse_image_ref`、标志与键值对解析，以及未知指令容错（`MDL000`）。 |
-| `graph` | 多阶段构建图分析：将指令切分为全局 `ARG` 与有序 `BuildStage`；解析 `FROM <stage>` 与 `COPY --from=<stage>` 边（自动区分外部镜像如 `ghcr.io/a/b:1` 与非法本地阶段引用）；从最终阶段执行反向 BFS 计算 `reachable_stages` 与 `unused_stages`；内置 ASCII、Mermaid 与原生 SVG 渲染器。 |
-| `rules` | 分文件组织 32 条静态分析规则（`security_rules.mbt`、`cache_rules.mbt`、`reliability_rules.mbt`）、规则目录与 Hadolint 别名映射（`catalog.mbt`）、健康分计算与排序编排（`rules.mbt`）、确定性安全自动修复器（`fixer.mbt`）。 |
-| `report` | 多格式输出器：ANSI 终端诊断（带源码上下文与修复提示）、严格转义 JSON、标准 SARIF 2.1.0、PR 友好型 Markdown（附带 Mermaid 图）以及 Unified Diff 生成器。 |
-| `cmd/main` | 跨后端 CLI 入口，兼容 Wasm/Native/Node.js 参数偏移，支持文件检查、内置 `--demo`、自动修复写回（`--write`）和可配置 CI 退出码（`--fail-on`）。 |
-| `web/bridge` | 使用 MoonBit `link.js.exports` 导出 9 个 ESM 函数，编译为 `web/moondocklint.mjs`，直接驱动零框架单页交互 Playground（`web/index.html`）。 |
+| `parser` | 手写确定性 Dockerfile 解析器：CRLF 归一化、顶部解析指令（`syntax`/`escape` 校验）、行内忽略注释积累、多行续行（含中间注释跳过）、BuildKit 单/多 Heredoc 及未闭合校验、严格 JSON Exec 数组解析、注册表端口感知的 `parse_image_ref`、标志与键值对解析，以及未知指令容错（`MDL000`）。 |
+| `graph` | 多阶段构建图分析：将指令切分为全局 `ARG` 与有序 `BuildStage`；解析 `FROM <stage>`、`COPY`/`ADD --from=<stage>` 与 `RUN --mount=...,from=<stage>` 依赖边（自动区分外部镜像如 `ghcr.io/a/b:1` 与非法本地阶段引用）；支持按默认最终阶段或 `--target <stage>` 执行反向 BFS 计算 `reachable_stages` 与 `unused_stages`；内置 ASCII、Mermaid 与多通道防重叠原生 SVG 渲染器。 |
+| `rules` | 分文件组织 36 条静态分析规则（`security_rules.mbt`、`cache_rules.mbt`、`reliability_rules.mbt`）、规则目录与 Hadolint 别名映射（`catalog.mbt`）、跨 `FROM <parent>` 阶段继承分析、健康分计算与排序编排（`rules.mbt`）、10 类确定性安全自动修复器（`fixer.mbt`）。 |
+| `report` | 多格式输出器：ANSI 终端诊断（带源码上下文与修复提示）、严格转义 JSON、标准 SARIF 2.1.0（单/多文件合并，含 `helpUri` 与标签元数据）、GitHub Actions 注解（`--format github`）、PR 友好型 Markdown（附带 Mermaid 图）以及连续块 Unified Diff 生成器。 |
+| `cmd/main` | 跨后端 CLI 入口，兼容 Wasm/Native/Node.js 参数偏移，支持多文件批量检查、`--target <stage>` 目标阶段分析、`-o/--output` UTF-8 输出、内置 `--demo`、自动修复写回（`--write`）和可配置 CI 退出码（`--fail-on`）。 |
+| `web/bridge` | 使用 MoonBit `#export_name` 导出 12 个 ESM 函数，编译为 `web/moondocklint.mjs`，直接驱动零框架单页交互 Playground（`web/index.html`，支持目标阶段切换、严重级别过滤、点击诊断跳转行号与拖拽上传）。 |
 
 ---
 
@@ -30,9 +30,9 @@
 
 * **镜像引用端口与标签区分（`parser/parser.mbt`）**：在 `localhost:5000/org/app` 中冒号位于最后一个 `/` 之前，属于 registry 端口而非版本标签；`parse_image_ref` 先拆分 `@digest`，再比较 `last_colon > last_slash`，避免把端口号误判为已固定版本。
 * **BuildKit 缓存失效检测（`MDL010`）**：在每个构建阶段内维护状态机，记录是否在依赖安装前已先复制过依赖清单（`package.json`、`requirements.txt`、`go.mod`、`Cargo.toml`、`moon.mod` 等）；仅当未先复制清单而直接执行宽泛 `COPY . .` 且后续出现包管理器安装命令时触发警告，大幅降低误报。
-* **减少误报的上下文感知**：
+* **减少误报的上下文感知与跨阶段继承**：
+  * 自动沿 `FROM <parent>` 继承链传递 `USER`、`HEALTHCHECK`、`ENV PIP_NO_CACHE_DIR=1` 与 `SHELL pipefail`，避免子阶段重复告警；
   * 自动豁免 `scratch` 与 `:nonroot`（如 Distroless）基础镜像的 root/HEALTHCHECK 告警；
-  * 识别 `RUN --mount=type=cache` 与 `ENV PIP_NO_CACHE_DIR=1`，不重复报缓存清理警告；
-  * 识别阶段内 `SHELL ["/bin/bash", "-o", "pipefail", "-c"]` 以免误报 `MDL027`；
-  * 区分 `API_KEY_FILE` / `PUBLIC_*` / `$VAR` 等非硬编码变量，降低 `MDL002` 误报。
-* **安全幂等自动修复（`rules/fixer.mbt`）**：仅对语义等价、不会改变构建意图的操作执行自动修改（如关键字大写、`MAINTAINER -> LABEL`、无未引号 Shell 元字符的 `CMD -> Exec`、`apk add --no-cache` 等），并在测试中验证 `autofix(autofix(x)) == autofix(x)` 的幂等性。
+  * 识别 `RUN --mount=type=cache`、`RUN --mount=type=bind,from=<stage>` 与 BuildKit 内置平台参数（`BUILDPLATFORM`/`TARGETARCH` 等）；
+  * 仅在可执行命令位检测 `sudo`（忽略 `echo "sudo"` 等参数文本），并区分 `API_KEY_FILE` / `.env.example` / `*.pub` 以降低安全规则误报。
+* **安全幂等自动修复（`rules/fixer.mbt`）**：支持 10 类语义等价的安全自动修复（含 `apt-get install -y --no-install-recommends` 组合修复与 `ENV PIP_NO_CACHE_DIR=1` 感知），并在测试中验证 `autofix(autofix(x)) == autofix(x)` 的幂等性。

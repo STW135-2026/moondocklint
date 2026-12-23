@@ -11,7 +11,7 @@ from demo import ROOT, binary, run_cli
 
 class CliIntegrationTests(unittest.TestCase):
     def test_help_and_version_exit_zero_no_stderr(self):
-        for flag, expected in (("--help", "MoonDockLint v0.1.0"), ("--version", "moondocklint 0.1.0")):
+        for flag, expected in (("--help", "MoonDockLint v0.2.0"), ("--version", "moondocklint 0.2.0")):
             res = run_cli(flag)
             self.assertEqual(res.returncode, 0, res.stderr)
             self.assertEqual(res.stderr, "")
@@ -79,8 +79,9 @@ class CliIntegrationTests(unittest.TestCase):
         self.assertEqual(sarif.returncode, 0, sarif.stderr)
         payload = json.loads(sarif.stdout)
         self.assertEqual(payload["version"], "2.1.0")
-        self.assertEqual(len(payload["runs"][0]["tool"]["driver"]["rules"]), 32)
+        self.assertEqual(len(payload["runs"][0]["tool"]["driver"]["rules"]), 36)
         self.assertGreaterEqual(len(payload["runs"][0]["results"]), 10)
+        self.assertIn("helpUri", payload["runs"][0]["tool"]["driver"]["rules"][0])
 
         md = run_cli(
             "examples/bad_python.Dockerfile", "--format", "markdown", "--fail-on", "none"
@@ -162,13 +163,157 @@ class CliIntegrationTests(unittest.TestCase):
     def test_builtin_demo_and_rules_table(self):
         rules = run_cli("--rules")
         self.assertEqual(rules.returncode, 0, rules.stderr)
-        self.assertIn("32 rules", rules.stdout)
+        self.assertIn("36 rules", rules.stdout)
         self.assertIn("MDL001", rules.stdout)
-        self.assertIn("MDL032", rules.stdout)
+        self.assertIn("MDL036", rules.stdout)
 
         demo_good = run_cli("--demo", "good", "--no-color")
         self.assertEqual(demo_good.returncode, 0, demo_good.stderr)
         self.assertIn("100/100 (Grade A)", demo_good.stdout)
+
+        demo_bk = run_cli("--demo", "buildkit", "--format", "json", "--fail-on", "none")
+        self.assertEqual(demo_bk.returncode, 0, demo_bk.stderr)
+        bk_data = json.loads(demo_bk.stdout)
+        self.assertEqual(bk_data["summary"]["stages"], 3)
+        self.assertEqual(bk_data["summary"]["unused_stages"], 1)
+        bk_ids = {d["rule_id"] for d in bk_data["diagnostics"]}
+        for expected in ("MDL033", "MDL034", "MDL035", "MDL036"):
+            self.assertIn(expected, bk_ids)
+
+    def test_target_stage_flag_and_invalid_target_exits_2(self):
+        dev = run_cli(
+            "examples/bad_buildkit.Dockerfile",
+            "--target",
+            "dev",
+            "--format",
+            "json",
+            "--fail-on",
+            "none",
+        )
+        self.assertEqual(dev.returncode, 0, dev.stderr)
+        data = json.loads(dev.stdout)
+        self.assertEqual(data["summary"]["target_stage"], 1)
+        self.assertEqual(data["summary"]["unused_stages"], 2)
+
+        svg = run_cli(
+            "examples/bad_buildkit.Dockerfile",
+            "--target",
+            "dev",
+            "--graph",
+            "svg",
+            "--fail-on",
+            "none",
+        )
+        self.assertEqual(svg.returncode, 0, svg.stderr)
+        self.assertIn("TARGET", svg.stdout)
+        self.assertIn("arrow-mount", svg.stdout)
+
+        bad = run_cli("examples/bad_buildkit.Dockerfile", "--target", "does_not_exist")
+        self.assertEqual(bad.returncode, 2)
+        self.assertEqual(bad.stdout, "")
+        self.assertIn("not found", bad.stderr)
+
+    def test_github_annotations_and_output_file_flag(self):
+        with tempfile.TemporaryDirectory(prefix="moondocklint-out-") as tmp:
+            out_path = Path(tmp) / "annotations.txt"
+            res = run_cli(
+                "examples/bad_buildkit.Dockerfile",
+                "--format",
+                "github",
+                "-o",
+                str(out_path),
+                "--fail-on",
+                "none",
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertEqual(res.stdout, "")
+            content = out_path.read_text(encoding="utf-8")
+            self.assertIn("::error file=examples/bad_buildkit.Dockerfile", content)
+            self.assertIn("title=MDL034", content)
+            self.assertIn("title=MDL035", content)
+
+    def test_multi_file_cli_json_and_sarif_and_fail_on_info(self):
+        res_json = run_cli(
+            "examples/good_go.Dockerfile",
+            "examples/bad_buildkit.Dockerfile",
+            "--format",
+            "json",
+            "--fail-on",
+            "none",
+        )
+        self.assertEqual(res_json.returncode, 0, res_json.stderr)
+        arr = json.loads(res_json.stdout)
+        self.assertEqual(len(arr), 2)
+        self.assertEqual(arr[0]["score"], 100)
+        self.assertLess(arr[1]["score"], 100)
+
+        res_sarif = run_cli(
+            "examples/good_go.Dockerfile",
+            "examples/bad_buildkit.Dockerfile",
+            "--format",
+            "sarif",
+            "--fail-on",
+            "error",
+        )
+        self.assertEqual(res_sarif.returncode, 1)
+        sarif_doc = json.loads(res_sarif.stdout)
+        self.assertEqual(sarif_doc["version"], "2.1.0")
+        self.assertGreaterEqual(len(sarif_doc["runs"][0]["results"]), 4)
+
+        with tempfile.TemporaryDirectory(prefix="moondocklint-info-") as tmp:
+            p = Path(tmp) / "info.Dockerfile"
+            p.write_text(
+                "FROM alpine:3.20\nWORKDIR /app\nUSER 10001\nCMD [\"/bin/true\"]\n",
+                encoding="utf-8",
+            )
+            r_warn = run_cli(str(p), "--fail-on", "warning", "--no-color")
+            self.assertEqual(r_warn.returncode, 0)
+            r_info = run_cli(str(p), "--fail-on", "info", "--no-color")
+            self.assertEqual(r_info.returncode, 1)
+
+    def test_autofix_buildkit_apt_yes_and_recommends_idempotent(self):
+        with tempfile.TemporaryDirectory(prefix="moondocklint-bkfix-") as tmp:
+            copy_path = Path(tmp) / "bk.Dockerfile"
+            shutil.copy2(ROOT / "examples/bad_buildkit.Dockerfile", copy_path)
+            res = run_cli(str(copy_path), "--write")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            updated = copy_path.read_text(encoding="utf-8")
+            self.assertIn("apt-get install -y --no-install-recommends curl", updated)
+            res2 = run_cli(str(copy_path), "--write")
+            self.assertEqual(res2.returncode, 0, res2.stderr)
+            self.assertIn("Applied 0 safe auto-fix(es)", res2.stdout)
+
+    def test_web_esm_bundle_in_sync_and_exports_work(self):
+        built_js = ROOT / "_build/js/release/build/web/bridge/bridge.js"
+        web_mjs = ROOT / "web/moondocklint.mjs"
+        self.assertTrue(built_js.is_file(), "run `moon build --target js --release` first")
+        self.assertEqual(
+            built_js.read_bytes(),
+            web_mjs.read_bytes(),
+            "web/moondocklint.mjs is out of sync with _build/js/release/build/web/bridge/bridge.js",
+        )
+        node = shutil.which("node")
+        if node:
+            script = (
+                "import * as m from './web/moondocklint.mjs';"
+                "const rules = JSON.parse(m.list_rules_json());"
+                "if (rules.length !== 36) throw new Error('rules=' + rules.length);"
+                "const r = JSON.parse(m.lint_json_with_options(m.get_demo('buildkit'), 'bk', '', 'style', false, 'dev'));"
+                "if (r.summary.target_stage !== 1) throw new Error('target=' + r.summary.target_stage);"
+                "if (!m.render_dag_svg_for_target(m.get_demo('buildkit'), 'dev').includes('TARGET')) throw new Error('svg');"
+                "if (!m.lint_github(m.get_demo('buildkit'), 'bk').includes('::error ')) throw new Error('gh');"
+                "console.log('NODE_ESM_OK');"
+            )
+            res = subprocess.run(
+                [node, "--input-type=module", "-e", script],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=15,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertIn("NODE_ESM_OK", res.stdout)
 
     def test_api_example_binary_runs_cleanly(self):
         res = subprocess.run(

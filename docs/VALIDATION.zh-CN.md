@@ -1,6 +1,6 @@
 # 验证记录
 
-本记录对应 `0.1.0` 本地全量复核与双平台 CI 验证结果（2026-12-19）。完整验收命令见 [MVP 验收指南](MVP.zh-CN.md)，双平台自动检查与发布包构建见 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)。
+本记录对应 `0.2.0` 本地全量复核与双平台 CI 验证结果（2026-12-23）。完整验收命令见 [MVP 验收指南](MVP.zh-CN.md)，双平台自动检查与发布包构建见 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)。
 
 ## 验证环境
 
@@ -30,14 +30,14 @@ python tools/check_release.py
 | :--- | :--- |
 | 格式与接口生成（`moon fmt --check` / `moon info`） | 通过（0 差异） |
 | 全目标严格检查（`moon check --target all --deny-warn`） | 通过（0 警告 0 错误） |
-| Wasm / Wasm-GC / JavaScript / Native 严格测试（`--target all --deny-warn`） | 通过，四目标各 **33/33** |
+| Wasm / Wasm-GC / JavaScript / Native 严格测试（`--target all --deny-warn`） | 通过，四目标各 **44/44** |
 | Native Release 构建（`--target native --release --deny-warn`） | 通过（生成 `cmd/main` 与 `examples/lint_api` 原生程序） |
-| JS Release 构建（`--target js --release`） | 通过，生成 `web/moondocklint.mjs` 并在 Node.js v24 验证全部 9 个导出函数 |
-| CLI 端到端集成测试（`tools/test_integration.py`） | 通过，**14/14**（1.49s） |
+| JS Release 构建（`--target js --release`） | 通过，生成 `web/moondocklint.mjs` 并在 Node.js v24 验证全部 12 个导出函数与字节同步 |
+| CLI 与 Web ESM 端到端集成测试（`tools/test_integration.py`） | 通过，**19/19**（2.22s） |
 | 离线 MVP 演示（`tools/demo.py --no-build`） | 通过（`PASS: good_go, multistage DAG, autofix diff, SARIF 2.1.0 and API example`） |
-| Mooncakes 源码包消费校验（`tools/check_module.py`） | 通过（`moon package --frozen` 打出 `STW135-2026-moondocklint-0.1.0.zip`，独立消费者项目导入实跑输出 `100:1`） |
-| 预编译发布包构建与沙箱校验（`tools/package_release.py` + `tools/check_release.py`） | 通过（`moondocklint-0.1.0-windows-x86_64.zip` 校验 `.sha256`、`BUILD.json` 逐文件哈希、含空格临时目录、空 `PATH` 与无 `MOON_HOME` 环境、`--help`、错误退出码 `1/2` 仅写 `stderr`、演示与缺失程序报错） |
-| 核心分析库覆盖率（`moon test --enable-coverage`） | 核心包 1647 / 2031（**81.1%**），含 `rules/rules.mbt` 97.7%、`cache_rules.mbt` 92.8%、`reliability_rules.mbt` 92.4% |
+| Mooncakes 源码包消费校验（`tools/check_module.py`） | 通过（`moon package --frozen` 打出 `STW135-2026-moondocklint-0.2.0.zip`，独立消费者项目导入实跑输出 `100:1`） |
+| 预编译发布包构建与沙箱校验（`tools/package_release.py` + `tools/check_release.py`） | 通过（`moondocklint-0.2.0-windows-x86_64.zip` 校验 `.sha256`、`BUILD.json` 逐文件哈希、含空格临时目录、空 `PATH` 与无 `MOON_HOME` 环境、`--help`、错误退出码 `1/2` 仅写 `stderr`、演示与缺失程序报错） |
+| 核心分析库覆盖率（`moon test --enable-coverage`） | 核心包 2179 / 2640（**82.5%**），含 `rules/rules.mbt` 95.5%、`reliability_rules.mbt` 91.6%、`cache_rules.mbt` 90.3%、`graph.mbt` 87.3% |
 
 ## GitHub Actions 双平台 CI 验证
 

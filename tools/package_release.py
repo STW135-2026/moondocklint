@@ -99,6 +99,7 @@ def main():
             "examples/bad_node.Dockerfile",
             "examples/bad_python.Dockerfile",
             "examples/bad_multistage.Dockerfile",
+            "examples/bad_buildkit.Dockerfile",
             "web/index.html",
             "licenses/simdutf-LICENSE-MIT",
         ]
