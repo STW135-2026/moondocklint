@@ -3,8 +3,5 @@ warnings = "-79"
 import {
   "STW135-2026/moondocklint/ast",
   "STW135-2026/moondocklint/parser",
-}
-
-import {
   "STW135-2026/moondocklint/graph",
-} for "test"
+}

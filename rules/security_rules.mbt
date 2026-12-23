@@ -41,13 +41,183 @@ fn is_sensitive_key(key : String) -> Bool {
   u.contains("APIKEY") ||
   u.contains("ACCESS_KEY") ||
   u.contains("PRIVATE_KEY") ||
+  u.contains("SIGNING_KEY") ||
   u.contains("AUTH_TOKEN") ||
   u.contains("ACCESS_TOKEN") ||
   u.contains("BEARER_TOKEN") ||
+  u.contains("GITHUB_TOKEN") ||
+  u.contains("SLACK_TOKEN") ||
+  u.contains("DISCORD_TOKEN") ||
+  u.contains("JWT_TOKEN") ||
+  u.contains("STRIPE_KEY") ||
   u == "TOKEN" ||
   u == "GH_TOKEN" ||
+  u == "GH_PAT" ||
   u == "NPM_TOKEN" ||
   u == "OPENAI_API_KEY"
+}
+
+///|
+/// Check whether a literal value matches a high-confidence leaked credential format
+/// regardless of the variable name (e.g., GitHub PAT, AWS AKIA key, private key PEM, or URI password).
+fn looks_like_secret_literal(val : String) -> Bool {
+  let t = @parser.trim_ws(val)
+  if t == "" || t.has_prefix("$") {
+    return false
+  }
+  if (
+      t.has_prefix("ghp_") ||
+      t.has_prefix("gho_") ||
+      t.has_prefix("ghu_") ||
+      t.has_prefix("ghs_") ||
+      t.has_prefix("github_pat_")
+    ) &&
+    t.length() >= 20 {
+    return true
+  }
+  if (
+      t.has_prefix("sk-live-") ||
+      t.has_prefix("sk_live_") ||
+      t.has_prefix("sk-proj-")
+    ) &&
+    t.length() >= 16 {
+    return true
+  }
+  if t.contains("-----BEGIN ") && t.contains("PRIVATE KEY-----") {
+    return true
+  }
+  // AWS Access Key ID: AKIA followed by 16 uppercase alphanumeric chars
+  if t.has_prefix("AKIA") && t.length() == 20 {
+    let chars = t.to_array()
+    let mut valid_aws = true
+    for i = 4; i < 20; i = i + 1 {
+      let c = chars[i]
+      if !((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) {
+        valid_aws = false
+        break
+      }
+    }
+    if valid_aws {
+      return true
+    }
+  }
+  // Connection URI with literal password: scheme://user:pass@host
+  let lower = t.to_lower()
+  let has_db_scheme = lower.has_prefix("postgres://") ||
+    lower.has_prefix("postgresql://") ||
+    lower.has_prefix("mysql://") ||
+    lower.has_prefix("mongodb://") ||
+    lower.has_prefix("mongodb+srv://") ||
+    lower.has_prefix("redis://") ||
+    lower.has_prefix("amqp://")
+  if has_db_scheme {
+    let chars = t.to_array()
+    let n = chars.length()
+    let mut sep_idx = -1
+    for i = 0; i + 2 < n; i = i + 1 {
+      if chars[i] == ':' && chars[i + 1] == '/' && chars[i + 2] == '/' {
+        sep_idx = i + 3
+        break
+      }
+    }
+    if sep_idx >= 0 {
+      let mut at_idx = -1
+      let mut colon_idx = -1
+      for i = sep_idx; i < n; i = i + 1 {
+        if chars[i] == '/' {
+          break
+        }
+        if chars[i] == '@' {
+          at_idx = i
+          break
+        }
+        if chars[i] == ':' && colon_idx < 0 {
+          colon_idx = i
+        }
+      }
+      if at_idx > 0 && colon_idx >= sep_idx && colon_idx + 1 < at_idx {
+        let pbuf = StringBuilder()
+        for i = colon_idx + 1; i < at_idx; i = i + 1 {
+          pbuf.write_char(chars[i])
+        }
+        let pass = pbuf.to_string()
+        if is_hardcoded_secret_value(pass) {
+          return true
+        }
+      }
+    }
+  }
+  false
+}
+
+///|
+/// Check whether a COPY/ADD local source path points to a sensitive file that should not enter image layers.
+fn is_sensitive_copy_source(src : String) -> Bool {
+  let raw = @parser.trim_ws(src)
+  if raw == "" || raw == "." || raw == "./" || raw.has_prefix("$") {
+    return false
+  }
+  // Strip trailing slashes and normalize backslashes
+  let norm_buf = StringBuilder()
+  for c in raw {
+    if c == '\\' {
+      norm_buf.write_char('/')
+    } else {
+      norm_buf.write_char(c)
+    }
+  }
+  let mut norm = norm_buf.to_string()
+  while norm.length() > 1 && norm.has_suffix("/") {
+    let chars = norm.to_array()
+    let sb = StringBuilder()
+    for i = 0; i < chars.length() - 1; i = i + 1 {
+      sb.write_char(chars[i])
+    }
+    norm = sb.to_string()
+  }
+  let segments = split_char(norm, '/')
+  for seg in segments {
+    let l = seg.to_lower()
+    if l == ".git" {
+      return true
+    }
+  }
+  let base = segments[segments.length() - 1].to_lower()
+  if base == "" ||
+    base == ".env.example" ||
+    base == ".env.sample" ||
+    base == ".env.template" ||
+    base == ".env.dist" ||
+    base == ".env.defaults" ||
+    base.has_suffix(".pub") ||
+    base.has_suffix(".crt") ||
+    base.has_suffix(".cer") {
+    return false
+  }
+  if base == ".env" ||
+    base.has_prefix(".env.") ||
+    base == "id_rsa" ||
+    base == "id_ed25519" ||
+    base == "id_ecdsa" ||
+    base == "id_dsa" ||
+    base == ".npmrc" ||
+    base == ".netrc" ||
+    base == ".pypirc" ||
+    base == ".dockercfg" ||
+    base == "credentials.json" ||
+    base == "service-account.json" ||
+    base == "secrets.yaml" ||
+    base == "secrets.yml" ||
+    base == "secrets.json" ||
+    base.has_suffix(".pem") ||
+    base.has_suffix(".key") ||
+    base.has_suffix(".p12") ||
+    base.has_suffix(".pfx") ||
+    base.has_suffix(".jks") ||
+    base.has_suffix(".kdbx") {
+    return true
+  }
+  false
 }
 
 ///|
@@ -137,49 +307,6 @@ fn has_pipe_to_shell(cmd : String) -> Bool {
     }
   }
   false
-}
-
-///|
-/// Split a segment by single `|` pipes outside quotes.
-fn split_by_single_pipe(seg : String) -> Array[String] {
-  let chars = seg.to_array()
-  let n = chars.length()
-  let parts : Array[String] = []
-  let buf = StringBuilder()
-  let mut quote : Char? = None
-  let mut i = 0
-  while i < n {
-    let c = chars[i]
-    match quote {
-      Some(q) => {
-        buf.write_char(c)
-        if c == q {
-          quote = None
-        }
-        i = i + 1
-      }
-      None =>
-        if c == '"' || c == '\'' {
-          quote = Some(c)
-          buf.write_char(c)
-          i = i + 1
-        } else if c == '|' &&
-          !(i > 0 && chars[i - 1] == '|') &&
-          !(i + 1 < n && chars[i + 1] == '|') {
-          parts.push(@parser.trim_ws(buf.to_string()))
-          buf.reset()
-          i = i + 1
-        } else {
-          buf.write_char(c)
-          i = i + 1
-        }
-    }
-  }
-  let last = @parser.trim_ws(buf.to_string())
-  if last != "" {
-    parts.push(last)
-  }
-  parts
 }
 
 ///|
@@ -353,7 +480,8 @@ pub fn run_security_rules(
           for kv in kvs {
             match kv.value {
               Some(v) =>
-                if is_sensitive_key(kv.key) && is_hardcoded_secret_value(v) {
+                if (is_sensitive_key(kv.key) && is_hardcoded_secret_value(v)) ||
+                  looks_like_secret_literal(v) {
                   out.push({
                     rule_id: "MDL002",
                     severity: @ast.Severity::Error,
@@ -373,7 +501,8 @@ pub fn run_security_rules(
           for kv in kvs {
             match kv.value {
               Some(v) =>
-                if is_sensitive_key(kv.key) && is_hardcoded_secret_value(v) {
+                if (is_sensitive_key(kv.key) && is_hardcoded_secret_value(v)) ||
+                  looks_like_secret_literal(v) {
                   out.push({
                     rule_id: "MDL002",
                     severity: @ast.Severity::Error,
@@ -388,7 +517,25 @@ pub fn run_security_rules(
             }
           }
         }
-      @ast.InstructionKind::Add(spec) =>
+      @ast.InstructionKind::Copy(spec) =>
+        if spec.from_stage is None &&
+          !spec.is_heredoc &&
+          !is_inst_ignored(inst, "MDL035") {
+          for src in spec.sources {
+            if is_sensitive_copy_source(src) {
+              out.push({
+                rule_id: "MDL035",
+                severity: @ast.Severity::Error,
+                category: @ast.Category::Security,
+                span: inst.span,
+                message: "Copying sensitive file `\{src}` embeds secrets or repository metadata into image layers.",
+                suggestion: "Exclude `\{src}` via `.dockerignore` and pass build-time secrets with `RUN --mount=type=secret`.",
+                fixable: false,
+              })
+            }
+          }
+        }
+      @ast.InstructionKind::Add(spec) => {
         if !is_inst_ignored(inst, "MDL003") {
           let mut has_url = false
           let mut all_local_archives = !spec.sources.is_empty()
@@ -422,6 +569,24 @@ pub fn run_security_rules(
             })
           }
         }
+        if spec.from_stage is None &&
+          !spec.is_heredoc &&
+          !is_inst_ignored(inst, "MDL035") {
+          for src in spec.sources {
+            if !is_remote_url(src) && is_sensitive_copy_source(src) {
+              out.push({
+                rule_id: "MDL035",
+                severity: @ast.Severity::Error,
+                category: @ast.Category::Security,
+                span: inst.span,
+                message: "Copying sensitive file `\{src}` via `ADD` embeds secrets or repository metadata into image layers.",
+                suggestion: "Exclude `\{src}` via `.dockerignore` and pass build-time secrets with `RUN --mount=type=secret`.",
+                fixable: false,
+              })
+            }
+          }
+        }
+      }
       @ast.InstructionKind::Run(_, form) => {
         let cmd = command_text(form)
         // MDL004: curl|sh / wget|bash
@@ -436,8 +601,8 @@ pub fn run_security_rules(
             fixable: false,
           })
         }
-        // MDL005: sudo
-        if !is_inst_ignored(inst, "MDL005") && contains_word(cmd, "sudo") {
+        // MDL005: sudo (only in executable command position, not inside echo/apt-get args)
+        if !is_inst_ignored(inst, "MDL005") && invokes_command(cmd, "sudo") {
           out.push({
             rule_id: "MDL005",
             severity: @ast.Severity::Error,
@@ -482,10 +647,21 @@ pub fn run_security_rules(
     }
   }
 
-  // Stage-level checks on the final runtime stage (MDL001 & MDL007)
+  // Stage-level checks on the active target runtime stage (MDL001 & MDL007),
+  // walking the `FROM <parent>` inheritance chain so inherited USER/HEALTHCHECK do not false-positive.
   if !graph.stages.is_empty() {
-    let final_stage = graph.stages[graph.stages.length() - 1]
-    // Find the FROM instruction object for inline ignores on the final stage
+    let target_idx = match graph.target_stage {
+      Some(t) => t
+      None => graph.stages.length() - 1
+    }
+    let final_stage = graph.stages[target_idx]
+    let chain = stage_inheritance_chain(graph, target_idx)
+    let root_from_spec = if !chain.is_empty() {
+      chain[0].from_spec
+    } else {
+      final_stage.from_spec
+    }
+    // Find the FROM instruction object for inline ignores on the active target stage
     let mut final_from_inst : @ast.Instruction? = None
     let mut seen_from = 0
     for inst in df.instructions {
@@ -508,18 +684,20 @@ pub fn run_security_rules(
       None => false
     }
 
-    // MDL001: Last USER in final stage must be non-root (unless scratch or :nonroot distroless)
+    // MDL001: Effective USER in target stage (including inherited parent stages) must be non-root
     let mut last_user : (String, @ast.Instruction)? = None
     let mut has_healthcheck = false
-    for inst in final_stage.instructions {
-      match inst.kind {
-        @ast.InstructionKind::User(u) => last_user = Some((u, inst))
-        @ast.InstructionKind::Healthcheck(_) => has_healthcheck = true
-        _ => ()
+    for st in chain {
+      for inst in st.instructions {
+        match inst.kind {
+          @ast.InstructionKind::User(u) => last_user = Some((u, inst))
+          @ast.InstructionKind::Healthcheck(_) => has_healthcheck = true
+          _ => ()
+        }
       }
     }
 
-    if !is_scratch_or_nonroot_base(final_stage.from_spec) {
+    if !is_scratch_or_nonroot_base(root_from_spec) {
       match last_user {
         None =>
           if !from_ignores_mdl001 {
@@ -549,10 +727,8 @@ pub fn run_security_rules(
           }
       }
 
-      // MDL007: Missing HEALTHCHECK in final stage (skip scratch/distroless without shell)
-      let is_distroless = final_stage.from_spec.image
-        .to_lower()
-        .contains("distroless")
+      // MDL007: Missing HEALTHCHECK in target stage (skip scratch/distroless without shell)
+      let is_distroless = root_from_spec.image.to_lower().contains("distroless")
       if !has_healthcheck && !from_ignores_mdl007 && !is_distroless {
         out.push({
           rule_id: "MDL007",

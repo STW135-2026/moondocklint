@@ -187,3 +187,114 @@ test "distroless nonroot and scratch base images pass cleanly" {
   let ids = lint_ids(src)
   assert_eq(ids.length(), 0)
 }
+
+///|
+test "new rules MDL033-MDL036 detect apt-y, undefined FROM ARG, sensitive COPY, and upgrades" {
+  let src =
+    #|FROM ${UNDECLARED_BASE}:1.0 AS app
+    #|WORKDIR /app
+    #|COPY .env /app/.env
+    #|COPY id_rsa /root/.ssh/id_rsa
+    #|RUN apt-get update && apt-get upgrade -y && apt-get install --no-install-recommends curl=8.5.0-1 && rm -rf /var/lib/apt/lists/*
+    #|USER 10001
+    #|HEALTHCHECK NONE
+    #|CMD ["/bin/true"]
+  let ids = lint_ids(src)
+  assert_true(has_id(ids, "MDL033")) // apt-get install missing -y
+  assert_true(has_id(ids, "MDL034")) // undefined global ARG in FROM
+  assert_true(has_id(ids, "MDL035")) // COPY .env and id_rsa
+  assert_true(has_id(ids, "MDL036")) // apt-get upgrade
+}
+
+///|
+test "global ARG, BuildKit platform args, and .env.example avoid MDL034/MDL035 false positives" {
+  let src =
+    #|ARG BASE_IMAGE=alpine:3.20
+    #|FROM --platform=$BUILDPLATFORM ${BASE_IMAGE} AS runtime
+    #|WORKDIR /app
+    #|COPY .env.example /app/.env.example
+    #|COPY id_ed25519.pub /app/key.pub
+    #|USER 10001
+    #|HEALTHCHECK NONE
+    #|CMD ["/bin/true"]
+  let ids = lint_ids(src)
+  assert_false(has_id(ids, "MDL034"))
+  assert_false(has_id(ids, "MDL035"))
+  assert_eq(ids.length(), 0)
+}
+
+///|
+test "inter-stage inheritance preserves USER, HEALTHCHECK, PIP_NO_CACHE_DIR, and SHELL pipefail" {
+  let src =
+    #|FROM python:3.12-slim AS base
+    #|ENV PIP_NO_CACHE_DIR=1
+    #|SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+    #|WORKDIR /app
+    #|USER 10001
+    #|HEALTHCHECK NONE
+    #|
+    #|FROM base AS app
+    #|COPY requirements.txt ./
+    #|RUN pip install -r requirements.txt
+    #|COPY app.py ./
+    #|RUN echo ok | grep ok
+    #|CMD ["python", "-V"]
+  let ids = lint_ids(src)
+  assert_false(has_id(ids, "MDL001"))
+  assert_false(has_id(ids, "MDL007"))
+  assert_false(has_id(ids, "MDL015"))
+  assert_false(has_id(ids, "MDL027"))
+  assert_eq(ids.length(), 0)
+}
+
+///|
+test "MDL005 ignores sudo in command arguments and MDL002 catches credential literals" {
+  let safe_sudo =
+    #|FROM alpine:3.20
+    #|WORKDIR /app
+    #|RUN echo "never use sudo here"
+    #|USER 10001
+    #|HEALTHCHECK NONE
+    #|CMD ["/bin/true"]
+  assert_false(has_id(lint_ids(safe_sudo), "MDL005"))
+  assert_eq(lint_ids(safe_sudo).length(), 0)
+
+  let leaked =
+    #|FROM alpine:3.20
+    #|ENV CONN_URI=postgres://admin:supersecret@db.internal:5432/prod
+    #|ENV GH_VAL=ghp_1234567890abcdef1234567890abcdef1234
+    #|RUN FOO=1 sudo id
+    #|USER 10001
+    #|HEALTHCHECK NONE
+  let ids = lint_ids(leaked)
+  assert_true(has_id(ids, "MDL002"))
+  assert_true(has_id(ids, "MDL005"))
+}
+
+///|
+test "autofix fixes MDL033 + MDL012 together and respects PIP_NO_CACHE_DIR=1" {
+  let src =
+    #|FROM debian:12-slim
+    #|ENV PIP_NO_CACHE_DIR=1
+    #|WORKDIR /app
+    #|RUN apt-get update && apt-get install curl=8.5.0-1 && rm -rf /var/lib/apt/lists/*
+    #|RUN pip install flask==3.0.0
+    #|COPY a.txt b.txt /app   
+    #|USER 10001
+    #|HEALTHCHECK NONE
+    #|CMD ["/bin/true"]
+  let df = @parser.parse(src)
+  let fix1 = @rules.autofix(df)
+  assert_true(
+    fix1.fixed_source.contains(
+      "apt-get install -y --no-install-recommends curl=8.5.0-1",
+    ),
+  )
+  // Must NOT add redundant --no-cache-dir when ENV PIP_NO_CACHE_DIR=1 is set
+  assert_false(fix1.fixed_source.contains("--no-cache-dir"))
+  assert_true(fix1.fixed_source.contains("COPY a.txt b.txt /app/"))
+
+  let fix2 = @rules.autofix(@parser.parse(fix1.fixed_source))
+  assert_eq(fix1.fixed_source, fix2.fixed_source)
+  assert_eq(fix2.applied.length(), 0)
+}

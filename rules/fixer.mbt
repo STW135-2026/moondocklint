@@ -132,17 +132,71 @@ fn leading_indent(line : String) -> String {
 }
 
 ///|
+/// Replace the first case-insensitive occurrence of `needle` in `haystack`.
+fn replace_first_ci(
+  haystack : String,
+  needle : String,
+  replacement : String,
+) -> String? {
+  let h = haystack.to_array()
+  let hl = haystack.to_lower().to_array()
+  let nl = needle.to_lower().to_array()
+  if nl.is_empty() || hl.length() < nl.length() || hl.length() != h.length() {
+    return replace_first(haystack, needle, replacement)
+  }
+  for i = 0; i <= hl.length() - nl.length(); i = i + 1 {
+    let mut matched = true
+    for j = 0; j < nl.length(); j = j + 1 {
+      if hl[i + j] != nl[j] {
+        matched = false
+        break
+      }
+    }
+    if matched {
+      let buf = StringBuilder()
+      for k = 0; k < i; k = k + 1 {
+        buf.write_char(h[k])
+      }
+      buf.write_string(replacement)
+      for k = i + nl.length(); k < h.length(); k = k + 1 {
+        buf.write_char(h[k])
+      }
+      return Some(buf.to_string())
+    }
+  }
+  None
+}
+
+///|
+/// Trim trailing ASCII spaces and tabs from a single line.
+fn trim_trailing_spaces(line : String) -> String {
+  let chars = line.to_array()
+  let mut end = chars.length()
+  while end > 0 && (chars[end - 1] == ' ' || chars[end - 1] == '\t') {
+    end = end - 1
+  }
+  let buf = StringBuilder()
+  for i = 0; i < end; i = i + 1 {
+    buf.write_char(chars[i])
+  }
+  buf.to_string()
+}
+
+///|
 /// Apply safe, deterministic auto-fixes to a parsed Dockerfile.
 /// Handles: MDL031 (keyword casing), MDL028 (MAINTAINER -> LABEL), MDL029 (ENV k v -> ENV k=v),
 /// MDL003 (local non-archive ADD -> COPY), MDL014 (apk add --no-cache), MDL015 (pip --no-cache-dir),
-/// MDL012 (apt-get --no-install-recommends), MDL026 (simple shell CMD/ENTRYPOINT -> Exec form),
-/// and MDL030 (multi-source COPY dest trailing `/`).
+/// MDL012 (apt-get --no-install-recommends), MDL033 (apt-get install -y),
+/// MDL026 (simple shell CMD/ENTRYPOINT -> Exec form), and MDL030 (multi-source COPY dest trailing `/`).
 pub fn autofix(df : @ast.Dockerfile) -> FixResult {
   let out_lines : Array[String] = []
   for l in df.lines {
     out_lines.push(l)
   }
   let applied : Array[AppliedFix] = []
+  let graph = @graph.analyze(df)
+  let mut cur_stage_idx = -1
+  let mut pip_no_cache_env = false
 
   for inst in df.instructions {
     let idx = inst.span.start_line - 1
@@ -150,6 +204,27 @@ pub fn autofix(df : @ast.Dockerfile) -> FixResult {
       continue
     }
     let is_single_line = inst.span.start_line == inst.span.end_line
+
+    // Track stage boundaries and inherited/local ENV PIP_NO_CACHE_DIR so autofix matches lint rules
+    match inst.kind {
+      @ast.InstructionKind::From(_) => {
+        cur_stage_idx = cur_stage_idx + 1
+        pip_no_cache_env = inherited_pip_no_cache_env(graph, cur_stage_idx)
+      }
+      @ast.InstructionKind::Env(kvs, _) =>
+        for kv in kvs {
+          if kv.key.to_upper() == "PIP_NO_CACHE_DIR" {
+            match kv.value {
+              Some(v) =>
+                pip_no_cache_env = v == "1" ||
+                  v.to_lower() == "true" ||
+                  v.to_lower() == "on"
+              None => ()
+            }
+          }
+        }
+      _ => ()
+    }
 
     // 1. MDL031: Uppercase instruction keyword
     if inst.raw_keyword != inst.keyword && !is_inst_ignored(inst, "MDL031") {
@@ -211,7 +286,7 @@ pub fn autofix(df : @ast.Dockerfile) -> FixResult {
             }
           }
           if can_convert {
-            match replace_first(out_lines[idx], "ADD", "COPY") {
+            match replace_first_ci(out_lines[idx], "ADD", "COPY") {
               Some(updated) => {
                 out_lines[idx] = updated
                 applied.push({
@@ -231,7 +306,7 @@ pub fn autofix(df : @ast.Dockerfile) -> FixResult {
           spec.dest != "" &&
           !spec.dest.has_suffix("/") &&
           !is_inst_ignored(inst, "MDL030") {
-          let line = out_lines[idx]
+          let line = trim_trailing_spaces(out_lines[idx])
           if line.has_suffix(spec.dest) {
             out_lines[idx] = "\{line}/"
             applied.push({
@@ -281,14 +356,26 @@ pub fn autofix(df : @ast.Dockerfile) -> FixResult {
           if ln_i < 0 || ln_i >= out_lines.length() {
             continue
           }
+          if @parser.trim_ws(out_lines[ln_i]).has_prefix("#") {
+            continue
+          }
           // MDL014: apk add -> apk add --no-cache
           if !uses_cache &&
             has_apk_add_without_no_cache(cmd) &&
             !is_inst_ignored(inst, "MDL014") &&
-            out_lines[ln_i].contains("apk add ") &&
             !out_lines[ln_i].contains("--no-cache") {
-            match
-              replace_first(out_lines[ln_i], "apk add ", "apk add --no-cache ") {
+            let apk_patched = if out_lines[ln_i].contains("apk add ") {
+              replace_first(out_lines[ln_i], "apk add ", "apk add --no-cache ")
+            } else if out_lines[ln_i].contains("apk add\\") {
+              replace_first(
+                out_lines[ln_i],
+                "apk add\\",
+                "apk add --no-cache \\",
+              )
+            } else {
+              None
+            }
+            match apk_patched {
               Some(updated) => {
                 out_lines[ln_i] = updated
                 applied.push({
@@ -300,8 +387,9 @@ pub fn autofix(df : @ast.Dockerfile) -> FixResult {
               None => ()
             }
           }
-          // MDL015: pip install / pip3 install -> add --no-cache-dir
+          // MDL015: pip install / pip3 install -> add --no-cache-dir (respecting ENV PIP_NO_CACHE_DIR=1)
           if !uses_cache &&
+            !pip_no_cache_env &&
             has_pip_install_without_no_cache(cmd) &&
             !is_inst_ignored(inst, "MDL015") &&
             !out_lines[ln_i].contains("--no-cache-dir") {
@@ -341,18 +429,73 @@ pub fn autofix(df : @ast.Dockerfile) -> FixResult {
               }
             }
           }
+          // MDL033: apt-get install -> add -y (before MDL012 for deterministic flag ordering)
+          if has_apt_install_without_yes(cmd) &&
+            !is_inst_ignored(inst, "MDL033") {
+            let apt_y_patched = if out_lines[ln_i].contains("apt-get install ") {
+              replace_first(
+                out_lines[ln_i],
+                "apt-get install ",
+                "apt-get install -y ",
+              )
+            } else if out_lines[ln_i].contains("apt install ") {
+              replace_first(out_lines[ln_i], "apt install ", "apt install -y ")
+            } else {
+              None
+            }
+            match apt_y_patched {
+              Some(updated) => {
+                out_lines[ln_i] = updated
+                applied.push({
+                  rule_id: "MDL033",
+                  line: ln_i + 1,
+                  description: "Added `-y` to `apt-get install` for non-interactive builds",
+                })
+              }
+              None => ()
+            }
+          }
           // MDL012: apt-get install -> add --no-install-recommends
           if has_apt_install(cmd) &&
             !cmd.contains("--no-install-recommends") &&
             !is_inst_ignored(inst, "MDL012") &&
-            out_lines[ln_i].contains("apt-get install ") &&
             !out_lines[ln_i].contains("--no-install-recommends") {
-            match
+            let apt_rec_patched = if out_lines[ln_i].contains(
+                "apt-get install -y ",
+              ) {
+              replace_first(
+                out_lines[ln_i],
+                "apt-get install -y ",
+                "apt-get install -y --no-install-recommends ",
+              )
+            } else if out_lines[ln_i].contains("apt-get -y install ") {
+              replace_first(
+                out_lines[ln_i],
+                "apt-get -y install ",
+                "apt-get -y install --no-install-recommends ",
+              )
+            } else if out_lines[ln_i].contains("apt-get install ") {
               replace_first(
                 out_lines[ln_i],
                 "apt-get install ",
                 "apt-get install --no-install-recommends ",
-              ) {
+              )
+            } else if out_lines[ln_i].contains("apt install -y ") {
+              replace_first(
+                out_lines[ln_i],
+                "apt install -y ",
+                "apt install -y --no-install-recommends ",
+              )
+            } else if out_lines[ln_i].contains("apt install ") {
+              replace_first(
+                out_lines[ln_i],
+                "apt install ",
+                "apt install --no-install-recommends ",
+              )
+            } else {
+              None
+            }
+            match apt_rec_patched {
               Some(updated) => {
                 out_lines[ln_i] = updated
                 applied.push({

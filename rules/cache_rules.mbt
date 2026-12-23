@@ -22,19 +22,27 @@ fn is_manifest_copy(spec : @ast.CopySpec) -> Bool {
       l.contains("package-lock.json") ||
       l.contains("pnpm-lock.yaml") ||
       l.contains("yarn.lock") ||
+      l.contains("bun.lock") ||
       l.contains("requirements") ||
       l.contains("pyproject.toml") ||
       l.contains("poetry.lock") ||
+      l.contains("uv.lock") ||
+      l.contains("pdm.lock") ||
       l.contains("pipfile") ||
       l.contains("go.mod") ||
       l.contains("go.sum") ||
       l.contains("cargo.toml") ||
       l.contains("cargo.lock") ||
       l.contains("moon.mod") ||
+      l.contains("moon.pkg") ||
       l.contains("gemfile") ||
       l.contains("composer.json") ||
       l.contains("pom.xml") ||
-      l.contains("build.gradle") {
+      l.contains("build.gradle") ||
+      l.contains("mix.exs") ||
+      l.contains("mix.lock") ||
+      l.contains(".csproj") ||
+      l.contains("directory.packages.props") {
       return true
     }
   }
@@ -48,16 +56,24 @@ fn detect_dep_install_tool(cmd : String) -> String? {
   if l.contains("npm install") || l.contains("npm ci") {
     return Some("npm")
   }
-  if l.contains("pnpm install") {
+  if l.contains("pnpm install") || l.contains("pnpm i ") || l == "pnpm i" {
     return Some("pnpm")
+  }
+  if l.contains("bun install") || l.contains("bun i ") || l == "bun i" {
+    return Some("bun")
   }
   if l.contains("yarn install") || l == "yarn" || l.contains("yarn --frozen") {
     return Some("yarn")
   }
-  if l.contains("pip install") || l.contains("pip3 install") {
+  if l.contains("pip install") ||
+    l.contains("pip3 install") ||
+    l.contains("uv pip install") {
     return Some("pip")
   }
-  if l.contains("poetry install") || l.contains("uv sync") {
+  if l.contains("poetry install") ||
+    l.contains("uv sync") ||
+    l.contains("pdm install") ||
+    l.contains("pipenv install") {
     return Some("python")
   }
   if l.contains("go mod download") {
@@ -65,6 +81,18 @@ fn detect_dep_install_tool(cmd : String) -> String? {
   }
   if l.contains("cargo fetch") || l.contains("cargo build") {
     return Some("cargo")
+  }
+  if l.contains("moon fetch") || l.contains("moon update") {
+    return Some("moon")
+  }
+  if l.contains("dotnet restore") {
+    return Some("dotnet")
+  }
+  if l.contains("mvn dependency:go-offline") {
+    return Some("maven")
+  }
+  if l.contains("mix deps.get") {
+    return Some("mix")
   }
   if l.contains("bundle install") {
     return Some("bundler")
@@ -216,6 +244,71 @@ fn has_yum_dnf_without_clean(cmd : String) -> Bool {
 }
 
 ///|
+/// Check whether an `apt-get install` / `apt install` segment omits `-y` / `--yes` / `--assume-yes`.
+fn has_apt_install_without_yes(cmd : String) -> Bool {
+  let segments = split_shell_segments(cmd)
+  for seg in segments {
+    let tokens = @parser.split_shell_tokens(seg)
+    let mut saw_apt = false
+    let mut saw_install = false
+    let mut saw_yes = false
+    for tok in tokens {
+      if tok == "apt-get" || tok == "apt" {
+        saw_apt = true
+      } else if saw_apt && tok == "install" {
+        saw_install = true
+      } else if saw_apt {
+        if tok == "-y" ||
+          tok == "--yes" ||
+          tok == "--assume-yes" ||
+          tok == "-qq" {
+          saw_yes = true
+        } else if tok.has_prefix("-") &&
+          !tok.has_prefix("--") &&
+          tok.contains("y") {
+          saw_yes = true
+        }
+      }
+    }
+    if saw_apt && saw_install && !saw_yes {
+      return true
+    }
+  }
+  false
+}
+
+///|
+/// Compute whether a stage inherits `ENV PIP_NO_CACHE_DIR=1` from ancestor `FROM <stage>` stages.
+fn inherited_pip_no_cache_env(
+  graph : @ast.StageGraph,
+  stage_idx : Int32,
+) -> Bool {
+  let chain = stage_inheritance_chain(graph, stage_idx)
+  let mut enabled = false
+  // Check ancestors only (all elements except the final element = current stage)
+  for i = 0; i + 1 < chain.length(); i = i + 1 {
+    for inst in chain[i].instructions {
+      match inst.kind {
+        @ast.InstructionKind::Env(kvs, _) =>
+          for kv in kvs {
+            if kv.key.to_upper() == "PIP_NO_CACHE_DIR" {
+              match kv.value {
+                Some(v) =>
+                  enabled = v == "1" ||
+                    v.to_lower() == "true" ||
+                    v.to_lower() == "on"
+                None => ()
+              }
+            }
+          }
+        _ => ()
+      }
+    }
+  }
+  enabled
+}
+
+///|
 /// Run all BuildKit Layer Cache & Performance rules (MDL010-MDL018).
 pub fn run_cache_rules(
   graph : @ast.StageGraph,
@@ -225,7 +318,7 @@ pub fn run_cache_rules(
     let mut saw_manifest_copy = false
     let mut broad_copy_line : Int32? = None
     let mut prev_was_run = false
-    let mut pip_no_cache_env = false
+    let mut pip_no_cache_env = inherited_pip_no_cache_env(graph, st.index)
 
     for inst in st.instructions {
       match inst.kind {
@@ -235,15 +328,15 @@ pub fn run_cache_rules(
             if kv.key.to_upper() == "PIP_NO_CACHE_DIR" {
               match kv.value {
                 Some(v) =>
-                  if v == "1" || v.to_lower() == "true" || v.to_lower() == "on" {
-                    pip_no_cache_env = true
-                  }
+                  pip_no_cache_env = v == "1" ||
+                    v.to_lower() == "true" ||
+                    v.to_lower() == "on"
                 None => ()
               }
             }
           }
         }
-        @ast.InstructionKind::Copy(spec) => {
+        @ast.InstructionKind::Copy(spec) | @ast.InstructionKind::Add(spec) => {
           prev_was_run = false
           if is_manifest_copy(spec) {
             saw_manifest_copy = true

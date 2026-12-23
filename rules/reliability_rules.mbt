@@ -120,7 +120,136 @@ fn find_unpinned_packages(cmd : String) -> Array[String] {
 }
 
 ///|
-/// Run Multi-Stage (MDL019-MDL021), Reliability (MDL022-MDL027, MDL030, MDL032),
+/// Check whether a character is a valid shell/ARG identifier character.
+fn is_arg_ident_char(c : Char) -> Bool {
+  (c >= 'A' && c <= 'Z') ||
+  (c >= 'a' && c <= 'z') ||
+  (c >= '0' && c <= '9') ||
+  c == '_'
+}
+
+///|
+/// Extract variable names referenced via `$VAR` or `${VAR...}` in a `FROM` argument string.
+fn extract_from_var_refs(s : String) -> Array[String] {
+  let chars = s.to_array()
+  let n = chars.length()
+  let refs : Array[String] = []
+  let mut i = 0
+  while i < n {
+    if chars[i] == '$' && i + 1 < n {
+      if chars[i + 1] == '{' {
+        let mut j = i + 2
+        let buf = StringBuilder()
+        while j < n && is_arg_ident_char(chars[j]) {
+          buf.write_char(chars[j])
+          j = j + 1
+        }
+        let name = buf.to_string()
+        if name != "" {
+          refs.push(name)
+        }
+        while j < n && chars[j] != '}' {
+          j = j + 1
+        }
+        i = if j < n { j + 1 } else { n }
+      } else if is_arg_ident_char(chars[i + 1]) {
+        let mut j = i + 1
+        let buf = StringBuilder()
+        while j < n && is_arg_ident_char(chars[j]) {
+          buf.write_char(chars[j])
+          j = j + 1
+        }
+        let name = buf.to_string()
+        if name != "" {
+          refs.push(name)
+        }
+        i = j
+      } else {
+        i = i + 1
+      }
+    } else {
+      i = i + 1
+    }
+  }
+  refs
+}
+
+///|
+/// Check whether a variable name is a built-in BuildKit automatic platform ARG.
+fn is_builtin_buildkit_arg(name : String) -> Bool {
+  name == "TARGETPLATFORM" ||
+  name == "TARGETOS" ||
+  name == "TARGETARCH" ||
+  name == "TARGETVARIANT" ||
+  name == "BUILDPLATFORM" ||
+  name == "BUILDOS" ||
+  name == "BUILDARCH" ||
+  name == "BUILDVARIANT"
+}
+
+///|
+/// Check whether a RUN command executes a system-wide package upgrade
+/// (`apt-get upgrade`, `apt-get dist-upgrade`, `apk upgrade`, `yum`/`dnf upgrade|update`).
+fn detect_system_package_upgrade(cmd : String) -> String? {
+  let segments = split_shell_segments(cmd)
+  for seg in segments {
+    let tokens = @parser.split_shell_tokens(seg)
+    let mut tool = ""
+    for tok in tokens {
+      if tok == "apt-get" ||
+        tok == "apt" ||
+        tok == "apk" ||
+        tok == "yum" ||
+        tok == "dnf" {
+        tool = tok
+        continue
+      }
+      if tool == "" || tok.has_prefix("-") {
+        continue
+      }
+      if (tool == "apt-get" || tool == "apt") &&
+        (tok == "upgrade" || tok == "dist-upgrade" || tok == "full-upgrade") {
+        return Some("\{tool} \{tok}")
+      }
+      if tool == "apk" && tok == "upgrade" {
+        return Some("apk upgrade")
+      }
+      if (tool == "yum" || tool == "dnf") &&
+        (tok == "upgrade" || tok == "update") {
+        return Some("\{tool} \{tok}")
+      }
+      break
+    }
+  }
+  None
+}
+
+///|
+/// Compute whether a stage inherits `SHELL [..., "pipefail", ...]` from ancestor stages.
+fn inherited_shell_pipefail(graph : @ast.StageGraph, stage_idx : Int32) -> Bool {
+  let chain = stage_inheritance_chain(graph, stage_idx)
+  let mut has_pf = false
+  for i = 0; i + 1 < chain.length(); i = i + 1 {
+    for inst in chain[i].instructions {
+      match inst.kind {
+        @ast.InstructionKind::Shell(args) => {
+          let mut found = false
+          for a in args {
+            if a == "pipefail" {
+              found = true
+            }
+          }
+          has_pf = found
+        }
+        _ => ()
+      }
+    }
+  }
+  has_pf
+}
+
+///|
+/// Run Multi-Stage (MDL019-MDL021, MDL034), Reliability (MDL022-MDL027, MDL030, MDL032-MDL033, MDL036),
 /// and Style (MDL028, MDL029, MDL031) rules.
 pub fn run_reliability_and_style_rules(
   df : @ast.Dockerfile,
@@ -141,11 +270,68 @@ pub fn run_reliability_and_style_rules(
     })
   }
 
+  // Collect global ARG names declared before the first FROM (for MDL034)
+  let declared_global_args : Map[String, Bool] = Map([])
+  for ginst in graph.global_args {
+    match ginst.kind {
+      @ast.InstructionKind::Arg(kvs) =>
+        for kv in kvs {
+          declared_global_args.set(kv.key, true)
+        }
+      _ => ()
+    }
+  }
+
   // Helper to locate a stage's FROM instruction for inline ignore support
   let from_insts : Array[@ast.Instruction] = []
   for inst in df.instructions {
     match inst.kind {
-      @ast.InstructionKind::From(_) => from_insts.push(inst)
+      @ast.InstructionKind::From(spec) => {
+        from_insts.push(inst)
+        // MDL034: Undefined ARG referenced in FROM
+        if !is_inst_ignored(inst, "MDL034") {
+          let parts : Array[String] = [spec.image]
+          match spec.tag {
+            Some(t) => parts.push(t)
+            None => ()
+          }
+          match spec.digest {
+            Some(d) => parts.push(d)
+            None => ()
+          }
+          match spec.platform {
+            Some(p) => parts.push(p)
+            None => ()
+          }
+          let reported : Array[String] = []
+          for part in parts {
+            for var_name in extract_from_var_refs(part) {
+              if !is_builtin_buildkit_arg(var_name) &&
+                !(declared_global_args.get(var_name) is Some(true)) {
+                let mut already = false
+                for r in reported {
+                  if r == var_name {
+                    already = true
+                    break
+                  }
+                }
+                if !already {
+                  reported.push(var_name)
+                  out.push({
+                    rule_id: "MDL034",
+                    severity: @ast.Severity::Error,
+                    category: @ast.Category::MultiStage,
+                    span: inst.span,
+                    message: "Undefined global `ARG \{var_name}` referenced in `FROM` instruction.",
+                    suggestion: "Declare `ARG \{var_name}=<default>` before the first `FROM` instruction so it is in scope.",
+                    fixable: false,
+                  })
+                }
+              }
+            }
+          }
+        }
+      }
       _ => ()
     }
   }
@@ -268,11 +454,11 @@ pub fn run_reliability_and_style_rules(
     }
   }
 
-  // Per-stage checks (MDL022-MDL027, MDL032)
+  // Per-stage checks (MDL022-MDL027, MDL032-MDL033, MDL036)
   for st in graph.stages {
     let mut cmd_count = 0
     let mut entrypoint_count = 0
-    let mut shell_has_pipefail = false
+    let mut shell_has_pipefail = inherited_shell_pipefail(graph, st.index)
 
     for inst in st.instructions {
       match inst.kind {
@@ -383,6 +569,35 @@ pub fn run_reliability_and_style_rules(
               suggestion: "Add `SHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]` or prefix the command with `set -o pipefail;`.",
               fixable: false,
             })
+          }
+          // MDL033: apt-get install without -y/--yes
+          if has_apt_install_without_yes(cmd) &&
+            !is_inst_ignored(inst, "MDL033") {
+            out.push({
+              rule_id: "MDL033",
+              severity: @ast.Severity::Warning,
+              category: @ast.Category::Reliability,
+              span: inst.span,
+              message: "`apt-get install` without `-y` / `--yes` will fail or hang in non-interactive Docker builds.",
+              suggestion: "Pass `-y` (e.g., `apt-get install -y --no-install-recommends ...`) for non-interactive installs.",
+              fixable: true,
+            })
+          }
+          // MDL036: Avoid system-wide package upgrades
+          match detect_system_package_upgrade(cmd) {
+            Some(upg_cmd) =>
+              if !is_inst_ignored(inst, "MDL036") {
+                out.push({
+                  rule_id: "MDL036",
+                  severity: @ast.Severity::Warning,
+                  category: @ast.Category::Reliability,
+                  span: inst.span,
+                  message: "Avoid system-wide package upgrade (`\{upg_cmd}`) inside Dockerfiles.",
+                  suggestion: "Pin and update the base image tag instead of running `\{upg_cmd}` in layers.",
+                  fixable: false,
+                })
+              }
+            None => ()
           }
           // MDL032: Unpinned package versions
           if !is_inst_ignored(inst, "MDL032") {

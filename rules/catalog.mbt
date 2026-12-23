@@ -1,5 +1,5 @@
 ///|
-/// Return complete catalog metadata for all 32 built-in MoonDockLint rules.
+/// Return complete catalog metadata for all 36 built-in MoonDockLint rules.
 pub fn all_rules() -> Array[@ast.RuleInfo] {
   [
     {
@@ -290,6 +290,42 @@ pub fn all_rules() -> Array[@ast.RuleInfo] {
       hadolint_alias: Some("DL3008"),
       description: "Pinning explicit package versions (`pkg=1.2.3` / `pkg==1.2.3`) improves build reproducibility.",
     },
+    {
+      id: "MDL033",
+      title: "apt-get install missing -y/--yes flag",
+      severity: @ast.Severity::Warning,
+      category: @ast.Category::Reliability,
+      fixable: true,
+      hadolint_alias: Some("DL3014"),
+      description: "Pass `-y` (or `--yes`) to `apt-get install` so non-interactive Docker builds do not hang awaiting confirmation.",
+    },
+    {
+      id: "MDL034",
+      title: "Undefined ARG referenced in FROM",
+      severity: @ast.Severity::Error,
+      category: @ast.Category::MultiStage,
+      fixable: false,
+      hadolint_alias: None,
+      description: "Variables expanded in `FROM` must be declared with a global `ARG` before the first `FROM` (except built-in BuildKit platform args).",
+    },
+    {
+      id: "MDL035",
+      title: "Copying sensitive file into image",
+      severity: @ast.Severity::Error,
+      category: @ast.Category::Security,
+      fixable: false,
+      hadolint_alias: None,
+      description: "Avoid copying `.env`, `.git`, SSH private keys, certificates/keys (`.pem`/`.key`), or credential files into image layers.",
+    },
+    {
+      id: "MDL036",
+      title: "Avoid system-wide package upgrade in Dockerfile",
+      severity: @ast.Severity::Warning,
+      category: @ast.Category::Reliability,
+      fixable: false,
+      hadolint_alias: Some("DL3005"),
+      description: "Avoid `apt-get upgrade`/`dist-upgrade`, `apk upgrade`, or `yum`/`dnf upgrade`; update the pinned base image tag instead.",
+    },
   ]
 }
 
@@ -320,6 +356,8 @@ pub fn normalize_rule_id(id : String) -> String {
     "DL4000" => "MDL028"
     "DL3021" => "MDL030"
     "DL3008" | "DL3018" | "DL3013" => "MDL032"
+    "DL3014" => "MDL033"
+    "DL3005" => "MDL036"
     _ => u
   }
 }
@@ -450,6 +488,157 @@ pub fn has_single_pipe(cmd : String) -> Bool {
     }
   }
   false
+}
+
+///|
+/// Split a segment by single `|` pipes outside quotes.
+pub fn split_by_single_pipe(seg : String) -> Array[String] {
+  let chars = seg.to_array()
+  let n = chars.length()
+  let parts : Array[String] = []
+  let buf = StringBuilder()
+  let mut quote : Char? = None
+  let mut i = 0
+  while i < n {
+    let c = chars[i]
+    match quote {
+      Some(q) => {
+        buf.write_char(c)
+        if c == '\\' && q == '"' && i + 1 < n {
+          buf.write_char(chars[i + 1])
+          i = i + 2
+        } else if c == q {
+          quote = None
+          i = i + 1
+        } else {
+          i = i + 1
+        }
+      }
+      None =>
+        if c == '"' || c == '\'' {
+          quote = Some(c)
+          buf.write_char(c)
+          i = i + 1
+        } else if c == '|' &&
+          !(i > 0 && chars[i - 1] == '|') &&
+          !(i + 1 < n && chars[i + 1] == '|') {
+          parts.push(@parser.trim_ws(buf.to_string()))
+          buf.reset()
+          i = i + 1
+        } else {
+          buf.write_char(c)
+          i = i + 1
+        }
+    }
+  }
+  let last = @parser.trim_ws(buf.to_string())
+  if last != "" {
+    parts.push(last)
+  }
+  parts
+}
+
+///|
+/// Return the executable basename from a path token (e.g., `/usr/bin/sudo` -> `sudo`).
+fn command_basename(tok : String) -> String {
+  let chars = tok.to_array()
+  let mut last_slash = -1
+  for i = 0; i < chars.length(); i = i + 1 {
+    if chars[i] == '/' {
+      last_slash = i
+    }
+  }
+  if last_slash < 0 {
+    return tok
+  }
+  let buf = StringBuilder()
+  for i = last_slash + 1; i < chars.length(); i = i + 1 {
+    buf.write_char(chars[i])
+  }
+  buf.to_string()
+}
+
+///|
+/// Check whether a shell command invokes `target` in executable command position
+/// (ignoring occurrences inside arguments such as `echo "sudo"` or `apt-get purge sudo`).
+pub fn invokes_command(cmd : String, target : String) -> Bool {
+  let want = target.to_lower()
+  let segments = split_shell_segments(cmd)
+  for seg in segments {
+    let pipe_parts = split_by_single_pipe(seg)
+    for part in pipe_parts {
+      let tokens = @parser.split_shell_tokens(part)
+      let mut idx = 0
+      while idx < tokens.length() {
+        let tok = tokens[idx]
+        // Skip leading environment variable assignments like FOO=bar
+        if tok.contains("=") && !tok.has_prefix("-") && !tok.has_prefix("=") {
+          idx = idx + 1
+          continue
+        }
+        let base = command_basename(tok).to_lower()
+        if base == "env" ||
+          base == "command" ||
+          base == "exec" ||
+          base == "time" {
+          idx = idx + 1
+          while idx < tokens.length() && tokens[idx].has_prefix("-") {
+            idx = idx + 1
+          }
+          continue
+        }
+        if base == want {
+          return true
+        }
+        break
+      }
+    }
+  }
+  false
+}
+
+///|
+/// Return the `FROM <parent>` stage inheritance chain ending at `stage_idx` in top-down order
+/// (`[root_ancestor, ..., parent, stage]`).
+pub fn stage_inheritance_chain(
+  graph : @ast.StageGraph,
+  stage_idx : Int32,
+) -> Array[@ast.BuildStage] {
+  let rev : Array[@ast.BuildStage] = []
+  if stage_idx < 0 || stage_idx >= graph.stages.length() {
+    return rev
+  }
+  let visited : Array[Int32] = []
+  let mut cur = stage_idx
+  while cur >= 0 && cur < graph.stages.length() {
+    let mut seen = false
+    for v in visited {
+      if v == cur {
+        seen = true
+        break
+      }
+    }
+    if seen {
+      break
+    }
+    visited.push(cur)
+    rev.push(graph.stages[cur])
+    let mut parent = -1
+    for e in graph.edges {
+      if e.consumer_stage == cur && e.reason.has_prefix("FROM ") {
+        parent = e.provider_stage
+        break
+      }
+    }
+    cur = parent
+  }
+  let chain : Array[@ast.BuildStage] = []
+  let mut i = rev.length() - 1
+  while i >= 0 {
+    chain.push(rev[i])
+    i = i - 1
+  }
+  chain
 }
 
 ///|

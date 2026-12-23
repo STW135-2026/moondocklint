@@ -21,6 +21,8 @@ pub fn contains_word(String, String) -> Bool
 
 pub fn has_single_pipe(String) -> Bool
 
+pub fn invokes_command(String, String) -> Bool
+
 pub fn is_inst_ignored(@ast.Instruction, String) -> Bool
 
 pub fn normalize_rule_id(String) -> String
@@ -31,7 +33,11 @@ pub fn run_reliability_and_style_rules(@ast.Dockerfile, @ast.StageGraph, Bool, A
 
 pub fn run_security_rules(@ast.Dockerfile, @ast.StageGraph, Array[@ast.Diagnostic]) -> Unit
 
+pub fn split_by_single_pipe(String) -> Array[String]
+
 pub fn split_shell_segments(String) -> Array[String]
+
+pub fn stage_inheritance_chain(@ast.StageGraph, Int32) -> Array[@ast.BuildStage]
 
 // Errors
 
