@@ -6,6 +6,8 @@
 
 **GitHub：** https://github.com/STW135-2026/moondocklint
 
+**Mooncakes：** https://mooncakes.io/docs/STW135-2026/moondocklint
+
 ## 用途与意义
 
 写 Dockerfile 时，很多问题要到镜像构建变慢、体积暴涨甚至上线审计时才会暴露：比如把 `COPY . .` 写在依赖安装前面导致每次改代码都击穿 BuildKit 缓存，多阶段构建改来改去留下一段不再被引用的孤立阶段，最终镜像默认以 `root` 运行、硬编码密钥，或者用 Shell 形式写 `CMD` 导致容器收不到 `SIGTERM`。

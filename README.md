@@ -1,6 +1,7 @@
 # MoonDockLint
 
 [![MoonBit Checks](https://github.com/STW135-2026/moondocklint/actions/workflows/ci.yml/badge.svg)](https://github.com/STW135-2026/moondocklint/actions/workflows/ci.yml)
+[![mooncakes.io](https://img.shields.io/badge/mooncakes.io-STW135--2026%2Fmoondocklint%400.2.0-blue)](https://mooncakes.io/docs/STW135-2026/moondocklint)
 
 MoonDockLint 是用纯 MoonBit 编写的 Dockerfile 静态分析器、多阶段构建图（DAG）诊断工具、BuildKit 层缓存顾问与安全检查器。核心库零第三方依赖，可在 Wasm、Wasm-GC、JavaScript 和 Native 四个目标运行，同时提供命令行 CLI、可复用 MoonBit API 与纯 MoonBit 编译驱动的浏览器离线 Playground。
 
@@ -112,7 +113,7 @@ println(@dock.format_terminal(result, show_graph=true))
 println(@dock.format_unified_diff(src, fixed.fixed_source))
 ```
 
-运行 `python tools/check_module.py` 可验证打包后的源码包在全新独立 MoonBit 消费者项目中能直接导入、编译并运行（发布到 Mooncakes 后可用 `--registry` 验证在线安装）。
+运行 `python tools/check_module.py` 可验证打包后的源码包，运行 `python tools/check_module.py --registry` 可直接从 [mooncakes.io](https://mooncakes.io/docs/STW135-2026/moondocklint) 拉取 `STW135-2026/moondocklint@0.2.0` 并在全新独立 MoonBit 消费者项目中编译实跑。
 
 ## 全套检查、集成测试与发布包验证
 
