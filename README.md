@@ -23,6 +23,33 @@ MoonDockLint 无需安装 Docker daemon，即可在本地终端、CI 流水线�
 
 当前仅做静态文本与结构分析，不包含 `RUN` 内联完整 Bash 语法树（ShellCheck 全量规则）、镜像 CVE 漏洞扫描或 `docker-compose.yml` 跨文件联动审计。
 
+## 安装方式
+
+### 1. 作为 MoonBit 依赖库安装（推荐）
+
+要求 `moonc >= 1.0.0-rc1`：
+
+```bash
+moon add STW135-2026/moondocklint
+```
+
+### 2. 从源码构建原生 CLI
+
+```bash
+git clone https://github.com/STW135-2026/moondocklint.git
+cd moondocklint
+
+# 若本机 moonc 低于 1.0.0-rc1，可使用随仓脚本安装锁定版工具链到隔离目录（不覆盖全局 ~/.moon）
+python tools/install_toolchain.py ./moon-rc1
+
+# 编译原生 Release CLI（生成 _build/native/release/build/cmd/main/main.exe）
+moon build --target native --release --deny-warn
+```
+
+### 3. 直接使用预编译发布包（无需安装 MoonBit 或 Docker）
+
+可从 [GitHub Actions](https://github.com/STW135-2026/moondocklint/actions/workflows/ci.yml) 最新通过的工作流下载 `moondocklint-ubuntu-24.04`（Linux x86_64）或 `moondocklint-windows-2025`（Windows x86_64）产物，完整解压后直接运行 `bin/moondocklint`（详见 [预编译包说明](docs/BINARY.zh-CN.md)）。
+
 ## 一键离线验收演示
 
 无需 Docker daemon 或第三方 Python 包（仅需 Python 3.10+ 标准库）：

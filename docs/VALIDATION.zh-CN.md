@@ -41,9 +41,9 @@ python tools/check_release.py
 
 ## GitHub Actions 双平台 CI 验证
 
-- 工作流记录：[MoonBit Checks #2](https://github.com/STW135-2026/moondocklint/actions/runs/50467581499)（commit `ae4989d`，分支 `main`，状态 **Success**，总耗时 `1m 7s`）
-- `verify-and-package (ubuntu-24.04)`：通过（`31s`），在洁净 Linux 环境完成全目标检查与测试（33/33）、14 项集成测试、MVP 演示、源码包独立消费校验，以及 Linux x86_64 预编译发布包打包与沙箱校验，已上传产物 `moondocklint-ubuntu-24.04`（`624 KB`）
-- `verify-and-package (windows-2025)`：通过（`1m 5s`），在洁净 Windows 环境完成全部同口径校验与 Windows x86_64 预编译发布包打包校验，已上传产物 `moondocklint-windows-2025`（`415 KB`）
+- 工作流记录（`v0.2.0`）：[MoonBit Checks #5](https://github.com/STW135-2026/moondocklint/actions/runs/51369748838)（commit `62194f2`，分支 `main`，状态 **Success**）
+- `verify-and-package (ubuntu-24.04)`：通过，在洁净 Linux 环境完成全目标严格检查与测试（44/44）、19 项 CLI + Node ESM 集成测试、MVP 演示、源码包独立消费校验，以及 Linux x86_64 预编译发布包打包与沙箱校验，已上传产物 `moondocklint-ubuntu-24.04`（`722 KB`）
+- `verify-and-package (windows-2025)`：通过，在洁净 Windows 环境完成全部同口径校验与 Windows x86_64 预编译发布包打包校验，已上传产物 `moondocklint-windows-2025`（`482 KB`）
 
 ## 尚需外部验证的事项
 
