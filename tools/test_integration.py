@@ -11,7 +11,7 @@ from demo import ROOT, binary, run_cli
 
 class CliIntegrationTests(unittest.TestCase):
     def test_help_and_version_exit_zero_no_stderr(self):
-        for flag, expected in (("--help", "MoonDockLint v0.2.0"), ("--version", "moondocklint 0.2.0")):
+        for flag, expected in (("--help", "MoonDockLint v0.3.0"), ("--version", "moondocklint 0.3.0")):
             res = run_cli(flag)
             self.assertEqual(res.returncode, 0, res.stderr)
             self.assertEqual(res.stderr, "")
@@ -79,7 +79,7 @@ class CliIntegrationTests(unittest.TestCase):
         self.assertEqual(sarif.returncode, 0, sarif.stderr)
         payload = json.loads(sarif.stdout)
         self.assertEqual(payload["version"], "2.1.0")
-        self.assertEqual(len(payload["runs"][0]["tool"]["driver"]["rules"]), 36)
+        self.assertEqual(len(payload["runs"][0]["tool"]["driver"]["rules"]), 40)
         self.assertGreaterEqual(len(payload["runs"][0]["results"]), 10)
         self.assertIn("helpUri", payload["runs"][0]["tool"]["driver"]["rules"][0])
 
@@ -163,9 +163,9 @@ class CliIntegrationTests(unittest.TestCase):
     def test_builtin_demo_and_rules_table(self):
         rules = run_cli("--rules")
         self.assertEqual(rules.returncode, 0, rules.stderr)
-        self.assertIn("36 rules", rules.stdout)
+        self.assertIn("40 rules", rules.stdout)
         self.assertIn("MDL001", rules.stdout)
-        self.assertIn("MDL036", rules.stdout)
+        self.assertIn("MDL040", rules.stdout)
 
         demo_good = run_cli("--demo", "good", "--no-color")
         self.assertEqual(demo_good.returncode, 0, demo_good.stderr)
@@ -297,9 +297,12 @@ class CliIntegrationTests(unittest.TestCase):
             script = (
                 "import * as m from './web/moondocklint.mjs';"
                 "const rules = JSON.parse(m.list_rules_json());"
-                "if (rules.length !== 36) throw new Error('rules=' + rules.length);"
+                "if (rules.length !== 40) throw new Error('rules=' + rules.length);"
                 "const r = JSON.parse(m.lint_json_with_options(m.get_demo('buildkit'), 'bk', '', 'style', false, 'dev'));"
                 "if (r.summary.target_stage !== 1) throw new Error('target=' + r.summary.target_stage);"
+                "const pol = JSON.parse(m.lint_json_with_policy(m.get_demo('good'), 'good', '', 'style', false, '', 'node_modules/', 'ghcr.io/only/', 'org.opencontainers.image.version'));"
+                "const pids = new Set(pol.diagnostics.map(d => d.rule_id));"
+                "if (!pids.has('MDL037') || !pids.has('MDL038') || !pids.has('MDL039')) throw new Error('policy=' + [...pids]);"
                 "if (!m.render_dag_svg_for_target(m.get_demo('buildkit'), 'dev').includes('TARGET')) throw new Error('svg');"
                 "if (!m.lint_github(m.get_demo('buildkit'), 'bk').includes('::error ')) throw new Error('gh');"
                 "console.log('NODE_ESM_OK');"
@@ -314,6 +317,78 @@ class CliIntegrationTests(unittest.TestCase):
             )
             self.assertEqual(res.returncode, 0, res.stderr)
             self.assertIn("NODE_ESM_OK", res.stdout)
+
+    def test_stdin_pipeline_mode(self):
+        good_src = (ROOT / "examples/good_go.Dockerfile").read_text(encoding="utf-8")
+        res = subprocess.run(
+            [binary("cmd/main"), "-", "--format", "json"],
+            input=good_src,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=15,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(res.stderr, "")
+        data = json.loads(res.stdout)
+        self.assertEqual(data["file"], "<stdin>")
+        self.assertEqual(data["score"], 100)
+
+    def test_policy_config_dockerignore_and_registry_label_flags(self):
+        ok = run_cli(
+            "examples/good_go.Dockerfile",
+            "--config",
+            "examples/policy.moondocklint.json",
+            "--format",
+            "json",
+        )
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+        self.assertEqual(json.loads(ok.stdout)["score"], 100)
+
+        viol = run_cli(
+            "examples/good_go.Dockerfile",
+            "--dockerignore",
+            "examples/sample.dockerignore",
+            "--trusted-registry",
+            "ghcr.io/internal/",
+            "--require-label",
+            "org.opencontainers.image.version",
+            "--format",
+            "json",
+            "--fail-on",
+            "none",
+        )
+        self.assertEqual(viol.returncode, 0, viol.stderr)
+        ids = {d["rule_id"] for d in json.loads(viol.stdout)["diagnostics"]}
+        for expected in ("MDL037", "MDL038", "MDL039"):
+            self.assertIn(expected, ids)
+
+        with tempfile.TemporaryDirectory(prefix="moondocklint-badcfg-") as tmp:
+            bad_cfg = Path(tmp) / "bad.json"
+            bad_cfg.write_text('{"unknown_key": 1}', encoding="utf-8")
+            bad = run_cli("examples/good_go.Dockerfile", "--config", str(bad_cfg))
+            self.assertEqual(bad.returncode, 2)
+            self.assertEqual(bad.stdout, "")
+            self.assertIn("invalid config", bad.stderr)
+
+    def test_apt_mdl040_and_mdl013_combined_autofix(self):
+        with tempfile.TemporaryDirectory(prefix="moondocklint-apt-") as tmp:
+            p = Path(tmp) / "apt.Dockerfile"
+            p.write_text(
+                "FROM debian:12-slim\nWORKDIR /app\nRUN apt update && apt install curl=8.5.0-1\nUSER 10001\nHEALTHCHECK NONE\nCMD [\"/bin/true\"]\n",
+                encoding="utf-8",
+            )
+            res = run_cli(str(p), "--write")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            updated = p.read_text(encoding="utf-8")
+            self.assertIn(
+                "RUN apt-get update && apt-get install -y --no-install-recommends curl=8.5.0-1 && rm -rf /var/lib/apt/lists/*",
+                updated,
+            )
+            check_after = run_cli(str(p), "--format", "json")
+            self.assertEqual(check_after.returncode, 0, check_after.stderr)
+            self.assertEqual(json.loads(check_after.stdout)["score"], 100)
 
     def test_api_example_binary_runs_cleanly(self):
         res = subprocess.run(

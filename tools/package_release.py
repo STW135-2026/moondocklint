@@ -100,6 +100,8 @@ def main():
             "examples/bad_python.Dockerfile",
             "examples/bad_multistage.Dockerfile",
             "examples/bad_buildkit.Dockerfile",
+            "examples/policy.moondocklint.json",
+            "examples/sample.dockerignore",
             "web/index.html",
             "licenses/simdutf-LICENSE-MIT",
         ]

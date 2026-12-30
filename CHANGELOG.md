@@ -1,5 +1,19 @@
 # 变更记录
 
+## 0.3.0 — 2026-12-30
+
+- **工具链与 CI 升级至 `moonc v1.0.0-rc3+59b6157b9`**：
+  - 锁定并 SHA-256 校验双平台 `moonc v1.0.0-rc3+59b6157b9` 工具链；CI 新增四目标发布态测试 `moon test --target all --release --deny-warn`；新增 `.moonignore` 精简 `mooncakes.io` 发布包体积。
+- **跨文件 `.dockerignore` 分析与企业级策略即代码（`.moondocklint.json`）**：
+  - 新增纯 MoonBit `.dockerignore` 解析与通配匹配器（`parser/dockerignore.mbt`，支持 `#` 注释、`!` 取反、`*`/`?`/`**` 通配与目录前缀匹配）。
+  - 新增纯 MoonBit 零依赖 `.moondocklint.json` JSON 策略解析器（`parser/config.mbt`）与 `LintPolicy` / `lint_with_policy` 公共 API。
+- **规则引擎升级至 40 条内置规则（`MDL001`–`MDL040`）与 12 类安全自动修复**：
+  - 新增 `MDL037`（宽泛 `COPY . .` 对应 `.dockerignore` 未排除 `.git`/`.env`）、`MDL038`（受信任镜像仓库白名单校验，别名 `DL3026`）、`MDL039`（目标阶段必填 OCI `LABEL` 校验，支持跨阶段继承，别名 `DL3049`）与 `MDL040`（避免在脚本中使用不稳定 `apt` CLI，别名 `DL3027`）。
+  - 新增 `MDL040`（`apt -> apt-get`）与单行 `MDL013`（追加 `&& rm -rf /var/lib/apt/lists/*`）自动修复，单次即可将 `RUN apt update && apt install curl=8.5.0-1` 幂等修复为符合最佳实践的完整命令。
+- **CLI 与浏览器 Playground 增强**：
+  - CLI 新增 `stdin` 管道模式（`moondocklint -`）、`--config <file>`、`--dockerignore <file>`、`--trusted-registry <list>` 与 `--require-label <list>`；新增示例策略 [examples/policy.moondocklint.json](examples/policy.moondocklint.json) 与 [examples/sample.dockerignore](examples/sample.dockerignore)。
+  - `web/bridge` 扩展至 13 个 ESM 导出（新增 `lint_json_with_policy`）；`web/index.html` 新增可折叠企业策略与 `.dockerignore` 交互面板及 40 条可搜索规则表。
+
 ## 0.2.0 — 2026-12-23
 
 - **解析器与多阶段构建图升级**：

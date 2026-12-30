@@ -26,7 +26,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install pinned MoonBit v1.0.0-rc1 with SHA-256 verification
+      - name: Install pinned MoonBit v1.0.0-rc3 with SHA-256 verification
         shell: bash
         run: |
           python tools/install_toolchain.py "$RUNNER_TEMP/moondocklint-moon"
@@ -42,6 +42,7 @@ jobs:
           git diff --exit-code -- '*.mbti'
           moon check --target all --deny-warn
           moon test --target all --deny-warn
+          moon test --target all --release --deny-warn
           moon build --target native --release --deny-warn
           moon build --target js --release
 

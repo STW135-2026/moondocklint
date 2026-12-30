@@ -1,4 +1,4 @@
-# MoonDockLint 规则参考（36 条内置规则）
+# MoonDockLint 规则参考（40 条内置规则）
 
 | ID | 级别 | 类别 | 自动修复 | Hadolint 别名 | 规则说明 |
 | :--- | :--- | :--- | :---: | :--- | :--- |
@@ -14,7 +14,7 @@
 | `MDL010` | Warning | Performance | - | - | **层缓存失效**：宽泛 `COPY . .` 写在依赖安装前 |
 | `MDL011` | Warning | Performance | - | `DL3009` | `apt-get update` 单独写在独立 `RUN` 层中 |
 | `MDL012` | Info | Performance | Yes | `DL3015` | `apt-get install` 缺少 `--no-install-recommends` |
-| `MDL013` | Warning | Performance | - | `DL3009` | `apt-get install` 同层未清理 `/var/lib/apt/lists/*` |
+| `MDL013` | Warning | Performance | Yes | `DL3009` | `apt-get install` 同层未清理 `/var/lib/apt/lists/*` |
 | `MDL014` | Warning | Performance | Yes | `DL3019` | `apk add` 缺少 `--no-cache` |
 | `MDL015` | Warning | Performance | Yes | `DL3042` | `pip install` 缺少 `--no-cache-dir` |
 | `MDL016` | Info | Performance | - | - | 建议使用 `npm ci` 替代 `npm install` |
@@ -38,6 +38,10 @@
 | `MDL034` | Error | Multi-Stage | - | - | `FROM` 引用了未在全局声明的 `ARG`（自动豁免 BuildKit 内置平台变量如 `BUILDPLATFORM`） |
 | `MDL035` | Error | Security | - | - | `COPY` / `ADD` 将 `.env`、`.git`、SSH 私钥或 `.pem`/`.key` 等敏感文件打入镜像层 |
 | `MDL036` | Warning | Reliability | - | `DL3005` | 在 Dockerfile 中执行 `apt-get upgrade` / `apk upgrade` / `yum`/`dnf upgrade` 全局升级 |
+| `MDL037` | Warning | Security | - | - | 宽泛 `COPY . .` / `ADD . .` 对应的 `.dockerignore` 未排除 `.git` 或 `.env`（传入 `--dockerignore` 时启用） |
+| `MDL038` | Error | Security | - | `DL3026` | 基础镜像来自受信任镜像仓库白名单之外（配置 `--trusted-registry` 或策略文件时启用） |
+| `MDL039` | Info | Style | - | `DL3049` | 目标运行阶段缺少策略要求的必填 OCI `LABEL`（支持跨阶段继承，配置 `--require-label` 时启用） |
+| `MDL040` | Warning | Reliability | Yes | `DL3027` | 使用接口不稳定的 `apt` CLI，建议改为 `apt-get` |
 
 ## 行内忽略用法
 

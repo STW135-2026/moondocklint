@@ -16,10 +16,10 @@
 
 ## 已完成的功能
 
-- **Dockerfile 解析器（`parser`）**：支持 `# syntax` / `# escape` 指令与合法性校验、跨行续行（含中间注释）、BuildKit 单/多 Heredoc（`RUN <<EOF` / `COPY <<EOF1 <<EOF2` 及未闭合检测）、严格 JSON Exec 数组与 Shell 形式、带端口的镜像名解析（区分 `localhost:5000/app` 与 `:tag`），并同时兼容 `# moondocklint ignore=` 与 `# hadolint ignore=` 行内忽略注释，方便现有项目迁移。
+- **Dockerfile / `.dockerignore` / 策略解析器（`parser`）**：支持 `# syntax` / `# escape` 指令校验、跨行续行、BuildKit 单/多 Heredoc 及未闭合检测、严格 JSON Exec 数组、端口感知镜像引用、行内忽略（兼容 `moondocklint` 与 `hadolint`），并内置纯 MoonBit `.dockerignore` 通配匹配器与 `.moondocklint.json` 零依赖策略解析器。
 - **多阶段构建图分析（`graph`）**：抽取 `FROM <stage>`、`COPY`/`ADD --from=<stage>` 和 `RUN --mount=...,from=<stage>` 依赖边，支持按最终阶段或 `--target <stage>` 反向可达性定位孤立阶段、重复别名和非法前向引用，可直接输出 ASCII、Mermaid 及多通道防重叠 SVG 矢量图。
-- **36 条检查规则与 10 类自动修复（`rules`）**：覆盖安全（`MDL001`–`MDL009`、`MDL035`）、BuildKit 缓存与体积（`MDL010`–`MDL018`）、多阶段结构（`MDL019`–`MDL021`、`MDL034`）以及可靠性与风格（`MDL022`–`MDL033`、`MDL036`）；支持跨 `FROM <parent>` 阶段继承分析（`USER`、`HEALTHCHECK`、`PIP_NO_CACHE_DIR`、`SHELL pipefail`）与高置信度密钥/敏感文件拦截，并提供 `--fix` / `--diff` / `--write` 幂等自动修复。
-- **多格式输出与离线 Playground（`report`、`cmd/main`、`web`）**：支持多文件批量分析、`-o/--output` 导出、0–100 健康评分、终端高亮、JSON、多文件 SARIF 2.1.0、GitHub Actions 注解和 Markdown 报告；`web/index.html` 直接加载 MoonBit 编译产出的 `web/moondocklint.mjs`，支持目标阶段切换、点击跳转行号与拖拽加载本地文件，零外部前端框架即可离线运行。
+- **40 条检查规则与 12 类自动修复（`rules`）**：覆盖安全、BuildKit 缓存与体积、多阶段结构、可靠性与风格，以及 `.dockerignore` 上下文联检（`MDL037`）、受信任镜像白名单（`MDL038`）、必填 OCI 标签（`MDL039`）与 `apt` 脚本兼容检查（`MDL040`）；支持跨 `FROM <parent>` 阶段继承分析与 `--fix` / `--diff` / `--write` 幂等自动修复。
+- **多格式输出与离线 Playground（`report`、`cmd/main`、`web`）**：支持多文件批量分析、`stdin` 管道（`-`）、`--config` / `--dockerignore`、`-o/--output` 导出、终端高亮、JSON、多文件 SARIF 2.1.0、GitHub Actions 注解和 Markdown 报告；`web/index.html` 直接加载 MoonBit 编译产出的 `web/moondocklint.mjs`，零外部前端框架即可离线运行。
 
 ## 复用价值与同类项目关系
 

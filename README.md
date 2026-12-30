@@ -1,7 +1,7 @@
 # MoonDockLint
 
 [![MoonBit Checks](https://github.com/STW135-2026/moondocklint/actions/workflows/ci.yml/badge.svg)](https://github.com/STW135-2026/moondocklint/actions/workflows/ci.yml)
-[![mooncakes.io](https://img.shields.io/badge/mooncakes.io-STW135--2026%2Fmoondocklint%400.2.0-blue)](https://mooncakes.io/docs/STW135-2026/moondocklint)
+[![mooncakes.io](https://img.shields.io/badge/mooncakes.io-STW135--2026%2Fmoondocklint%400.3.0-blue)](https://mooncakes.io/docs/STW135-2026/moondocklint)
 
 MoonDockLint 是用纯 MoonBit 编写的 Dockerfile 静态分析器、多阶段构建图（DAG）诊断工具、BuildKit 层缓存顾问与安全检查器。核心库零第三方依赖，可在 Wasm、Wasm-GC、JavaScript 和 Native 四个目标运行，同时提供命令行 CLI、可复用 MoonBit API 与纯 MoonBit 编译驱动的浏览器离线 Playground。
 
@@ -15,12 +15,12 @@ MoonDockLint 无需安装 Docker daemon，即可在本地终端、CI 流水线�
 
 | 模块 | 支持内容 |
 | :--- | :--- |
-| 解析器 (`parser`) | `# syntax` / `# escape`（`\` 或 `` ` ``，含非法指令校验）、跨行续行（含中间注释）、BuildKit 单/多 Heredoc（`RUN <<EOF` / `COPY <<EOF1 <<EOF2` 及未闭合检测）、严格 JSON Exec 数组与 Shell 形式、端口感知镜像引用解析（区分 `localhost:5000/app` 与 `:tag`）、行内忽略（兼容 `# moondocklint ignore=` 与 `# hadolint ignore=`） |
+| 解析器 (`parser`) | Dockerfile 解析（`# syntax`/`# escape` 校验、跨行续行、BuildKit 单/多 Heredoc、严格 JSON Exec 数组、端口感知镜像引用、行内忽略）+ 纯 MoonBit `.dockerignore` 解析与 `**`/`!negation` 通配匹配 + `.moondocklint.json` 策略解析 |
 | 多阶段构建图 (`graph`) | 识别 `FROM <stage>`、`COPY`/`ADD --from=<stage>` 与 `RUN --mount=...,from=<stage>` 依赖边，支持 `--target <stage>` 反向可达性检测孤立阶段、重复别名及非法前向引用，输出 ASCII / Mermaid / 多通道彩色 SVG 矢量图 |
-| 规则引擎 (`rules`) | 36 条内置规则（`MDL001`–`MDL036`），覆盖安全（含高置信度密钥格式与 `.env`/`.git`/私钥复制拦截）、BuildKit 缓存与体积、多阶段架构（含 `FROM` 未声明 `ARG` 校验）、可靠性与风格；支持跨 `FROM <parent>` 阶段继承 `USER`/`HEALTHCHECK`/`PIP_NO_CACHE_DIR`/`SHELL pipefail` 降低误报 |
-| 安全自动修复 (`rules/fixer`) | 10 类安全确定性自动修复（`--fix` / `--diff` / `--write`，含 `apt-get install -y --no-install-recommends` 组合修复与 `PIP_NO_CACHE_DIR` 感知），并经幂等测试验证 |
-| 报告与 CLI (`report`, `cmd/main`) | 终端高亮（ANSI）、JSON、SARIF 2.1.0（单/多文件合并，含 `helpUri` 与标签元数据）、GitHub Actions 注解（`--format github`）、Markdown（含 Mermaid 图）、Unified Diff；支持多文件批量检查、`--target`、`-o/--output` 与明确退出码 `0 / 1 / 2` |
-| 浏览器 Playground (`web/`) | 由 `web/bridge` 经 `moon build --target js --release` 编译为 `web/moondocklint.mjs`（12 个 ESM 导出），支持目标阶段切换、严重级别过滤、点击诊断跳转源码行、本地文件拖拽上传与结果下载，零外部前端框架离线运行 |
+| 规则引擎 (`rules`) | 40 条内置规则（`MDL001`–`MDL040`），覆盖安全、BuildKit 缓存与体积、多阶段架构、可靠性与风格，以及 `.dockerignore` 联检（`MDL037`）、受信任镜像源白名单（`MDL038`）、必填 OCI 标签（`MDL039`）与 `apt` 脚本兼容检查（`MDL040`）；支持跨 `FROM <parent>` 阶段继承 |
+| 安全自动修复 (`rules/fixer`) | 12 类安全确定性自动修复（`--fix` / `--diff` / `--write`，含 `apt -> apt-get -y --no-install-recommends ... && rm -rf /var/lib/apt/lists/*` 单次组合修复与 `PIP_NO_CACHE_DIR` 感知），经幂等测试验证 |
+| 报告与 CLI (`report`, `cmd/main`) | 终端高亮（ANSI）、JSON、SARIF 2.1.0（单/多文件合并，含 `helpUri` 与标签元数据）、GitHub Actions 注解（`--format github`）、Markdown（含 Mermaid 图）、Unified Diff；支持多文件批量检查、`stdin` 管道（`-`）、`--config`、`--dockerignore`、`--trusted-registry`、`--require-label`、`--target`、`-o/--output` 与明确退出码 `0 / 1 / 2` |
+| 浏览器 Playground (`web/`) | 由 `web/bridge` 经 `moon build --target js --release` 编译为 `web/moondocklint.mjs`（13 个 ESM 导出），支持目标阶段切换、企业策略与 `.dockerignore` 面板、严重级别过滤、点击诊断跳转源码行、本地文件拖拽上传与结果下载，零外部前端框架离线运行 |
 
 当前仅做静态文本与结构分析，不包含 `RUN` 内联完整 Bash 语法树（ShellCheck 全量规则）、镜像 CVE 漏洞扫描或 `docker-compose.yml` 跨文件联动审计。
 
@@ -28,7 +28,7 @@ MoonDockLint 无需安装 Docker daemon，即可在本地终端、CI 流水线�
 
 ### 1. 作为 MoonBit 依赖库安装（推荐）
 
-要求 `moonc >= 1.0.0-rc1`：
+要求 `moonc >= 1.0.0-rc3`：
 
 ```bash
 moon add STW135-2026/moondocklint
@@ -40,8 +40,8 @@ moon add STW135-2026/moondocklint
 git clone https://github.com/STW135-2026/moondocklint.git
 cd moondocklint
 
-# 若本机 moonc 低于 1.0.0-rc1，可使用随仓脚本安装锁定版工具链到隔离目录（不覆盖全局 ~/.moon）
-python tools/install_toolchain.py ./moon-rc1
+# 若本机 moonc 低于 1.0.0-rc3，可使用随仓脚本安装锁定版工具链到隔离目录（不覆盖全局 ~/.moon）
+python tools/install_toolchain.py ./moon-rc3
 
 # 编译原生 Release CLI（生成 _build/native/release/build/cmd/main/main.exe）
 moon build --target native --release --deny-warn
@@ -83,7 +83,12 @@ moon run cmd/main -- examples/good_go.Dockerfile examples/bad_python.Dockerfile 
 # 输出含 Mermaid 图的 Markdown PR 报告
 moon run cmd/main -- examples/bad_multistage.Dockerfile --format markdown --fail-on none
 
-# 列出全部 36 条内置规则，或运行内置 --demo 示例（node|python|multistage|buildkit|good）
+# 指定策略配置文件或 .dockerignore 联检，以及 Unix 管道 stdin 模式
+moon run cmd/main -- examples/good_go.Dockerfile --config examples/policy.moondocklint.json
+moon run cmd/main -- examples/bad_node.Dockerfile --dockerignore examples/sample.dockerignore --fail-on none
+cat examples/good_go.Dockerfile | moon run cmd/main -- - --format json
+
+# 列出全部 40 条内置规则，或运行内置 --demo 示例（node|python|multistage|buildkit|good）
 moon run cmd/main -- --rules
 moon run cmd/main -- --demo buildkit --graph --fail-on none
 ```
@@ -103,7 +108,7 @@ python -m http.server -d web 8080
 
 ## 作为 MoonBit 库使用
 
-在 `moon.mod` 的 `import` 中加入 `"STW135-2026/moondocklint@0.2.0"`，并在 `moon.pkg` 中导入 `"STW135-2026/moondocklint" @dock`。完整可执行示例见 [examples/lint_api/main.mbt](examples/lint_api/main.mbt)：
+在 `moon.mod` 的 `import` 中加入 `"STW135-2026/moondocklint@0.3.0"`，并在 `moon.pkg` 中导入 `"STW135-2026/moondocklint" @dock`。完整可执行示例见 [examples/lint_api/main.mbt](examples/lint_api/main.mbt)：
 
 ```moonbit
 let (_, src) = @dock.demo_dockerfile("multistage")
@@ -113,7 +118,7 @@ println(@dock.format_terminal(result, show_graph=true))
 println(@dock.format_unified_diff(src, fixed.fixed_source))
 ```
 
-运行 `python tools/check_module.py` 可验证打包后的源码包，运行 `python tools/check_module.py --registry` 可直接从 [mooncakes.io](https://mooncakes.io/docs/STW135-2026/moondocklint) 拉取 `STW135-2026/moondocklint@0.2.0` 并在全新独立 MoonBit 消费者项目中编译实跑。
+运行 `python tools/check_module.py` 可验证打包后的源码包，运行 `python tools/check_module.py --registry` 可直接从 [mooncakes.io](https://mooncakes.io/docs/STW135-2026/moondocklint) 拉取 `STW135-2026/moondocklint@0.3.0` 并在全新独立 MoonBit 消费者项目中编译实跑。
 
 ## 全套检查、集成测试与发布包验证
 
@@ -122,6 +127,7 @@ moon fmt --check
 moon info
 moon check --target all --deny-warn
 moon test --target all --deny-warn
+moon test --target all --release --deny-warn
 moon build --target native --release --deny-warn
 moon build --target js --release
 python tools/test_integration.py
@@ -136,6 +142,6 @@ python tools/check_release.py
 * [项目申报书](docs/PROPOSAL.zh-CN.md) · [变更记录](CHANGELOG.md)
 * [MVP 离线验收指南](docs/MVP.zh-CN.md) · [验证记录与覆盖率](docs/VALIDATION.zh-CN.md)
 * [相关项目与差异说明](docs/DIFFERENTIATION.zh-CN.md) · [预编译包说明](docs/BINARY.zh-CN.md)
-* [架构设计说明](docs/ARCHITECTURE.md) · [36 条规则参考表](docs/RULES.md)
+* [架构设计说明](docs/ARCHITECTURE.md) · [40 条规则参考表](docs/RULES.md)
 
 本项目全部源码采用 [Apache-2.0](LICENSE) 许可，规则设计参考 Docker 官方最佳实践、Hadolint 公开规则与 SARIF 2.1.0 规范，未复制任何第三方实现源码。

@@ -17,19 +17,19 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-VERSION = "1.0.0-rc1+3c0520448"
+VERSION = "1.0.0-rc3+59b6157b9"
 BASE = "https://cli.moonbitlang.com"
 ARCHIVES = {
     "Windows": (
         "moonbit-windows-x86_64.zip",
-        "6f2d0b32a2327decbcee14b39bd037c831ab055b6faf5bb9d1afe5db28fda0ab",
+        "185e2d51d0e8f64fbd08b78927f5f3ef10c88b7207adcb3771ecd3222edae1b2",
     ),
     "Linux": (
         "moonbit-linux-x86_64.tar.gz",
-        "113527a9037fe12e463e6ac1e7698116bf703730243096328e4ac7e2774307c0",
+        "578dae6dfa7abb5d2a3e7c5072457daeacfeb0ae025623a987a576d43cc10e74",
     ),
 }
-CORE_SHA256 = "77e1b9c73a9aba7bfa7a5c06687ba7ab2335305c8328e168bdc25d9f6237a08c"
+CORE_SHA256 = "c296c4cc51ad9f683c655687c7675af5aee628d781f499fe08b64330d9dc01ff"
 
 
 def download(url, target, expected):

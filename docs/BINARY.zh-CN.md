@@ -32,6 +32,8 @@ Windows PowerShell：
 .\bin\moondocklint.exe path\to\Dockerfile --diff
 .\bin\moondocklint.exe path\to\Dockerfile --format sarif -o results.sarif --fail-on none
 .\bin\moondocklint.exe path\to\Dockerfile --format github --fail-on none
+.\bin\moondocklint.exe path\to\Dockerfile --config examples\policy.moondocklint.json
+.\bin\moondocklint.exe path\to\Dockerfile --dockerignore .dockerignore --fail-on none
 .\bin\moondocklint.exe path\to\Dockerfile --format markdown --fail-on none
 ```
 

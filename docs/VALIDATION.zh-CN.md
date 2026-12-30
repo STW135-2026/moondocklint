@@ -1,11 +1,11 @@
 # 验证记录
 
-本记录对应 `0.2.0` 本地全量复核与双平台 CI 验证结果（2026-12-23）。完整验收命令见 [MVP 验收指南](MVP.zh-CN.md)，双平台自动检查与发布包构建见 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)。
+本记录对应 `0.3.0` 本地全量复核与双平台 CI 验证结果（2026-12-30）。完整验收命令见 [MVP 验收指南](MVP.zh-CN.md)，双平台自动检查与发布包构建见 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)。
 
 ## 验证环境
 
 - 操作系统：Windows 11 x86_64（MSVC）
-- MoonBit 工具链：`moon 0.1.20261126 (ccd306a 2026-11-26)` / `moonc v1.0.0-rc1+3c0520448`（通过 `tools/install_toolchain.py` 锁定并校验 SHA-256）
+- MoonBit 工具链：`moon 0.1.20261218 (6ec65ea 2026-12-18)` / `moonc v1.0.0-rc3+59b6157b9`（通过 `tools/install_toolchain.py` 锁定并校验 SHA-256）
 - 依赖：`moonbitlang/x@0.5.5`（仅用于 `cmd/main` 文件读写与退出码；核心库零第三方依赖）
 - Python：`3.14.5`（仅使用标准库运行演示、集成测试、源码包与发布包校验，无第三方 pip 包）
 - Node.js：`v24.19.0`（用于验证 `web/moondocklint.mjs` ESM 导出）
@@ -17,6 +17,7 @@ moon info
 moon fmt --check
 moon check --target all --deny-warn
 moon test --target all --deny-warn
+moon test --target all --release --deny-warn
 moon build --target native --release --deny-warn
 moon build --target js --release
 python tools/test_integration.py
@@ -30,14 +31,14 @@ python tools/check_release.py
 | :--- | :--- |
 | 格式与接口生成（`moon fmt --check` / `moon info`） | 通过（0 差异） |
 | 全目标严格检查（`moon check --target all --deny-warn`） | 通过（0 警告 0 错误） |
-| Wasm / Wasm-GC / JavaScript / Native 严格测试（`--target all --deny-warn`） | 通过，四目标各 **44/44** |
+| Wasm / Wasm-GC / JavaScript / Native 严格测试（调试态与 `--release` 发布态，`--deny-warn`） | 通过，四目标调试态与发布态各 **49/49** |
 | Native Release 构建（`--target native --release --deny-warn`） | 通过（生成 `cmd/main` 与 `examples/lint_api` 原生程序） |
-| JS Release 构建（`--target js --release`） | 通过，生成 `web/moondocklint.mjs` 并在 Node.js v24 验证全部 12 个导出函数与字节同步 |
-| CLI 与 Web ESM 端到端集成测试（`tools/test_integration.py`） | 通过，**19/19**（2.22s） |
+| JS Release 构建（`--target js --release`） | 通过，生成 `web/moondocklint.mjs` 并在 Node.js v24 验证全部 13 个导出函数与字节同步 |
+| CLI 与 Web ESM 端到端集成测试（`tools/test_integration.py`） | 通过，**22/22**（3.90s，含 `stdin` 管道、`.moondocklint.json` 策略、`.dockerignore` 联检、`MDL040`+`MDL013` 组合修复与 Node ESM 校验） |
 | 离线 MVP 演示（`tools/demo.py --no-build`） | 通过（`PASS: good_go, multistage DAG, autofix diff, SARIF 2.1.0 and API example`） |
-| Mooncakes 源码包消费与在线注册表校验（`tools/check_module.py`） | 通过（本地 `moon package --frozen` 与线上 `python tools/check_module.py --registry` 均在独立消费者项目导入 `STW135-2026/moondocklint@0.2.0` 实跑输出 `100:1`） |
-| 预编译发布包构建与沙箱校验（`tools/package_release.py` + `tools/check_release.py`） | 通过（`moondocklint-0.2.0-windows-x86_64.zip` 校验 `.sha256`、`BUILD.json` 逐文件哈希、含空格临时目录、空 `PATH` 与无 `MOON_HOME` 环境、`--help`、错误退出码 `1/2` 仅写 `stderr`、演示与缺失程序报错） |
-| 核心分析库覆盖率（`moon test --enable-coverage`） | 核心包 2179 / 2640（**82.5%**），含 `rules/rules.mbt` 95.5%、`reliability_rules.mbt` 91.6%、`cache_rules.mbt` 90.3%、`graph.mbt` 87.3% |
+| Mooncakes 源码包消费与在线注册表校验（`tools/check_module.py`） | 通过（本地 `moon package --frozen` 打出精简后的 `STW135-2026-moondocklint-0.3.0.zip` 111 KB，独立消费者导入实跑输出 `100:1`） |
+| 预编译发布包构建与沙箱校验（`tools/package_release.py` + `tools/check_release.py`） | 通过（`moondocklint-0.3.0-windows-x86_64.zip` 校验 `.sha256`、`BUILD.json` 逐文件哈希、含空格临时目录、空 `PATH` 与无 `MOON_HOME` 环境、`--help`、错误退出码 `1/2` 仅写 `stderr`、演示与缺失程序报错） |
+| 核心分析库覆盖率（`moon test --enable-coverage`） | 核心包 2527 / 3072（**82.3%**），含 `rules/rules.mbt` 95.7%、`reliability_rules.mbt` 91.6%、`policy_rules.mbt` 91.3%、`cache_rules.mbt` 90.4%、`dockerignore.mbt` 85.1% |
 
 ## GitHub Actions 双平台 CI 验证
 
