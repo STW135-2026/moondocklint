@@ -5,6 +5,24 @@ pub fn check(
   graph : @ast.StageGraph,
   config : @ast.LintConfig,
 ) -> Array[@ast.Diagnostic] {
+  check_with_policy(df, graph, {
+    config,
+    target_stage: None,
+    fail_on: None,
+    trusted_registries: [],
+    required_labels: [],
+    dockerignore: None,
+  })
+}
+
+///|
+/// Run all enabled lint rules including `.dockerignore` and enterprise policy rules.
+pub fn check_with_policy(
+  df : @ast.Dockerfile,
+  graph : @ast.StageGraph,
+  policy : @ast.LintPolicy,
+) -> Array[@ast.Diagnostic] {
+  let config = policy.config
   let raw : Array[@ast.Diagnostic] = []
   for pw in df.parse_warnings {
     raw.push(pw)
@@ -12,6 +30,7 @@ pub fn check(
   run_security_rules(df, graph, raw)
   run_cache_rules(graph, raw)
   run_reliability_and_style_rules(df, graph, config.strict_pinning, raw)
+  run_policy_rules(df, graph, policy, raw)
 
   // Filter according to user LintConfig (also supporting Hadolint alias names in config.ignored_rules)
   let filtered : Array[@ast.Diagnostic] = []

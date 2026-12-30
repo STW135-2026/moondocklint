@@ -404,6 +404,9 @@ pub fn run_cache_rules(
             !uses_cache_mount &&
             !cmd.contains("/var/lib/apt/lists") &&
             !is_inst_ignored(inst, "MDL013") {
+            let can_autofix_lists = inst.span.start_line == inst.span.end_line &&
+              form is @ast.CommandForm::Shell(_) &&
+              !cmd.contains("<<")
             out.push({
               rule_id: "MDL013",
               severity: @ast.Severity::Warning,
@@ -411,7 +414,7 @@ pub fn run_cache_rules(
               span: inst.span,
               message: "`apt-get install` does not remove `/var/lib/apt/lists/*` in the same layer.",
               suggestion: "Append `&& rm -rf /var/lib/apt/lists/*` at the end of the `RUN` instruction (or use a BuildKit cache mount).",
-              fixable: false,
+              fixable: can_autofix_lists,
             })
           }
 

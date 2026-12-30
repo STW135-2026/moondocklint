@@ -1,5 +1,5 @@
 ///|
-/// Return complete catalog metadata for all 36 built-in MoonDockLint rules.
+/// Return complete catalog metadata for all 40 built-in MoonDockLint rules.
 pub fn all_rules() -> Array[@ast.RuleInfo] {
   [
     {
@@ -115,7 +115,7 @@ pub fn all_rules() -> Array[@ast.RuleInfo] {
       title: "apt-get install without cleaning apt lists",
       severity: @ast.Severity::Warning,
       category: @ast.Category::Performance,
-      fixable: false,
+      fixable: true,
       hadolint_alias: Some("DL3009"),
       description: "Delete `/var/lib/apt/lists/*` in the same RUN layer after `apt-get install` to minimize image size.",
     },
@@ -326,6 +326,42 @@ pub fn all_rules() -> Array[@ast.RuleInfo] {
       hadolint_alias: Some("DL3005"),
       description: "Avoid `apt-get upgrade`/`dist-upgrade`, `apk upgrade`, or `yum`/`dnf upgrade`; update the pinned base image tag instead.",
     },
+    {
+      id: "MDL037",
+      title: "Broad COPY with .dockerignore missing .git/.env exclusions",
+      severity: @ast.Severity::Warning,
+      category: @ast.Category::Security,
+      fixable: false,
+      hadolint_alias: None,
+      description: "When copying the entire build context (`COPY . .`), `.dockerignore` should exclude `.git` and `.env` to prevent leaking repository history and secrets.",
+    },
+    {
+      id: "MDL038",
+      title: "Base image uses an untrusted registry",
+      severity: @ast.Severity::Error,
+      category: @ast.Category::Security,
+      fixable: false,
+      hadolint_alias: Some("DL3026"),
+      description: "All external `FROM` base images must come from registries listed in `trusted_registries` when registry policy enforcement is enabled.",
+    },
+    {
+      id: "MDL039",
+      title: "Missing required OCI LABEL in target stage",
+      severity: @ast.Severity::Info,
+      category: @ast.Category::Style,
+      fixable: false,
+      hadolint_alias: Some("DL3049"),
+      description: "Target runtime stage should define (or inherit) every label configured in `required_labels`.",
+    },
+    {
+      id: "MDL040",
+      title: "Avoid unstable apt CLI; prefer apt-get",
+      severity: @ast.Severity::Warning,
+      category: @ast.Category::Reliability,
+      fixable: true,
+      hadolint_alias: Some("DL3027"),
+      description: "Debian warns that `apt` does not have a stable CLI interface for scripts; use `apt-get` inside Dockerfiles.",
+    },
   ]
 }
 
@@ -358,6 +394,9 @@ pub fn normalize_rule_id(id : String) -> String {
     "DL3008" | "DL3018" | "DL3013" => "MDL032"
     "DL3014" => "MDL033"
     "DL3005" => "MDL036"
+    "DL3026" => "MDL038"
+    "DL3049" => "MDL039"
+    "DL3027" => "MDL040"
     _ => u
   }
 }

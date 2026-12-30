@@ -298,3 +298,91 @@ test "autofix fixes MDL033 + MDL012 together and respects PIP_NO_CACHE_DIR=1" {
   assert_eq(fix1.fixed_source, fix2.fixed_source)
   assert_eq(fix2.applied.length(), 0)
 }
+
+///|
+test "MDL040 detects unstable apt CLI and autofix upgrades apt + -y + recommends + rm apt lists idempotently" {
+  let src =
+    #|FROM debian:12-slim
+    #|WORKDIR /app
+    #|RUN apt update && apt install curl=8.5.0-1
+    #|USER 10001
+    #|HEALTHCHECK NONE
+    #|CMD ["/bin/true"]
+  let ids = lint_ids(src)
+  assert_true(has_id(ids, "MDL040"))
+  assert_true(has_id(ids, "MDL033"))
+  assert_true(has_id(ids, "MDL012"))
+  assert_true(has_id(ids, "MDL013"))
+
+  let fix1 = @rules.autofix(@parser.parse(src))
+  assert_true(
+    fix1.fixed_source.contains(
+      "RUN apt-get update && apt-get install -y --no-install-recommends curl=8.5.0-1 && rm -rf /var/lib/apt/lists/*",
+    ),
+  )
+  assert_eq(lint_ids(fix1.fixed_source).length(), 0)
+
+  let fix2 = @rules.autofix(@parser.parse(fix1.fixed_source))
+  assert_eq(fix1.fixed_source, fix2.fixed_source)
+  assert_eq(fix2.applied.length(), 0)
+}
+
+///|
+test "policy rules MDL037-MDL039 enforce .dockerignore, trusted registries, and inherited OCI labels" {
+  let src =
+    #|FROM golang:1.23-alpine AS builder
+    #|WORKDIR /src
+    #|COPY go.mod go.sum ./
+    #|RUN go mod download
+    #|COPY . .
+    #|RUN go build -o /out/app .
+    #|
+    #|FROM ubuntu:24.04 AS base
+    #|LABEL org.opencontainers.image.source="https://example.com/repo"
+    #|USER 10001
+    #|HEALTHCHECK NONE
+    #|
+    #|FROM base AS runtime
+    #|COPY --from=builder /out/app /app
+    #|CMD ["/app"]
+  let df = @parser.parse(src)
+  let g = @graph.analyze(df)
+  let policy : @ast.LintPolicy = {
+    config: @ast.LintConfig::default(),
+    target_stage: None,
+    fail_on: None,
+    trusted_registries: ["golang:"],
+    required_labels: [
+      "org.opencontainers.image.source", "org.opencontainers.image.version",
+    ],
+    dockerignore: Some("node_modules/\n"),
+  }
+  let diags = @rules.check_with_policy(df, g, policy)
+  let ids : Array[String] = []
+  for d in diags {
+    ids.push(d.rule_id)
+  }
+  // COPY . . with .dockerignore missing .git/.env -> MDL037
+  assert_true(has_id(ids, "MDL037"))
+  // ubuntu:24.04 not in trusted_registries ["golang:"] -> MDL038 (local stage `base` is allowed)
+  assert_true(has_id(ids, "MDL038"))
+  // `source` is inherited from `base`, only `version` is missing -> exactly 1 MDL039
+  let mut mdl039_count = 0
+  for d in diags {
+    if d.rule_id == "MDL039" {
+      mdl039_count = mdl039_count + 1
+      assert_true(d.message.contains("org.opencontainers.image.version"))
+    }
+  }
+  assert_eq(mdl039_count, 1)
+
+  // Adding .git and .env to .dockerignore clears MDL037
+  let clean_di_policy : @ast.LintPolicy = {
+    ..policy,
+    dockerignore: Some(".git/\n.env*\n"),
+  }
+  let diags2 = @rules.check_with_policy(df, g, clean_di_policy)
+  for d in diags2 {
+    assert_true(d.rule_id != "MDL037")
+  }
+}

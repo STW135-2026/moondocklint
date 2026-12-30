@@ -225,6 +225,43 @@ fn detect_system_package_upgrade(cmd : String) -> String? {
 }
 
 ///|
+/// Detect invocation of unstable interactive `apt` CLI (instead of `apt-get`) in RUN commands.
+fn detect_unstable_apt_cli(cmd : String) -> String? {
+  let segments = split_shell_segments(cmd)
+  for seg in segments {
+    let tokens = @parser.split_shell_tokens(seg)
+    let mut idx = 0
+    while idx < tokens.length() {
+      let tok = tokens[idx]
+      if tok.contains("=") && !tok.has_prefix("-") && !tok.has_prefix("=") {
+        idx = idx + 1
+        continue
+      }
+      if tok == "apt" {
+        for j = idx + 1; j < tokens.length(); j = j + 1 {
+          let sub = tokens[j]
+          if sub.has_prefix("-") {
+            continue
+          }
+          if sub == "update" ||
+            sub == "install" ||
+            sub == "upgrade" ||
+            sub == "dist-upgrade" ||
+            sub == "full-upgrade" ||
+            sub == "remove" ||
+            sub == "purge" {
+            return Some("apt \{sub}")
+          }
+          break
+        }
+      }
+      break
+    }
+  }
+  None
+}
+
+///|
 /// Compute whether a stage inherits `SHELL [..., "pipefail", ...]` from ancestor stages.
 fn inherited_shell_pipefail(graph : @ast.StageGraph, stage_idx : Int32) -> Bool {
   let chain = stage_inheritance_chain(graph, stage_idx)
@@ -569,6 +606,22 @@ pub fn run_reliability_and_style_rules(
               suggestion: "Add `SHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]` or prefix the command with `set -o pipefail;`.",
               fixable: false,
             })
+          }
+          // MDL040: Avoid unstable `apt` CLI; prefer `apt-get`
+          match detect_unstable_apt_cli(cmd) {
+            Some(apt_cmd) =>
+              if !is_inst_ignored(inst, "MDL040") {
+                out.push({
+                  rule_id: "MDL040",
+                  severity: @ast.Severity::Warning,
+                  category: @ast.Category::Reliability,
+                  span: inst.span,
+                  message: "`\{apt_cmd}` uses the unstable `apt` CLI interface inside a Dockerfile.",
+                  suggestion: "Use `apt-get` instead of `apt` for stable scripted behavior.",
+                  fixable: true,
+                })
+              }
+            None => ()
           }
           // MDL033: apt-get install without -y/--yes
           if has_apt_install_without_yes(cmd) &&

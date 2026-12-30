@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "STW135-2026/moondocklint/rules"
 
 import {
@@ -12,6 +12,8 @@ pub fn all_rules() -> Array[@ast.RuleInfo]
 pub fn autofix(@ast.Dockerfile) -> FixResult
 
 pub fn check(@ast.Dockerfile, @ast.StageGraph, @ast.LintConfig) -> Array[@ast.Diagnostic]
+
+pub fn check_with_policy(@ast.Dockerfile, @ast.StageGraph, @ast.LintPolicy) -> Array[@ast.Diagnostic]
 
 pub fn command_text(@ast.CommandForm) -> String
 
@@ -28,6 +30,8 @@ pub fn is_inst_ignored(@ast.Instruction, String) -> Bool
 pub fn normalize_rule_id(String) -> String
 
 pub fn run_cache_rules(@ast.StageGraph, Array[@ast.Diagnostic]) -> Unit
+
+pub fn run_policy_rules(@ast.Dockerfile, @ast.StageGraph, @ast.LintPolicy, Array[@ast.Diagnostic]) -> Unit
 
 pub fn run_reliability_and_style_rules(@ast.Dockerfile, @ast.StageGraph, Bool, Array[@ast.Diagnostic]) -> Unit
 

@@ -184,10 +184,11 @@ fn trim_trailing_spaces(line : String) -> String {
 
 ///|
 /// Apply safe, deterministic auto-fixes to a parsed Dockerfile.
-/// Handles: MDL031 (keyword casing), MDL028 (MAINTAINER -> LABEL), MDL029 (ENV k v -> ENV k=v),
+/// Handles 12 safe rules: MDL031 (keyword casing), MDL028 (MAINTAINER -> LABEL), MDL029 (ENV k v -> ENV k=v),
 /// MDL003 (local non-archive ADD -> COPY), MDL014 (apk add --no-cache), MDL015 (pip --no-cache-dir),
-/// MDL012 (apt-get --no-install-recommends), MDL033 (apt-get install -y),
-/// MDL026 (simple shell CMD/ENTRYPOINT -> Exec form), and MDL030 (multi-source COPY dest trailing `/`).
+/// MDL040 (apt -> apt-get), MDL033 (apt-get install -y), MDL012 (apt-get --no-install-recommends),
+/// MDL013 (append rm -rf /var/lib/apt/lists/*), MDL026 (simple shell CMD/ENTRYPOINT -> Exec form),
+/// and MDL030 (multi-source COPY dest trailing `/`).
 pub fn autofix(df : @ast.Dockerfile) -> FixResult {
   let out_lines : Array[String] = []
   for l in df.lines {
@@ -429,6 +430,32 @@ pub fn autofix(df : @ast.Dockerfile) -> FixResult {
               }
             }
           }
+          // MDL040: apt <subcmd> -> apt-get <subcmd> (before MDL033/MDL012 so chained fixes work in one pass)
+          if detect_unstable_apt_cli(cmd) is Some(_) &&
+            !is_inst_ignored(inst, "MDL040") {
+            let subcmds = [
+              "update", "install", "remove", "purge", "upgrade", "dist-upgrade",
+              "full-upgrade",
+            ]
+            for sub in subcmds {
+              let needle = "apt \{sub}"
+              let repl = "apt-get \{sub}"
+              if out_lines[ln_i].contains(needle) &&
+                !out_lines[ln_i].contains("apt-get \{sub}") {
+                match replace_first(out_lines[ln_i], needle, repl) {
+                  Some(updated) => {
+                    out_lines[ln_i] = updated
+                    applied.push({
+                      rule_id: "MDL040",
+                      line: ln_i + 1,
+                      description: "Replaced `\{needle}` with stable `\{repl}`",
+                    })
+                  }
+                  None => ()
+                }
+              }
+            }
+          }
           // MDL033: apt-get install -> add -y (before MDL012 for deterministic flag ordering)
           if has_apt_install_without_yes(cmd) &&
             !is_inst_ignored(inst, "MDL033") {
@@ -506,6 +533,24 @@ pub fn autofix(df : @ast.Dockerfile) -> FixResult {
               }
               None => ()
             }
+          }
+        }
+        // MDL013: Append `&& rm -rf /var/lib/apt/lists/*` on single-line shell apt-get install without cache mount
+        if is_single_line &&
+          !uses_cache &&
+          has_apt_install(cmd) &&
+          !cmd.contains("/var/lib/apt/lists") &&
+          !cmd.contains("<<") &&
+          form is @ast.CommandForm::Shell(_) &&
+          !is_inst_ignored(inst, "MDL013") {
+          let trimmed_line = trim_trailing_spaces(out_lines[idx])
+          if !trimmed_line.contains("/var/lib/apt/lists") {
+            out_lines[idx] = "\{trimmed_line} && rm -rf /var/lib/apt/lists/*"
+            applied.push({
+              rule_id: "MDL013",
+              line: inst.span.start_line,
+              description: "Appended `&& rm -rf /var/lib/apt/lists/*` to clean apt index lists",
+            })
           }
         }
       }
