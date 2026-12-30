@@ -56,5 +56,5 @@ test "reporters produce valid terminal, json, sarif, markdown, and diff outputs"
   // Multi-file SARIF combines results cleanly
   let multi_sarif = @report.format_sarif_multi([res, res])
   assert_true(multi_sarif.contains("\"version\": \"2.1.0\""))
-  assert_true(multi_sarif.contains("\"version\": \"0.2.0\""))
+  assert_true(multi_sarif.contains("\"version\": \"0.3.0\""))
 }

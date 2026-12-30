@@ -1,0 +1,4 @@
+# Sample .dockerignore missing .git and .env exclusions
+node_modules/
+*.log
+dist/

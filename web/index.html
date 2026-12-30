@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MoonDockLint v0.2.0 — Pure MoonBit Dockerfile Analyzer Playground</title>
+  <title>MoonDockLint v0.3.0 — Pure MoonBit Dockerfile Analyzer Playground</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -376,13 +376,55 @@
       color: #86efac;
       font-family: var(--mono);
     }
+    details.policy-drawer {
+      padding: 8px 22px;
+      background: #0b1324;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    details.policy-drawer summary {
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 600;
+      user-select: none;
+    }
+    .policy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 12px;
+      margin-top: 10px;
+      padding-bottom: 4px;
+    }
+    @media (max-width: 960px) {
+      .policy-grid { grid-template-columns: 1fr; }
+    }
+    .policy-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      color: var(--muted);
+    }
+    .policy-field input, .policy-field textarea {
+      background: #090e1a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .policy-field textarea {
+      min-height: 58px;
+      resize: vertical;
+      line-height: 1.45;
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
       <h1>MoonDockLint Playground</h1>
-      <span class="badge-moon">v0.2.0 · Pure MoonBit</span>
+      <span class="badge-moon">v0.3.0 · Pure MoonBit</span>
     </div>
     <div class="presets">
       <span style="font-size:12px;color:var(--muted)">Presets:</span>
@@ -424,6 +466,24 @@
       <span id="toast" class="toast"></span>
     </div>
   </div>
+
+  <details class="policy-drawer">
+    <summary>Enterprise Policy &amp; .dockerignore Context (MDL037 / MDL038 / MDL039)</summary>
+    <div class="policy-grid">
+      <label class="policy-field">
+        Trusted Registries (comma-separated, MDL038)
+        <input id="trusted-registries" type="text" placeholder="e.g. golang:, gcr.io/distroless/" />
+      </label>
+      <label class="policy-field">
+        Required OCI Labels (comma-separated, MDL039)
+        <input id="required-labels" type="text" placeholder="e.g. org.opencontainers.image.title" />
+      </label>
+      <label class="policy-field">
+        Optional .dockerignore Content (MDL037)
+        <textarea id="dockerignore-input" spellcheck="false" placeholder="e.g.&#10;node_modules/&#10;.git&#10;.env"></textarea>
+      </label>
+    </div>
+  </details>
 
   <div id="load-error" class="err-banner"></div>
 
@@ -467,7 +527,7 @@
           <button class="tab" data-tab="sarif">SARIF 2.1.0</button>
           <button class="tab" data-tab="markdown">Markdown</button>
           <button class="tab" data-tab="github">GitHub CI</button>
-          <button class="tab" data-tab="rules" id="tab-rules">36 Rules</button>
+          <button class="tab" data-tab="rules" id="tab-rules">40 Rules</button>
         </div>
         <button id="btn-copy-tab" style="margin-bottom:6px;padding:4px 9px;font-size:11px">Copy Output</button>
       </div>
@@ -505,6 +565,9 @@
     const targetSelect = document.getElementById('target-select');
     const severitySelect = document.getElementById('severity-select');
     const strictPinning = document.getElementById('strict-pinning');
+    const trustedRegistries = document.getElementById('trusted-registries');
+    const requiredLabels = document.getElementById('required-labels');
+    const dockerignoreInput = document.getElementById('dockerignore-input');
     const fileInput = document.getElementById('file-input');
     const toast = document.getElementById('toast');
 
@@ -647,13 +710,16 @@
       updateGutter();
       const src = editor.value;
       const target = targetSelect.value;
-      const rawJson = mod.lint_json_with_options(
+      const rawJson = mod.lint_json_with_policy(
         src,
         activeFilename,
         '',
         severitySelect.value,
         strictPinning.checked,
         target,
+        dockerignoreInput.value,
+        trustedRegistries.value,
+        requiredLabels.value,
       );
       lastReport = JSON.parse(rawJson);
       syncStageSelector(lastReport.stages);
@@ -761,6 +827,9 @@
     targetSelect.addEventListener('change', runAnalysis);
     severitySelect.addEventListener('change', runAnalysis);
     strictPinning.addEventListener('change', runAnalysis);
+    trustedRegistries.addEventListener('input', runAnalysis);
+    requiredLabels.addEventListener('input', runAnalysis);
+    dockerignoreInput.addEventListener('input', runAnalysis);
     editor.addEventListener('input', runAnalysis);
     editor.addEventListener('scroll', () => { gutter.scrollTop = editor.scrollTop; });
 

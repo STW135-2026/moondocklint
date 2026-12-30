@@ -1,8 +1,9 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "STW135-2026/moondocklint"
 
 import {
   "STW135-2026/moondocklint/ast",
+  "STW135-2026/moondocklint/parser",
   "STW135-2026/moondocklint/rules",
 }
 
@@ -38,6 +39,12 @@ pub fn format_unified_diff(String, String, filename? : String) -> String
 pub fn lint(String, source_name? : String, target_stage? : String?) -> @ast.LintResult
 
 pub fn lint_with_config(String, @ast.LintConfig, source_name? : String, target_stage? : String?) -> @ast.LintResult
+
+pub fn lint_with_policy(String, @ast.LintPolicy, source_name? : String) -> @ast.LintResult
+
+pub fn parse_dockerignore(String) -> @parser.DockerignoreFile
+
+pub fn parse_policy_json(String) -> Result[@ast.LintPolicy, String]
 
 pub fn render_dag_ascii(@ast.StageGraph) -> String
 

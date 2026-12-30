@@ -266,7 +266,7 @@ pub fn format_sarif_multi(results : Array[@ast.LintResult]) -> String {
   buf.write_string("      \"tool\": {\n")
   buf.write_string("        \"driver\": {\n")
   buf.write_string("          \"name\": \"MoonDockLint\",\n")
-  buf.write_string("          \"version\": \"0.2.0\",\n")
+  buf.write_string("          \"version\": \"0.3.0\",\n")
   buf.write_string(
     "          \"informationUri\": \"https://github.com/STW135-2026/moondocklint\",\n",
   )

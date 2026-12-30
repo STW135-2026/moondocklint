@@ -1,0 +1,7 @@
+{
+  "ignore": [],
+  "min_severity": "style",
+  "strict_pinning": false,
+  "trusted_registries": ["golang:", "gcr.io/distroless/"],
+  "required_labels": ["org.opencontainers.image.title"]
+}

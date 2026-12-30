@@ -63,7 +63,7 @@ fn main {
       return
     }
     Ok(ShowVersion) => {
-      println("moondocklint 0.2.0")
+      println("moondocklint 0.3.0")
       return
     }
     Ok(ShowRules) => {
@@ -78,6 +78,100 @@ fn main {
     }
   }
 
+  // Load optional `.moondocklint.json` policy file and merge CLI overrides
+  let base_policy = match opts.config_file {
+    Some(cfg_path) => {
+      let cfg_text = @fs.read_file_to_string(cfg_path) catch {
+        @fs.IOError(msg) => {
+          write_stderr("error: failed to read config `\{cfg_path}`: \{msg}\n")
+          @sys.exit(1)
+          return
+        }
+      }
+      match @lib.parse_policy_json(cfg_text) {
+        Ok(p) => p
+        Err(msg) => {
+          write_stderr("error: invalid config `\{cfg_path}`: \{msg}\n")
+          @sys.exit(2)
+          return
+        }
+      }
+    }
+    None => @ast.LintPolicy::default()
+  }
+
+  // Load optional `.dockerignore` file
+  let dockerignore_text : String? = match opts.dockerignore_file {
+    Some(di_path) =>
+      Some(@fs.read_file_to_string(di_path)) catch {
+        @fs.IOError(msg) => {
+          write_stderr(
+            "error: failed to read dockerignore `\{di_path}`: \{msg}\n",
+          )
+          @sys.exit(1)
+          return
+        }
+      }
+    None => base_policy.dockerignore
+  }
+
+  let merged_ignored : Array[String] = []
+  for r in base_policy.config.ignored_rules {
+    merged_ignored.push(r)
+  }
+  for r in opts.ignored_rules {
+    merged_ignored.push(r)
+  }
+  let merged_registries : Array[String] = []
+  for r in base_policy.trusted_registries {
+    merged_registries.push(r)
+  }
+  for r in opts.trusted_registries {
+    merged_registries.push(r)
+  }
+  let merged_labels : Array[String] = []
+  for l in base_policy.required_labels {
+    merged_labels.push(l)
+  }
+  for l in opts.required_labels {
+    merged_labels.push(l)
+  }
+  let effective_min_severity = if opts.min_severity_set {
+    opts.min_severity
+  } else {
+    base_policy.config.min_severity
+  }
+  let effective_strict_pinning = if opts.strict_pinning_set {
+    opts.strict_pinning
+  } else {
+    base_policy.config.strict_pinning
+  }
+  let effective_target_stage = match opts.target_stage {
+    Some(_) => opts.target_stage
+    None => base_policy.target_stage
+  }
+  let effective_fail_on = if opts.fail_on_set {
+    opts.fail_on
+  } else {
+    match base_policy.fail_on {
+      Some(lvl) => lvl
+      None => opts.fail_on
+    }
+  }
+
+  let policy : @ast.LintPolicy = {
+    config: {
+      ignored_rules: merged_ignored,
+      min_severity: effective_min_severity,
+      strict_pinning: effective_strict_pinning,
+    },
+    target_stage: effective_target_stage,
+    fail_on: Some(effective_fail_on),
+    trusted_registries: merged_registries,
+    required_labels: merged_labels,
+    dockerignore: dockerignore_text,
+  }
+
   // Load all input (source_name, source_text, writable_path_opt) tuples
   let inputs : Array[(String, String, String?)] = []
   match opts.demo_name {
@@ -87,14 +181,25 @@ fn main {
     }
     None =>
       for path in opts.target_files {
-        try {
-          let content = @fs.read_file_to_string(path)
-          inputs.push((path, content, Some(path)))
-        } catch {
-          @fs.IOError(msg) => {
-            write_stderr("error: failed to read `\{path}`: \{msg}\n")
-            @sys.exit(1)
-            return
+        if path == "-" {
+          match read_stdin() {
+            Ok(content) => inputs.push(("<stdin>", content, None))
+            Err(msg) => {
+              write_stderr("error: failed to read stdin: \{msg}\n")
+              @sys.exit(1)
+              return
+            }
+          }
+        } else {
+          try {
+            let content = @fs.read_file_to_string(path)
+            inputs.push((path, content, Some(path)))
+          } catch {
+            @fs.IOError(msg) => {
+              write_stderr("error: failed to read `\{path}`: \{msg}\n")
+              @sys.exit(1)
+              return
+            }
           }
         }
       }
@@ -170,16 +275,11 @@ fn main {
     }
   }
 
-  let config : @ast.LintConfig = {
-    ignored_rules: opts.ignored_rules,
-    min_severity: opts.min_severity,
-    strict_pinning: opts.strict_pinning,
-  }
   let results : Array[@ast.LintResult] = []
   for item in inputs {
     let (source_name, source, _) = item
     // Validate explicit --target stage before linting
-    match opts.target_stage {
+    match policy.target_stage {
       Some(req) => {
         let probe_graph = @lib.analyze_graph(source, source_name~)
         if @lib.find_stage_index(probe_graph, req) is None {
@@ -192,14 +292,7 @@ fn main {
       }
       None => ()
     }
-    results.push(
-      @lib.lint_with_config(
-        source,
-        config,
-        source_name~,
-        target_stage=opts.target_stage,
-      ),
-    )
+    results.push(@lib.lint_with_policy(source, policy, source_name~))
   }
 
   // Handle standalone Mermaid/SVG graph export
@@ -298,7 +391,7 @@ fn main {
   }
 
   for r in results {
-    if exceeds_fail_threshold(r, opts.fail_on) {
+    if exceeds_fail_threshold(r, effective_fail_on) {
       @sys.exit(1)
       return
     }

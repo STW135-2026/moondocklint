@@ -315,6 +315,18 @@ function _M0TP313STW135_2d202612moondocklint3ast10Dockerfile(param0, param1, par
   this.lines = param4;
   this.parse_warnings = param5;
 }
+function _M0TPB5ArrayGRP313STW135_2d202612moondocklint6parser16DockerignoreRuleE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TP313STW135_2d202612moondocklint6parser16DockerignoreRule(param0, param1, param2) {
+  this.pattern = param0;
+  this.negated = param1;
+  this.line = param2;
+}
+function _M0TP313STW135_2d202612moondocklint6parser16DockerignoreFile(param0) {
+  this.rules = param0;
+}
 function _M0TPB9ArrayViewGUsbEE(param0, param1, param2) {
   this.buf = param0;
   this.start = param1;
@@ -355,296 +367,326 @@ function _M0TP313STW135_2d202612moondocklint3ast10LintResult(param0, param1, par
   this.score = param3;
   this.grade = param4;
 }
+function _M0TP313STW135_2d202612moondocklint3ast10LintPolicy(param0, param1, param2, param3, param4, param5) {
+  this.config = param0;
+  this.target_stage = param1;
+  this.fail_on = param2;
+  this.trusted_registries = param3;
+  this.required_labels = param4;
+  this.dockerignore = param5;
+}
 var _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger = { method_0: _M0IPB13StringBuilderPB6Logger13write__string, method_1: _M0IP016_24default__implPB6Logger16write__substringGRPB13StringBuilderE, method_2: _M0IPB13StringBuilderPB6Logger11write__view, method_3: _M0IPB13StringBuilderPB6Logger11write__char, method_4: _M0IP016_24default__implPB6Logger28write__string__interpolationGRPB13StringBuilderE, method_5: _M0IP016_24default__implPB6Logger5writeGRPB13StringBuilderE };
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3167 = "DL3002";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3168 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL001", "Final stage runs as root", 1, 0, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3167, "Final runtime stage should switch to a non-root USER to reduce container privilege escalation risk.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3169 = "DL3020";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3170 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL003", "Prefer COPY over ADD", 1, 0, true, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3169, "Use COPY for local files/directories and explicit curl/wget + checksum verification for remote assets instead of ADD.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3171 = "DL3004";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3172 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL005", "Avoid using sudo in RUN", 0, 0, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3171, "Avoid sudo inside Dockerfiles; switch users explicitly with USER or gosu.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3173 = "DL3007";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3174 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL008", "Unpinned base image version", 1, 0, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3173, "Pin base images to an explicit version tag or immutable @sha256 digest rather than :latest or an untagged image.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3175 = "DL3011";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3176 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL009", "Risky or invalid EXPOSE port", 1, 0, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3175, "Exposed ports must be valid TCP/UDP ports (1-65535) and avoid insecure administrative ports (22, 23, 3389).");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3177 = "DL3009";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3178 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL011", "Standalone apt-get update without install", 1, 1, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3177, "Always chain `apt-get update && apt-get install` in the same RUN layer to prevent stale cached package lists.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3179 = "DL3015";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3180 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL012", "apt-get install missing --no-install-recommends", 2, 1, true, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3179, "Pass `--no-install-recommends` to `apt-get install` to avoid pulling unnecessary recommended packages.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3181 = "DL3009";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3182 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL013", "apt-get install without cleaning apt lists", 1, 1, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3181, "Delete `/var/lib/apt/lists/*` in the same RUN layer after `apt-get install` to minimize image size.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3183 = "DL3019";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3184 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL014", "apk add without --no-cache", 1, 1, true, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3183, "Use `apk add --no-cache` on Alpine images to avoid persisting the apk package index cache in the layer.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3185 = "DL3042";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3186 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL015", "pip install without --no-cache-dir", 1, 1, true, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3185, "Pass `--no-cache-dir` to `pip install` (or use a BuildKit cache mount) to avoid storing wheel caches inside the image.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3187 = "DL3059";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3188 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL017", "Consecutive RUN instructions can be merged", 2, 1, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3187, "Multiple adjacent RUN instructions create extra image layers; combine related commands with `&&` when appropriate.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3189 = "DL3032";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3190 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL018", "yum/dnf install without clean all", 1, 1, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3189, "Run `yum clean all` or `dnf clean all` in the same RUN layer to remove cached RPM metadata.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3191 = "DL3024";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3192 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL020", "Duplicate build stage alias", 0, 2, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3191, "Stage aliases in `FROM ... AS <alias>` must be unique (case-insensitive).");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3193 = "DL3022";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3194 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL021", "Invalid or forward stage reference in --from", 0, 2, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3193, "`COPY --from` must reference an earlier stage alias/index or a valid external image.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3195 = "DL3003";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3196 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL022", "Use WORKDIR instead of cd in RUN", 1, 3, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3195, "Use WORKDIR to change directories rather than `cd ... && ...` inside RUN.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3197 = "DL3000";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3198 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL023", "Use absolute path in WORKDIR", 1, 3, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3197, "WORKDIR should use an absolute path (starting with `/` or Windows drive / `$VAR`) for predictable directory state.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3199 = "DL4003";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3200 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL024", "Multiple CMD instructions in the same stage", 1, 3, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3199, "Only the last CMD instruction in a build stage takes effect.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3201 = "DL4004";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3202 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL025", "Multiple ENTRYPOINT instructions in the same stage", 1, 3, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3201, "Only the last ENTRYPOINT instruction in a build stage takes effect.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3203 = "DL3025";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3204 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL026", "Use JSON exec form for CMD and ENTRYPOINT", 1, 3, true, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3203, "Shell form wraps commands in `/bin/sh -c`, preventing PID 1 from receiving SIGTERM signals cleanly.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3205 = "DL4006";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3206 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL027", "Pipe in RUN without pipefail", 1, 3, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3205, "When using pipes (`|`) in RUN, enable `set -o pipefail` (or `SHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]`) so upstream failures are not silently ignored.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3207 = "DL4000";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3208 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL028", "Deprecated MAINTAINER instruction", 1, 4, true, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3207, "MAINTAINER is deprecated; replace it with `LABEL org.opencontainers.image.authors=\"...\"`.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3209 = "DL3021";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3210 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL030", "Multi-source COPY destination must end with `/`", 0, 3, true, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3209, "When copying more than 1 source file, the destination path must end with `/` to denote a directory.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3211 = "DL3008";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3212 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL032", "Unpinned package version in apt-get/apk/pip", 3, 3, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3211, "Pinning explicit package versions (`pkg=1.2.3` / `pkg==1.2.3`) improves build reproducibility.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3213 = "DL3014";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3214 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL033", "apt-get install missing -y/--yes flag", 1, 3, true, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3213, "Pass `-y` (or `--yes`) to `apt-get install` so non-interactive Docker builds do not hang awaiting confirmation.");
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3215 = "DL3005";
-var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3216 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL036", "Avoid system-wide package upgrade in Dockerfile", 1, 3, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3215, "Avoid `apt-get upgrade`/`dist-upgrade`, `apk upgrade`, or `yum`/`dnf upgrade`; update the pinned base image tag instead.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3491 = "DL3002";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3492 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL001", "Final stage runs as root", 1, 0, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3491, "Final runtime stage should switch to a non-root USER to reduce container privilege escalation risk.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3493 = "DL3020";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3494 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL003", "Prefer COPY over ADD", 1, 0, true, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3493, "Use COPY for local files/directories and explicit curl/wget + checksum verification for remote assets instead of ADD.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3495 = "DL3004";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3496 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL005", "Avoid using sudo in RUN", 0, 0, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3495, "Avoid sudo inside Dockerfiles; switch users explicitly with USER or gosu.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3497 = "DL3007";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3498 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL008", "Unpinned base image version", 1, 0, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3497, "Pin base images to an explicit version tag or immutable @sha256 digest rather than :latest or an untagged image.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3499 = "DL3011";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3500 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL009", "Risky or invalid EXPOSE port", 1, 0, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3499, "Exposed ports must be valid TCP/UDP ports (1-65535) and avoid insecure administrative ports (22, 23, 3389).");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3501 = "DL3009";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3502 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL011", "Standalone apt-get update without install", 1, 1, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3501, "Always chain `apt-get update && apt-get install` in the same RUN layer to prevent stale cached package lists.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3503 = "DL3015";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3504 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL012", "apt-get install missing --no-install-recommends", 2, 1, true, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3503, "Pass `--no-install-recommends` to `apt-get install` to avoid pulling unnecessary recommended packages.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3505 = "DL3009";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3506 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL013", "apt-get install without cleaning apt lists", 1, 1, true, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3505, "Delete `/var/lib/apt/lists/*` in the same RUN layer after `apt-get install` to minimize image size.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3507 = "DL3019";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3508 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL014", "apk add without --no-cache", 1, 1, true, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3507, "Use `apk add --no-cache` on Alpine images to avoid persisting the apk package index cache in the layer.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3509 = "DL3042";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3510 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL015", "pip install without --no-cache-dir", 1, 1, true, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3509, "Pass `--no-cache-dir` to `pip install` (or use a BuildKit cache mount) to avoid storing wheel caches inside the image.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3511 = "DL3059";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3512 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL017", "Consecutive RUN instructions can be merged", 2, 1, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3511, "Multiple adjacent RUN instructions create extra image layers; combine related commands with `&&` when appropriate.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3513 = "DL3032";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3514 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL018", "yum/dnf install without clean all", 1, 1, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3513, "Run `yum clean all` or `dnf clean all` in the same RUN layer to remove cached RPM metadata.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3515 = "DL3024";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3516 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL020", "Duplicate build stage alias", 0, 2, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3515, "Stage aliases in `FROM ... AS <alias>` must be unique (case-insensitive).");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3517 = "DL3022";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3518 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL021", "Invalid or forward stage reference in --from", 0, 2, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3517, "`COPY --from` must reference an earlier stage alias/index or a valid external image.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3519 = "DL3003";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3520 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL022", "Use WORKDIR instead of cd in RUN", 1, 3, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3519, "Use WORKDIR to change directories rather than `cd ... && ...` inside RUN.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3521 = "DL3000";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3522 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL023", "Use absolute path in WORKDIR", 1, 3, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3521, "WORKDIR should use an absolute path (starting with `/` or Windows drive / `$VAR`) for predictable directory state.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3523 = "DL4003";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3524 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL024", "Multiple CMD instructions in the same stage", 1, 3, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3523, "Only the last CMD instruction in a build stage takes effect.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3525 = "DL4004";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3526 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL025", "Multiple ENTRYPOINT instructions in the same stage", 1, 3, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3525, "Only the last ENTRYPOINT instruction in a build stage takes effect.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3527 = "DL3025";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3528 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL026", "Use JSON exec form for CMD and ENTRYPOINT", 1, 3, true, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3527, "Shell form wraps commands in `/bin/sh -c`, preventing PID 1 from receiving SIGTERM signals cleanly.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3529 = "DL4006";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3530 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL027", "Pipe in RUN without pipefail", 1, 3, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3529, "When using pipes (`|`) in RUN, enable `set -o pipefail` (or `SHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]`) so upstream failures are not silently ignored.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3531 = "DL4000";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3532 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL028", "Deprecated MAINTAINER instruction", 1, 4, true, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3531, "MAINTAINER is deprecated; replace it with `LABEL org.opencontainers.image.authors=\"...\"`.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3533 = "DL3021";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3534 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL030", "Multi-source COPY destination must end with `/`", 0, 3, true, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3533, "When copying more than 1 source file, the destination path must end with `/` to denote a directory.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3535 = "DL3008";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3536 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL032", "Unpinned package version in apt-get/apk/pip", 3, 3, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3535, "Pinning explicit package versions (`pkg=1.2.3` / `pkg==1.2.3`) improves build reproducibility.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3537 = "DL3014";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3538 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL033", "apt-get install missing -y/--yes flag", 1, 3, true, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3537, "Pass `-y` (or `--yes`) to `apt-get install` so non-interactive Docker builds do not hang awaiting confirmation.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3539 = "DL3005";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3540 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL036", "Avoid system-wide package upgrade in Dockerfile", 1, 3, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3539, "Avoid `apt-get upgrade`/`dist-upgrade`, `apk upgrade`, or `yum`/`dnf upgrade`; update the pinned base image tag instead.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3541 = "DL3026";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3542 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL038", "Base image uses an untrusted registry", 0, 0, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3541, "All external `FROM` base images must come from registries listed in `trusted_registries` when registry policy enforcement is enabled.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3543 = "DL3049";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3544 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL039", "Missing required OCI LABEL in target stage", 2, 4, false, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3543, "Target runtime stage should define (or inherit) every label configured in `required_labels`.");
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3545 = "DL3027";
+var _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3546 = new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL040", "Avoid unstable apt CLI; prefer apt-get", 1, 3, true, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6constrS3545, "Debian warns that `apt` does not have a stable CLI interface for scripts; use `apt-get` inside Dockerfiles.");
+var _M0MPC16string10StringView4findN6constrS594 = 0;
+var _M0FP313STW135_2d202612moondocklint5graph28looks__like__external__imageN6recordS1200 = new _M0TPC16string10StringView(":", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5graph28looks__like__external__imageN6recordS1201 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5graph28looks__like__external__imageN6recordS1202 = new _M0TPC16string10StringView("@", 0, 1);
 var _M0FPB4seed = _M0FPB12random__seed();
-var _M0MPC16string10StringView4findN6constrS555 = 0;
-var _M0FP313STW135_2d202612moondocklint5rules31has__apt__install__without__yesN6recordS2673 = new _M0TPC16string10StringView("-", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules31has__apt__install__without__yesN6recordS2674 = new _M0TPC16string10StringView("--", 0, 2);
-var _M0FP313STW135_2d202612moondocklint5rules31has__apt__install__without__yesN6recordS2675 = new _M0TPC16string10StringView("y", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules32detect__system__package__upgradeN6recordS2585 = new _M0TPC16string10StringView("-", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules32detect__system__package__upgradeN6constrS2586 = "apk upgrade";
-var _M0FP313STW135_2d202612moondocklint5rules21is__absolute__workdirN6recordS2721 = new _M0TPC16string10StringView("/", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules21is__absolute__workdirN6recordS2722 = new _M0TPC16string10StringView("$", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules21is__absolute__workdirN6recordS2723 = new _M0TPC16string10StringView("~", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules25stage__inheritance__chainN6recordS2161 = new _M0TPC16string10StringView("FROM ", 0, 5);
-var _M0FP313STW135_2d202612moondocklint5rules25enables__pipefail__inlineN6recordS2604 = new _M0TPC16string10StringView("set -o pipefail", 0, 15);
-var _M0FP313STW135_2d202612moondocklint5rules25enables__pipefail__inlineN6recordS2605 = new _M0TPC16string10StringView("set -euo pipefail", 0, 17);
-var _M0FP313STW135_2d202612moondocklint5rules25enables__pipefail__inlineN6recordS2606 = new _M0TPC16string10StringView("set -eo pipefail", 0, 16);
-var _M0FP313STW135_2d202612moondocklint5rules25enables__pipefail__inlineN6recordS2607 = new _M0TPC16string10StringView("pipefail", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2633 = new _M0TPC16string10StringView("-", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2634 = new _M0TPC16string10StringView("./", 0, 2);
-var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2635 = new _M0TPC16string10StringView("/", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2636 = new _M0TPC16string10StringView("$", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2637 = new _M0TPC16string10StringView("http://", 0, 7);
-var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2638 = new _M0TPC16string10StringView("https://", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2639 = new _M0TPC16string10StringView("=", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2640 = new _M0TPC16string10StringView("=", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2641 = new _M0TPC16string10StringView("<", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2642 = new _M0TPC16string10StringView(">", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2643 = new _M0TPC16string10StringView("==", 0, 2);
-var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2644 = new _M0TPC16string10StringView(">=", 0, 2);
-var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2645 = new _M0TPC16string10StringView("<=", 0, 2);
-var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2646 = new _M0TPC16string10StringView("~=", 0, 2);
-var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2647 = new _M0TPC16string10StringView("@", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules35run__reliability__and__style__rulesN6recordS2733 = new _M0TPC16string10StringView("/", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2338 = new _M0TPC16string10StringView("npm install", 0, 11);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2339 = new _M0TPC16string10StringView("npm ci", 0, 6);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2340 = "npm";
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2341 = new _M0TPC16string10StringView("pnpm install", 0, 12);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2342 = new _M0TPC16string10StringView("pnpm i ", 0, 7);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2343 = "pnpm";
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2344 = new _M0TPC16string10StringView("bun install", 0, 11);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2345 = new _M0TPC16string10StringView("bun i ", 0, 6);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2346 = "bun";
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2347 = new _M0TPC16string10StringView("yarn install", 0, 12);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2348 = new _M0TPC16string10StringView("yarn --frozen", 0, 13);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2349 = "yarn";
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2350 = new _M0TPC16string10StringView("pip install", 0, 11);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2351 = new _M0TPC16string10StringView("pip3 install", 0, 12);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2352 = new _M0TPC16string10StringView("uv pip install", 0, 14);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2353 = "pip";
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2354 = new _M0TPC16string10StringView("poetry install", 0, 14);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2355 = new _M0TPC16string10StringView("uv sync", 0, 7);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2356 = new _M0TPC16string10StringView("pdm install", 0, 11);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2357 = new _M0TPC16string10StringView("pipenv install", 0, 14);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2358 = "python";
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2359 = new _M0TPC16string10StringView("go mod download", 0, 15);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2360 = "go";
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2361 = new _M0TPC16string10StringView("cargo fetch", 0, 11);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2362 = new _M0TPC16string10StringView("cargo build", 0, 11);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2363 = "cargo";
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2364 = new _M0TPC16string10StringView("moon fetch", 0, 10);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2365 = new _M0TPC16string10StringView("moon update", 0, 11);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2366 = "moon";
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2367 = new _M0TPC16string10StringView("dotnet restore", 0, 14);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2368 = "dotnet";
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2369 = new _M0TPC16string10StringView("mvn dependency:go-offline", 0, 25);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2370 = "maven";
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2371 = new _M0TPC16string10StringView("mix deps.get", 0, 12);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2372 = "mix";
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2373 = new _M0TPC16string10StringView("bundle install", 0, 14);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2374 = "bundler";
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2375 = new _M0TPC16string10StringView("composer install", 0, 16);
-var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2376 = "composer";
-var _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2457 = new _M0TPC16string10StringView("yum install", 0, 11);
-var _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2458 = new _M0TPC16string10StringView("yum -y install", 0, 14);
-var _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2459 = new _M0TPC16string10StringView("dnf install", 0, 11);
-var _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2460 = new _M0TPC16string10StringView("dnf -y install", 0, 14);
-var _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2461 = new _M0TPC16string10StringView("yum clean all", 0, 13);
-var _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2462 = new _M0TPC16string10StringView("dnf clean all", 0, 13);
-var _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2463 = new _M0TPC16string10StringView("/var/cache/yum", 0, 14);
-var _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2464 = new _M0TPC16string10StringView("/var/cache/dnf", 0, 14);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2501 = new _M0TPC16string10StringView("package.json", 0, 12);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2502 = new _M0TPC16string10StringView("package-lock.json", 0, 17);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2503 = new _M0TPC16string10StringView("pnpm-lock.yaml", 0, 14);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2504 = new _M0TPC16string10StringView("yarn.lock", 0, 9);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2505 = new _M0TPC16string10StringView("bun.lock", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2506 = new _M0TPC16string10StringView("requirements", 0, 12);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2507 = new _M0TPC16string10StringView("pyproject.toml", 0, 14);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2508 = new _M0TPC16string10StringView("poetry.lock", 0, 11);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2509 = new _M0TPC16string10StringView("uv.lock", 0, 7);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2510 = new _M0TPC16string10StringView("pdm.lock", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2511 = new _M0TPC16string10StringView("pipfile", 0, 7);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2512 = new _M0TPC16string10StringView("go.mod", 0, 6);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2513 = new _M0TPC16string10StringView("go.sum", 0, 6);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2514 = new _M0TPC16string10StringView("cargo.toml", 0, 10);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2515 = new _M0TPC16string10StringView("cargo.lock", 0, 10);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2516 = new _M0TPC16string10StringView("moon.mod", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2517 = new _M0TPC16string10StringView("moon.pkg", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2518 = new _M0TPC16string10StringView("gemfile", 0, 7);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2519 = new _M0TPC16string10StringView("composer.json", 0, 13);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2520 = new _M0TPC16string10StringView("pom.xml", 0, 7);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2521 = new _M0TPC16string10StringView("build.gradle", 0, 12);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2522 = new _M0TPC16string10StringView("mix.exs", 0, 7);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2523 = new _M0TPC16string10StringView("mix.lock", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2524 = new _M0TPC16string10StringView(".csproj", 0, 7);
-var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2525 = new _M0TPC16string10StringView("directory.packages.props", 0, 24);
-var _M0FP313STW135_2d202612moondocklint5rules17has__cache__mountN6recordS2420 = new _M0TPC16string10StringView("type=cache", 0, 10);
-var _M0FP313STW135_2d202612moondocklint5rules17run__cache__rulesN6recordS2534 = new _M0TPC16string10StringView("--no-install-recommends", 0, 23);
-var _M0FP313STW135_2d202612moondocklint5rules17run__cache__rulesN6recordS2535 = new _M0TPC16string10StringView("/var/lib/apt/lists", 0, 18);
-var _M0FP313STW135_2d202612moondocklint5rules20check__expose__tokenN6recordS2087 = new _M0TPC16string10StringView("$", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules20check__expose__tokenN5tupleS2088 = { _0: true, _1: "" };
-var _M0FP313STW135_2d202612moondocklint5rules20check__expose__tokenN5tupleS2089 = { _0: true, _1: "" };
-var _M0FP313STW135_2d202612moondocklint5rules16invokes__commandN6recordS2123 = new _M0TPC16string10StringView("=", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules16invokes__commandN6recordS2124 = new _M0TPC16string10StringView("-", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules16invokes__commandN6recordS2125 = new _M0TPC16string10StringView("=", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules16invokes__commandN6recordS2126 = new _M0TPC16string10StringView("-", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1854 = new _M0TPC16string10StringView("_FILE", 0, 5);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1855 = new _M0TPC16string10StringView("_PATH", 0, 5);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1856 = new _M0TPC16string10StringView("_ENABLED", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1857 = new _M0TPC16string10StringView("_TTL", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1858 = new _M0TPC16string10StringView("_TIMEOUT", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1859 = new _M0TPC16string10StringView("PUBLIC_", 0, 7);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1860 = new _M0TPC16string10StringView("PASSWORD", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1861 = new _M0TPC16string10StringView("PASSWD", 0, 6);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1862 = new _M0TPC16string10StringView("SECRET", 0, 6);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1863 = new _M0TPC16string10StringView("API_KEY", 0, 7);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1864 = new _M0TPC16string10StringView("APIKEY", 0, 6);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1865 = new _M0TPC16string10StringView("ACCESS_KEY", 0, 10);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1866 = new _M0TPC16string10StringView("PRIVATE_KEY", 0, 11);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1867 = new _M0TPC16string10StringView("SIGNING_KEY", 0, 11);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1868 = new _M0TPC16string10StringView("AUTH_TOKEN", 0, 10);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1869 = new _M0TPC16string10StringView("ACCESS_TOKEN", 0, 12);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1870 = new _M0TPC16string10StringView("BEARER_TOKEN", 0, 12);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1871 = new _M0TPC16string10StringView("GITHUB_TOKEN", 0, 12);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1872 = new _M0TPC16string10StringView("SLACK_TOKEN", 0, 11);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1873 = new _M0TPC16string10StringView("DISCORD_TOKEN", 0, 13);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1874 = new _M0TPC16string10StringView("JWT_TOKEN", 0, 9);
-var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1875 = new _M0TPC16string10StringView("STRIPE_KEY", 0, 10);
-var _M0FP313STW135_2d202612moondocklint5rules30is__scratch__or__nonroot__baseN6recordS1844 = new _M0TPC16string10StringView("nonroot", 0, 7);
-var _M0FP313STW135_2d202612moondocklint5rules28is__hardcoded__secret__valueN6recordS1878 = new _M0TPC16string10StringView("$", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1882 = new _M0TPC16string10StringView("$", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1883 = new _M0TPC16string10StringView("ghp_", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1884 = new _M0TPC16string10StringView("gho_", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1885 = new _M0TPC16string10StringView("ghu_", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1886 = new _M0TPC16string10StringView("ghs_", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1887 = new _M0TPC16string10StringView("github_pat_", 0, 11);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1888 = new _M0TPC16string10StringView("sk-live-", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1889 = new _M0TPC16string10StringView("sk_live_", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1890 = new _M0TPC16string10StringView("sk-proj-", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1891 = new _M0TPC16string10StringView("-----BEGIN ", 0, 11);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1892 = new _M0TPC16string10StringView("PRIVATE KEY-----", 0, 16);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1893 = new _M0TPC16string10StringView("AKIA", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1894 = new _M0TPC16string10StringView("postgres://", 0, 11);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1895 = new _M0TPC16string10StringView("postgresql://", 0, 13);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1896 = new _M0TPC16string10StringView("mysql://", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1897 = new _M0TPC16string10StringView("mongodb://", 0, 10);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1898 = new _M0TPC16string10StringView("mongodb+srv://", 0, 14);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1899 = new _M0TPC16string10StringView("redis://", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1900 = new _M0TPC16string10StringView("amqp://", 0, 7);
-var _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS1975 = new _M0TPC16string10StringView(".tar", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS1976 = new _M0TPC16string10StringView(".tar.gz", 0, 7);
-var _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS1977 = new _M0TPC16string10StringView(".tgz", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS1978 = new _M0TPC16string10StringView(".tar.bz2", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS1979 = new _M0TPC16string10StringView(".tbz2", 0, 5);
-var _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS1980 = new _M0TPC16string10StringView(".tar.xz", 0, 7);
-var _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS1981 = new _M0TPC16string10StringView(".txz", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS1982 = new _M0TPC16string10StringView(".tar.zst", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules20has__pipe__to__shellN6recordS2041 = new _M0TPC16string10StringView("curl ", 0, 5);
-var _M0FP313STW135_2d202612moondocklint5rules20has__pipe__to__shellN6recordS2042 = new _M0TPC16string10StringView("wget ", 0, 5);
-var _M0FP313STW135_2d202612moondocklint5rules20has__pipe__to__shellN6recordS2043 = new _M0TPC16string10StringView("curl ", 0, 5);
-var _M0FP313STW135_2d202612moondocklint5rules20has__pipe__to__shellN6recordS2044 = new _M0TPC16string10StringView("wget ", 0, 5);
-var _M0FP313STW135_2d202612moondocklint5rules14is__root__userN6recordS1850 = new _M0TPC16string10StringView("root:", 0, 5);
-var _M0FP313STW135_2d202612moondocklint5rules14is__root__userN6recordS1851 = new _M0TPC16string10StringView("0:", 0, 2);
-var _M0FP313STW135_2d202612moondocklint5rules27has__world__writable__chmodN6recordS2061 = new _M0TPC16string10StringView("-", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules27has__world__writable__chmodN6recordS2062 = new _M0TPC16string10StringView("a+w", 0, 3);
-var _M0FP313STW135_2d202612moondocklint5rules27has__world__writable__chmodN6recordS2063 = new _M0TPC16string10StringView("o+w", 0, 3);
-var _M0FP313STW135_2d202612moondocklint5rules27has__world__writable__chmodN6recordS2064 = new _M0TPC16string10StringView("a=rwx", 0, 5);
-var _M0FP313STW135_2d202612moondocklint5rules15is__remote__urlN6recordS1985 = new _M0TPC16string10StringView("http://", 0, 7);
-var _M0FP313STW135_2d202612moondocklint5rules15is__remote__urlN6recordS1986 = new _M0TPC16string10StringView("https://", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules15is__remote__urlN6recordS1987 = new _M0TPC16string10StringView("git@", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1937 = new _M0TPC16string10StringView("$", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1938 = new _M0TPC16string10StringView("/", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1939 = new _M0TPC16string10StringView(".pub", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1940 = new _M0TPC16string10StringView(".crt", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1941 = new _M0TPC16string10StringView(".cer", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1942 = new _M0TPC16string10StringView(".env.", 0, 5);
-var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1943 = new _M0TPC16string10StringView(".pem", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1944 = new _M0TPC16string10StringView(".key", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1945 = new _M0TPC16string10StringView(".p12", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1946 = new _M0TPC16string10StringView(".pfx", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1947 = new _M0TPC16string10StringView(".jks", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1948 = new _M0TPC16string10StringView(".kdbx", 0, 5);
-var _M0FP313STW135_2d202612moondocklint5rules20run__security__rulesN6recordS2187 = new _M0TPC16string10StringView("$", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules20run__security__rulesN6recordS2188 = new _M0TPC16string10StringView("distroless", 0, 10);
-var _M0FP313STW135_2d202612moondocklint5graph28looks__like__external__imageN6recordS1147 = new _M0TPC16string10StringView(":", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5graph28looks__like__external__imageN6recordS1148 = new _M0TPC16string10StringView("/", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5graph28looks__like__external__imageN6recordS1149 = new _M0TPC16string10StringView("@", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5graph18record__stage__refN6recordS1208 = new _M0TPC16string10StringView("$", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5graph27extract__mount__from__stageN6recordS1187 = new _M0TPC16string10StringView("--mount=", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5graph27extract__mount__from__stageN6recordS1188 = new _M0TPC16string10StringView("from=", 0, 5);
-var _M0FP313STW135_2d202612moondocklint6parser20parse__copy__or__addN6recordS1695 = new _M0TPC16string10StringView("--from=", 0, 7);
-var _M0FP313STW135_2d202612moondocklint6parser20parse__copy__or__addN6recordS1696 = new _M0TPC16string10StringView("--chown=", 0, 8);
-var _M0FP313STW135_2d202612moondocklint6parser20parse__copy__or__addN6recordS1697 = new _M0TPC16string10StringView("--chmod=", 0, 8);
-var _M0FP313STW135_2d202612moondocklint6parser11parse__fromN6recordS1676 = new _M0TPC16string10StringView("--platform=", 0, 11);
-var _M0FP313STW135_2d202612moondocklint6parser22parse__ignore__commentN6recordS1595 = new _M0TPC16string10StringView("#", 0, 1);
-var _M0FP313STW135_2d202612moondocklint6parser22parse__ignore__commentN6recordS1596 = new _M0TPC16string10StringView("moondocklint ignore=", 0, 20);
-var _M0FP313STW135_2d202612moondocklint6parser22parse__ignore__commentN6recordS1597 = new _M0TPC16string10StringView("moondocklint: ignore=", 0, 21);
-var _M0FP313STW135_2d202612moondocklint6parser22parse__ignore__commentN6recordS1598 = new _M0TPC16string10StringView("hadolint ignore=", 0, 16);
-var _M0FP313STW135_2d202612moondocklint6parser16parse__directiveN6recordS1583 = new _M0TPC16string10StringView("#", 0, 1);
-var _M0FP313STW135_2d202612moondocklint6parser13parse_2einnerN6recordS1763 = new _M0TPC16string10StringView("#", 0, 1);
-var _M0FP313STW135_2d202612moondocklint6parser13parse_2einnerN6recordS1764 = new _M0TPC16string10StringView("#", 0, 1);
-var _M0MP313STW135_2d202612moondocklint3ast8Severity12from__stringN6constrS1129 = 2;
-var _M0MP313STW135_2d202612moondocklint3ast8Severity12from__stringN6constrS1130 = 1;
-var _M0MP313STW135_2d202612moondocklint3ast8Severity12from__stringN6constrS1131 = 0;
-var _M0MP313STW135_2d202612moondocklint3ast8Severity12from__stringN6constrS1132 = 3;
-var _M0MPC16string6String4trimN6recordS879 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5graph11render__svgN6recordS1403 = new _M0TPC16string10StringView("RUN ", 0, 4);
-var _M0FP313STW135_2d202612moondocklint5graph11render__svgN6recordS1404 = new _M0TPC16string10StringView("FROM ", 0, 5);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3031 = new _M0TPC16string10StringView(" ", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3032 = new _M0TPC16string10StringView("\t", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3033 = new _M0TPC16string10StringView("/", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3034 = new _M0TPC16string10StringView("#", 0, 1);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3035 = new _M0TPC16string10StringView("--no-cache", 0, 10);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3036 = new _M0TPC16string10StringView("apk add ", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3037 = new _M0TPC16string10StringView("apk add\\", 0, 8);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3038 = new _M0TPC16string10StringView("--no-cache-dir", 0, 14);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3039 = new _M0TPC16string10StringView("pip3 install ", 0, 13);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3040 = new _M0TPC16string10StringView("pip install ", 0, 12);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3041 = new _M0TPC16string10StringView("apt-get install ", 0, 16);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3042 = new _M0TPC16string10StringView("apt install ", 0, 12);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3043 = new _M0TPC16string10StringView("--no-install-recommends", 0, 23);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3044 = new _M0TPC16string10StringView("--no-install-recommends", 0, 23);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3045 = new _M0TPC16string10StringView("apt-get install -y ", 0, 19);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3046 = new _M0TPC16string10StringView("apt-get -y install ", 0, 19);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3047 = new _M0TPC16string10StringView("apt-get install ", 0, 16);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3048 = new _M0TPC16string10StringView("apt install -y ", 0, 15);
-var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3049 = new _M0TPC16string10StringView("apt install ", 0, 12);
-var _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3476 = "# syntax=docker/dockerfile:1.7\nFROM ${BASE_TOOLS}:3.20 AS tools\nRUN apk add --no-cache curl=8.9.0-r0\n\nFROM debian:12-slim AS dev\nWORKDIR /app\nCOPY .env /app/.env\nRUN apt-get update && apt-get upgrade -y && apt-get install curl\nCOPY <<EOF1 <<EOF2 /app/\nhello\nEOF1\nworld\nEOF2\nUSER 10001\nHEALTHCHECK NONE\nCMD [\"/bin/sh\"]\n\nFROM alpine:3.20 AS runtime\nWORKDIR /app\nRUN --mount=type=bind,from=tools,source=/etc/os-release,target=/tmp/os-release \\\n    cat /tmp/os-release > /app/tools-info.txt\nUSER 10001\nHEALTHCHECK NONE\nCMD [\"cat\", \"/app/tools-info.txt\"]";
-var _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3477 = "FROM python:latest\nMAINTAINER Data Team <data@example.com>\nENV PYTHONUNBUFFERED 1\nENV API_SECRET_KEY=sk-live-hardcoded-demo-key\nWORKDIR app\nRUN apt-get update\nRUN apt-get install -y gcc libpq-dev\nCOPY . .\nRUN pip install -r requirements.txt\nRUN chmod 777 /app\nEXPOSE 22 8000\nCMD python app.py";
-var _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3478 = "FROM node:20-alpine AS deps\nWORKDIR /app\nCOPY . .\nRUN npm install\n\nFROM alpine:latest AS unused-debug\nRUN apk add curl bash\n\nFROM deps AS builder\nRUN npm run build\n\nFROM nginx:1.27-alpine AS runtime\nCOPY --from=builder /app/dist /usr/share/nginx/html\nCOPY nginx.conf mime.types /etc/nginx\nCMD nginx -g \"daemon off;\"";
-var _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3479 = "# syntax=docker/dockerfile:1.7\nFROM golang:1.23.4-alpine AS builder\nWORKDIR /src\nCOPY go.mod go.sum ./\nRUN go mod download\nCOPY . .\nRUN CGO_ENABLED=0 go build -trimpath -ldflags=\"-s -w\" -o /out/server ./cmd/server\n\nFROM gcr.io/distroless/static-debian12:nonroot AS runtime\nLABEL org.opencontainers.image.title=\"clean-go-service\"\nCOPY --from=builder /out/server /server\nEXPOSE 8080/tcp\nENTRYPOINT [\"/server\"]";
-var _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3480 = "from node:latest\nMAINTAINER Web Team <web@example.com>\nENV NODE_ENV production\nENV JWT_SECRET=super-secret-jwt-key\nWORKDIR /app\nADD package.json /app/\nCOPY . .\nRUN npm install\nRUN curl -sSL https://example.com/setup.sh | sh\nEXPOSE 3000\nCMD node server.js";
+var _M0FP313STW135_2d202612moondocklint5graph18record__stage__refN6recordS1261 = new _M0TPC16string10StringView("$", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5graph27extract__mount__from__stageN6recordS1240 = new _M0TPC16string10StringView("--mount=", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5graph27extract__mount__from__stageN6recordS1241 = new _M0TPC16string10StringView("from=", 0, 5);
+var _M0FP313STW135_2d202612moondocklint6parser20parse__copy__or__addN6recordS1748 = new _M0TPC16string10StringView("--from=", 0, 7);
+var _M0FP313STW135_2d202612moondocklint6parser20parse__copy__or__addN6recordS1749 = new _M0TPC16string10StringView("--chown=", 0, 8);
+var _M0FP313STW135_2d202612moondocklint6parser20parse__copy__or__addN6recordS1750 = new _M0TPC16string10StringView("--chmod=", 0, 8);
+var _M0FP313STW135_2d202612moondocklint6parser11parse__fromN6recordS1729 = new _M0TPC16string10StringView("--platform=", 0, 11);
+var _M0FP313STW135_2d202612moondocklint6parser22parse__ignore__commentN6recordS1648 = new _M0TPC16string10StringView("#", 0, 1);
+var _M0FP313STW135_2d202612moondocklint6parser22parse__ignore__commentN6recordS1649 = new _M0TPC16string10StringView("moondocklint ignore=", 0, 20);
+var _M0FP313STW135_2d202612moondocklint6parser22parse__ignore__commentN6recordS1650 = new _M0TPC16string10StringView("moondocklint: ignore=", 0, 21);
+var _M0FP313STW135_2d202612moondocklint6parser22parse__ignore__commentN6recordS1651 = new _M0TPC16string10StringView("hadolint ignore=", 0, 16);
+var _M0FP313STW135_2d202612moondocklint6parser16parse__directiveN6recordS1636 = new _M0TPC16string10StringView("#", 0, 1);
+var _M0FP313STW135_2d202612moondocklint6parser13parse_2einnerN6recordS1816 = new _M0TPC16string10StringView("#", 0, 1);
+var _M0FP313STW135_2d202612moondocklint6parser13parse_2einnerN6recordS1817 = new _M0TPC16string10StringView("#", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules31has__apt__install__without__yesN6recordS2973 = new _M0TPC16string10StringView("-", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules31has__apt__install__without__yesN6recordS2974 = new _M0TPC16string10StringView("--", 0, 2);
+var _M0FP313STW135_2d202612moondocklint5rules31has__apt__install__without__yesN6recordS2975 = new _M0TPC16string10StringView("y", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__unstable__apt__cliN6recordS2883 = new _M0TPC16string10StringView("=", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__unstable__apt__cliN6recordS2884 = new _M0TPC16string10StringView("-", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__unstable__apt__cliN6recordS2885 = new _M0TPC16string10StringView("=", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__unstable__apt__cliN6recordS2886 = new _M0TPC16string10StringView("-", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules32detect__system__package__upgradeN6recordS2864 = new _M0TPC16string10StringView("-", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules32detect__system__package__upgradeN6constrS2865 = "apk upgrade";
+var _M0FP313STW135_2d202612moondocklint5rules21is__absolute__workdirN6recordS3021 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules21is__absolute__workdirN6recordS3022 = new _M0TPC16string10StringView("$", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules21is__absolute__workdirN6recordS3023 = new _M0TPC16string10StringView("~", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules25stage__inheritance__chainN6recordS2309 = new _M0TPC16string10StringView("FROM ", 0, 5);
+var _M0FP313STW135_2d202612moondocklint5rules25enables__pipefail__inlineN6recordS2904 = new _M0TPC16string10StringView("set -o pipefail", 0, 15);
+var _M0FP313STW135_2d202612moondocklint5rules25enables__pipefail__inlineN6recordS2905 = new _M0TPC16string10StringView("set -euo pipefail", 0, 17);
+var _M0FP313STW135_2d202612moondocklint5rules25enables__pipefail__inlineN6recordS2906 = new _M0TPC16string10StringView("set -eo pipefail", 0, 16);
+var _M0FP313STW135_2d202612moondocklint5rules25enables__pipefail__inlineN6recordS2907 = new _M0TPC16string10StringView("pipefail", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2933 = new _M0TPC16string10StringView("-", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2934 = new _M0TPC16string10StringView("./", 0, 2);
+var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2935 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2936 = new _M0TPC16string10StringView("$", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2937 = new _M0TPC16string10StringView("http://", 0, 7);
+var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2938 = new _M0TPC16string10StringView("https://", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2939 = new _M0TPC16string10StringView("=", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2940 = new _M0TPC16string10StringView("=", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2941 = new _M0TPC16string10StringView("<", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2942 = new _M0TPC16string10StringView(">", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2943 = new _M0TPC16string10StringView("==", 0, 2);
+var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2944 = new _M0TPC16string10StringView(">=", 0, 2);
+var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2945 = new _M0TPC16string10StringView("<=", 0, 2);
+var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2946 = new _M0TPC16string10StringView("~=", 0, 2);
+var _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2947 = new _M0TPC16string10StringView("@", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules35run__reliability__and__style__rulesN6recordS3028 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP313STW135_2d202612moondocklint6parser23normalize__ignore__pathN6recordS1897 = new _M0TPC16string10StringView("./", 0, 2);
+var _M0FP313STW135_2d202612moondocklint6parser23normalize__ignore__pathN6recordS1898 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP313STW135_2d202612moondocklint6parser23normalize__ignore__pathN6recordS1899 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP313STW135_2d202612moondocklint6parser19parse__dockerignoreN6recordS1917 = new _M0TPC16string10StringView("#", 0, 1);
+var _M0FP313STW135_2d202612moondocklint6parser19parse__dockerignoreN6recordS1918 = new _M0TPC16string10StringView("!", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules26matches__trusted__registryN6recordS2740 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules26matches__trusted__registryN6recordS2741 = new _M0TPC16string10StringView(":", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules18run__policy__rulesN6recordS2756 = new _M0TPC16string10StringView("$", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2486 = new _M0TPC16string10StringView("npm install", 0, 11);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2487 = new _M0TPC16string10StringView("npm ci", 0, 6);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2488 = "npm";
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2489 = new _M0TPC16string10StringView("pnpm install", 0, 12);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2490 = new _M0TPC16string10StringView("pnpm i ", 0, 7);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2491 = "pnpm";
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2492 = new _M0TPC16string10StringView("bun install", 0, 11);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2493 = new _M0TPC16string10StringView("bun i ", 0, 6);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2494 = "bun";
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2495 = new _M0TPC16string10StringView("yarn install", 0, 12);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2496 = new _M0TPC16string10StringView("yarn --frozen", 0, 13);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2497 = "yarn";
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2498 = new _M0TPC16string10StringView("pip install", 0, 11);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2499 = new _M0TPC16string10StringView("pip3 install", 0, 12);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2500 = new _M0TPC16string10StringView("uv pip install", 0, 14);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2501 = "pip";
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2502 = new _M0TPC16string10StringView("poetry install", 0, 14);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2503 = new _M0TPC16string10StringView("uv sync", 0, 7);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2504 = new _M0TPC16string10StringView("pdm install", 0, 11);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2505 = new _M0TPC16string10StringView("pipenv install", 0, 14);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2506 = "python";
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2507 = new _M0TPC16string10StringView("go mod download", 0, 15);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2508 = "go";
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2509 = new _M0TPC16string10StringView("cargo fetch", 0, 11);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2510 = new _M0TPC16string10StringView("cargo build", 0, 11);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2511 = "cargo";
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2512 = new _M0TPC16string10StringView("moon fetch", 0, 10);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2513 = new _M0TPC16string10StringView("moon update", 0, 11);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2514 = "moon";
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2515 = new _M0TPC16string10StringView("dotnet restore", 0, 14);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2516 = "dotnet";
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2517 = new _M0TPC16string10StringView("mvn dependency:go-offline", 0, 25);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2518 = "maven";
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2519 = new _M0TPC16string10StringView("mix deps.get", 0, 12);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2520 = "mix";
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2521 = new _M0TPC16string10StringView("bundle install", 0, 14);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2522 = "bundler";
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2523 = new _M0TPC16string10StringView("composer install", 0, 16);
+var _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2524 = "composer";
+var _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2605 = new _M0TPC16string10StringView("yum install", 0, 11);
+var _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2606 = new _M0TPC16string10StringView("yum -y install", 0, 14);
+var _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2607 = new _M0TPC16string10StringView("dnf install", 0, 11);
+var _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2608 = new _M0TPC16string10StringView("dnf -y install", 0, 14);
+var _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2609 = new _M0TPC16string10StringView("yum clean all", 0, 13);
+var _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2610 = new _M0TPC16string10StringView("dnf clean all", 0, 13);
+var _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2611 = new _M0TPC16string10StringView("/var/cache/yum", 0, 14);
+var _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2612 = new _M0TPC16string10StringView("/var/cache/dnf", 0, 14);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2649 = new _M0TPC16string10StringView("package.json", 0, 12);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2650 = new _M0TPC16string10StringView("package-lock.json", 0, 17);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2651 = new _M0TPC16string10StringView("pnpm-lock.yaml", 0, 14);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2652 = new _M0TPC16string10StringView("yarn.lock", 0, 9);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2653 = new _M0TPC16string10StringView("bun.lock", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2654 = new _M0TPC16string10StringView("requirements", 0, 12);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2655 = new _M0TPC16string10StringView("pyproject.toml", 0, 14);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2656 = new _M0TPC16string10StringView("poetry.lock", 0, 11);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2657 = new _M0TPC16string10StringView("uv.lock", 0, 7);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2658 = new _M0TPC16string10StringView("pdm.lock", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2659 = new _M0TPC16string10StringView("pipfile", 0, 7);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2660 = new _M0TPC16string10StringView("go.mod", 0, 6);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2661 = new _M0TPC16string10StringView("go.sum", 0, 6);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2662 = new _M0TPC16string10StringView("cargo.toml", 0, 10);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2663 = new _M0TPC16string10StringView("cargo.lock", 0, 10);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2664 = new _M0TPC16string10StringView("moon.mod", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2665 = new _M0TPC16string10StringView("moon.pkg", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2666 = new _M0TPC16string10StringView("gemfile", 0, 7);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2667 = new _M0TPC16string10StringView("composer.json", 0, 13);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2668 = new _M0TPC16string10StringView("pom.xml", 0, 7);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2669 = new _M0TPC16string10StringView("build.gradle", 0, 12);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2670 = new _M0TPC16string10StringView("mix.exs", 0, 7);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2671 = new _M0TPC16string10StringView("mix.lock", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2672 = new _M0TPC16string10StringView(".csproj", 0, 7);
+var _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2673 = new _M0TPC16string10StringView("directory.packages.props", 0, 24);
+var _M0FP313STW135_2d202612moondocklint5rules17has__cache__mountN6recordS2568 = new _M0TPC16string10StringView("type=cache", 0, 10);
+var _M0FP313STW135_2d202612moondocklint5rules17run__cache__rulesN6recordS2682 = new _M0TPC16string10StringView("--no-install-recommends", 0, 23);
+var _M0FP313STW135_2d202612moondocklint5rules17run__cache__rulesN6recordS2683 = new _M0TPC16string10StringView("/var/lib/apt/lists", 0, 18);
+var _M0FP313STW135_2d202612moondocklint5rules17run__cache__rulesN6recordS2684 = new _M0TPC16string10StringView("<<", 0, 2);
+var _M0FP313STW135_2d202612moondocklint5rules20check__expose__tokenN6recordS2235 = new _M0TPC16string10StringView("$", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules20check__expose__tokenN5tupleS2236 = { _0: true, _1: "" };
+var _M0FP313STW135_2d202612moondocklint5rules20check__expose__tokenN5tupleS2237 = { _0: true, _1: "" };
+var _M0FP313STW135_2d202612moondocklint5rules16invokes__commandN6recordS2271 = new _M0TPC16string10StringView("=", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules16invokes__commandN6recordS2272 = new _M0TPC16string10StringView("-", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules16invokes__commandN6recordS2273 = new _M0TPC16string10StringView("=", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules16invokes__commandN6recordS2274 = new _M0TPC16string10StringView("-", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2002 = new _M0TPC16string10StringView("_FILE", 0, 5);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2003 = new _M0TPC16string10StringView("_PATH", 0, 5);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2004 = new _M0TPC16string10StringView("_ENABLED", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2005 = new _M0TPC16string10StringView("_TTL", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2006 = new _M0TPC16string10StringView("_TIMEOUT", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2007 = new _M0TPC16string10StringView("PUBLIC_", 0, 7);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2008 = new _M0TPC16string10StringView("PASSWORD", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2009 = new _M0TPC16string10StringView("PASSWD", 0, 6);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2010 = new _M0TPC16string10StringView("SECRET", 0, 6);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2011 = new _M0TPC16string10StringView("API_KEY", 0, 7);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2012 = new _M0TPC16string10StringView("APIKEY", 0, 6);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2013 = new _M0TPC16string10StringView("ACCESS_KEY", 0, 10);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2014 = new _M0TPC16string10StringView("PRIVATE_KEY", 0, 11);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2015 = new _M0TPC16string10StringView("SIGNING_KEY", 0, 11);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2016 = new _M0TPC16string10StringView("AUTH_TOKEN", 0, 10);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2017 = new _M0TPC16string10StringView("ACCESS_TOKEN", 0, 12);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2018 = new _M0TPC16string10StringView("BEARER_TOKEN", 0, 12);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2019 = new _M0TPC16string10StringView("GITHUB_TOKEN", 0, 12);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2020 = new _M0TPC16string10StringView("SLACK_TOKEN", 0, 11);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2021 = new _M0TPC16string10StringView("DISCORD_TOKEN", 0, 13);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2022 = new _M0TPC16string10StringView("JWT_TOKEN", 0, 9);
+var _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2023 = new _M0TPC16string10StringView("STRIPE_KEY", 0, 10);
+var _M0FP313STW135_2d202612moondocklint5rules30is__scratch__or__nonroot__baseN6recordS1992 = new _M0TPC16string10StringView("nonroot", 0, 7);
+var _M0FP313STW135_2d202612moondocklint5rules28is__hardcoded__secret__valueN6recordS2026 = new _M0TPC16string10StringView("$", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2030 = new _M0TPC16string10StringView("$", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2031 = new _M0TPC16string10StringView("ghp_", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2032 = new _M0TPC16string10StringView("gho_", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2033 = new _M0TPC16string10StringView("ghu_", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2034 = new _M0TPC16string10StringView("ghs_", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2035 = new _M0TPC16string10StringView("github_pat_", 0, 11);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2036 = new _M0TPC16string10StringView("sk-live-", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2037 = new _M0TPC16string10StringView("sk_live_", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2038 = new _M0TPC16string10StringView("sk-proj-", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2039 = new _M0TPC16string10StringView("-----BEGIN ", 0, 11);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2040 = new _M0TPC16string10StringView("PRIVATE KEY-----", 0, 16);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2041 = new _M0TPC16string10StringView("AKIA", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2042 = new _M0TPC16string10StringView("postgres://", 0, 11);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2043 = new _M0TPC16string10StringView("postgresql://", 0, 13);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2044 = new _M0TPC16string10StringView("mysql://", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2045 = new _M0TPC16string10StringView("mongodb://", 0, 10);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2046 = new _M0TPC16string10StringView("mongodb+srv://", 0, 14);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2047 = new _M0TPC16string10StringView("redis://", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2048 = new _M0TPC16string10StringView("amqp://", 0, 7);
+var _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS2123 = new _M0TPC16string10StringView(".tar", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS2124 = new _M0TPC16string10StringView(".tar.gz", 0, 7);
+var _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS2125 = new _M0TPC16string10StringView(".tgz", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS2126 = new _M0TPC16string10StringView(".tar.bz2", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS2127 = new _M0TPC16string10StringView(".tbz2", 0, 5);
+var _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS2128 = new _M0TPC16string10StringView(".tar.xz", 0, 7);
+var _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS2129 = new _M0TPC16string10StringView(".txz", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS2130 = new _M0TPC16string10StringView(".tar.zst", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules20has__pipe__to__shellN6recordS2189 = new _M0TPC16string10StringView("curl ", 0, 5);
+var _M0FP313STW135_2d202612moondocklint5rules20has__pipe__to__shellN6recordS2190 = new _M0TPC16string10StringView("wget ", 0, 5);
+var _M0FP313STW135_2d202612moondocklint5rules20has__pipe__to__shellN6recordS2191 = new _M0TPC16string10StringView("curl ", 0, 5);
+var _M0FP313STW135_2d202612moondocklint5rules20has__pipe__to__shellN6recordS2192 = new _M0TPC16string10StringView("wget ", 0, 5);
+var _M0FP313STW135_2d202612moondocklint5rules14is__root__userN6recordS1998 = new _M0TPC16string10StringView("root:", 0, 5);
+var _M0FP313STW135_2d202612moondocklint5rules14is__root__userN6recordS1999 = new _M0TPC16string10StringView("0:", 0, 2);
+var _M0FP313STW135_2d202612moondocklint5rules27has__world__writable__chmodN6recordS2209 = new _M0TPC16string10StringView("-", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules27has__world__writable__chmodN6recordS2210 = new _M0TPC16string10StringView("a+w", 0, 3);
+var _M0FP313STW135_2d202612moondocklint5rules27has__world__writable__chmodN6recordS2211 = new _M0TPC16string10StringView("o+w", 0, 3);
+var _M0FP313STW135_2d202612moondocklint5rules27has__world__writable__chmodN6recordS2212 = new _M0TPC16string10StringView("a=rwx", 0, 5);
+var _M0FP313STW135_2d202612moondocklint5rules15is__remote__urlN6recordS2133 = new _M0TPC16string10StringView("http://", 0, 7);
+var _M0FP313STW135_2d202612moondocklint5rules15is__remote__urlN6recordS2134 = new _M0TPC16string10StringView("https://", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules15is__remote__urlN6recordS2135 = new _M0TPC16string10StringView("git@", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2085 = new _M0TPC16string10StringView("$", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2086 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2087 = new _M0TPC16string10StringView(".pub", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2088 = new _M0TPC16string10StringView(".crt", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2089 = new _M0TPC16string10StringView(".cer", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2090 = new _M0TPC16string10StringView(".env.", 0, 5);
+var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2091 = new _M0TPC16string10StringView(".pem", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2092 = new _M0TPC16string10StringView(".key", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2093 = new _M0TPC16string10StringView(".p12", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2094 = new _M0TPC16string10StringView(".pfx", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2095 = new _M0TPC16string10StringView(".jks", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2096 = new _M0TPC16string10StringView(".kdbx", 0, 5);
+var _M0FP313STW135_2d202612moondocklint5rules20run__security__rulesN6recordS2335 = new _M0TPC16string10StringView("$", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules20run__security__rulesN6recordS2336 = new _M0TPC16string10StringView("distroless", 0, 10);
+var _M0MP313STW135_2d202612moondocklint3ast8Severity12from__stringN6constrS1182 = 2;
+var _M0MP313STW135_2d202612moondocklint3ast8Severity12from__stringN6constrS1183 = 1;
+var _M0MP313STW135_2d202612moondocklint3ast8Severity12from__stringN6constrS1184 = 0;
+var _M0MP313STW135_2d202612moondocklint3ast8Severity12from__stringN6constrS1185 = 3;
+var _M0MPC16string6String4trimN6recordS932 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5graph11render__svgN6recordS1456 = new _M0TPC16string10StringView("RUN ", 0, 4);
+var _M0FP313STW135_2d202612moondocklint5graph11render__svgN6recordS1457 = new _M0TPC16string10StringView("FROM ", 0, 5);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3331 = new _M0TPC16string10StringView(" ", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3332 = new _M0TPC16string10StringView("\t", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3333 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3334 = new _M0TPC16string10StringView("#", 0, 1);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3335 = new _M0TPC16string10StringView("--no-cache", 0, 10);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3336 = new _M0TPC16string10StringView("apk add ", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3337 = new _M0TPC16string10StringView("apk add\\", 0, 8);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3338 = new _M0TPC16string10StringView("--no-cache-dir", 0, 14);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3339 = new _M0TPC16string10StringView("pip3 install ", 0, 13);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3340 = new _M0TPC16string10StringView("pip install ", 0, 12);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3341 = new _M0TPC16string10StringView("apt-get install ", 0, 16);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3342 = new _M0TPC16string10StringView("apt install ", 0, 12);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3343 = new _M0TPC16string10StringView("--no-install-recommends", 0, 23);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3344 = new _M0TPC16string10StringView("--no-install-recommends", 0, 23);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3345 = new _M0TPC16string10StringView("apt-get install -y ", 0, 19);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3346 = new _M0TPC16string10StringView("apt-get -y install ", 0, 19);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3347 = new _M0TPC16string10StringView("apt-get install ", 0, 16);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3348 = new _M0TPC16string10StringView("apt install -y ", 0, 15);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3349 = new _M0TPC16string10StringView("apt install ", 0, 12);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3350 = new _M0TPC16string10StringView("/var/lib/apt/lists", 0, 18);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3351 = new _M0TPC16string10StringView("<<", 0, 2);
+var _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3352 = new _M0TPC16string10StringView("/var/lib/apt/lists", 0, 18);
+var _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3809 = "# syntax=docker/dockerfile:1.7\nFROM ${BASE_TOOLS}:3.20 AS tools\nRUN apk add --no-cache curl=8.9.0-r0\n\nFROM debian:12-slim AS dev\nWORKDIR /app\nCOPY .env /app/.env\nRUN apt-get update && apt-get upgrade -y && apt-get install curl\nCOPY <<EOF1 <<EOF2 /app/\nhello\nEOF1\nworld\nEOF2\nUSER 10001\nHEALTHCHECK NONE\nCMD [\"/bin/sh\"]\n\nFROM alpine:3.20 AS runtime\nWORKDIR /app\nRUN --mount=type=bind,from=tools,source=/etc/os-release,target=/tmp/os-release \\\n    cat /tmp/os-release > /app/tools-info.txt\nUSER 10001\nHEALTHCHECK NONE\nCMD [\"cat\", \"/app/tools-info.txt\"]";
+var _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3810 = "FROM python:latest\nMAINTAINER Data Team <data@example.com>\nENV PYTHONUNBUFFERED 1\nENV API_SECRET_KEY=sk-live-hardcoded-demo-key\nWORKDIR app\nRUN apt-get update\nRUN apt-get install -y gcc libpq-dev\nCOPY . .\nRUN pip install -r requirements.txt\nRUN chmod 777 /app\nEXPOSE 22 8000\nCMD python app.py";
+var _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3811 = "FROM node:20-alpine AS deps\nWORKDIR /app\nCOPY . .\nRUN npm install\n\nFROM alpine:latest AS unused-debug\nRUN apk add curl bash\n\nFROM deps AS builder\nRUN npm run build\n\nFROM nginx:1.27-alpine AS runtime\nCOPY --from=builder /app/dist /usr/share/nginx/html\nCOPY nginx.conf mime.types /etc/nginx\nCMD nginx -g \"daemon off;\"";
+var _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3812 = "# syntax=docker/dockerfile:1.7\nFROM golang:1.23.4-alpine AS builder\nWORKDIR /src\nCOPY go.mod go.sum ./\nRUN go mod download\nCOPY . .\nRUN CGO_ENABLED=0 go build -trimpath -ldflags=\"-s -w\" -o /out/server ./cmd/server\n\nFROM gcr.io/distroless/static-debian12:nonroot AS runtime\nLABEL org.opencontainers.image.title=\"clean-go-service\"\nCOPY --from=builder /out/server /server\nEXPOSE 8080/tcp\nENTRYPOINT [\"/server\"]";
+var _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3813 = "from node:latest\nMAINTAINER Web Team <web@example.com>\nENV NODE_ENV production\nENV JWT_SECRET=super-secret-jwt-key\nWORKDIR /app\nADD package.json /app/\nCOPY . .\nRUN npm install\nRUN curl -sSL https://example.com/setup.sh | sh\nEXPOSE 3000\nCMD node server.js";
 function _M0FPB13consume4__acc(acc, input) {
   const _p = (acc >>> 0) + ((Math.imul(input, -1028477379) | 0) >>> 0) | 0;
   return Math.imul(_p << 17 | (_p >>> 15 | 0), 668265263) | 0;
@@ -955,6 +997,57 @@ function _M0MPC16string6String16unsafe__char__at(self, index) {
     return c1;
   }
 }
+function _M0MPC16string6String26unsafe__clamp__end__offset(self, base, lo, end_bound, end) {
+  const rel_lo = lo - base | 0;
+  const len = end_bound - base | 0;
+  if (end <= rel_lo) {
+    return lo;
+  } else {
+    if (end >= len) {
+      return end_bound;
+    } else {
+      const pos = base + end | 0;
+      let _tmp;
+      const _p = self.charCodeAt(pos);
+      if (_p >= 56320 && _p <= 57343) {
+        const _p$2 = self.charCodeAt(pos - 1 | 0);
+        _tmp = _p$2 >= 55296 && _p$2 <= 56319;
+      } else {
+        _tmp = false;
+      }
+      if (_tmp) {
+        return pos - 1 | 0;
+      } else {
+        return pos;
+      }
+    }
+  }
+}
+function _M0MPC16string6String28unsafe__clamp__start__offset(self, base, end_bound, start) {
+  const len = end_bound - base | 0;
+  if (start <= 0) {
+    return base;
+  } else {
+    if (start >= len) {
+      return end_bound;
+    } else {
+      const pos = base + start | 0;
+      let _tmp;
+      const _p = self.charCodeAt(pos);
+      if (_p >= 56320 && _p <= 57343) {
+        const _p$2 = self.charCodeAt(pos - 1 | 0);
+        _tmp = _p$2 >= 55296 && _p$2 <= 56319;
+      } else {
+        _tmp = false;
+      }
+      if (_tmp) {
+        return pos + 1 | 0;
+      } else {
+        return pos;
+      }
+    }
+  }
+}
 function _M0IP016_24default__implPB7Compare2gtGsE(x, y) {
   return _M0IPC16string6StringPB7Compare7compare(x, y) > 0;
 }
@@ -976,62 +1069,12 @@ function _M0IP016_24default__implPB6Logger28write__string__interpolationGRPB13St
 function _M0IP016_24default__implPB6Logger5writeGRPB13StringBuilderE(self, show) {
   show.method_table.method_0(show.self, { self: self, method_table: _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger });
 }
-function _M0MPC16string6String21clamped__view_2einner(self, start, end) {
-  const len = self.length;
-  let lo;
-  if (start <= 0) {
-    lo = 0;
-  } else {
-    if (start >= len) {
-      lo = len;
-    } else {
-      let _tmp;
-      const _p = self.charCodeAt(start);
-      if (_p >= 56320 && _p <= 57343) {
-        const _p$2 = self.charCodeAt(start - 1 | 0);
-        _tmp = _p$2 >= 55296 && _p$2 <= 56319;
-      } else {
-        _tmp = false;
-      }
-      if (_tmp) {
-        lo = start + 1 | 0;
-      } else {
-        lo = start;
-      }
-    }
-  }
-  let hi;
-  if (end === undefined) {
-    hi = len;
-  } else {
-    const _Some = end;
-    const _e = _Some;
-    if (_e <= 0) {
-      hi = 0;
-    } else {
-      if (_e >= len) {
-        hi = len;
-      } else {
-        let _tmp;
-        const _p = self.charCodeAt(_e);
-        if (_p >= 56320 && _p <= 57343) {
-          const _p$2 = self.charCodeAt(_e - 1 | 0);
-          _tmp = _p$2 >= 55296 && _p$2 <= 56319;
-        } else {
-          _tmp = false;
-        }
-        if (_tmp) {
-          hi = _e - 1 | 0;
-        } else {
-          hi = _e;
-        }
-      }
-    }
-  }
-  return lo >= hi ? new _M0TPC16string10StringView(self, lo, lo) : new _M0TPC16string10StringView(self, lo, hi);
-}
 function _M0IP016_24default__implPB6Logger16write__substringGRPB13StringBuilderE(self, value, start, len) {
-  _M0IPB13StringBuilderPB6Logger11write__view(self, _M0MPC16string6String21clamped__view_2einner(value, start, start + len | 0));
+  const _bind = start + len | 0;
+  const _bind$2 = value.length;
+  const _bind$3 = _M0MPC16string6String28unsafe__clamp__start__offset(value, 0, _bind$2, start);
+  const _bind$4 = _M0MPC16string6String26unsafe__clamp__end__offset(value, 0, _bind$3, _bind$2, _bind);
+  _M0IPB13StringBuilderPB6Logger11write__view(self, new _M0TPC16string10StringView(value, _bind$3, _bind$4));
 }
 function _M0IP016_24default__implPB4Show6outputGiE(self, logger) {
   logger.method_table.method_0(logger.self, _M0IPC13int3IntPB4Show10to__string(self));
@@ -1121,7 +1164,7 @@ function _M0MPC16string6String29offset__of__nth__char_2einner(self, i, start, en
     const _Some = end;
     end$2 = _Some;
   }
-  return i >= 0 ? _M0MPC16string6String30offset__of__nth__char__forward(self, i, start, end$2) : _M0MPC16string6String31offset__of__nth__char__backward(self, -i | 0, start, end$2);
+  return i >= 0 ? _M0MPC16string6String30offset__of__nth__char__forward(self, i, start, end$2) : i < (start - end$2 | 0) ? undefined : _M0MPC16string6String31offset__of__nth__char__backward(self, -i | 0, start, end$2);
 }
 function _M0IPB13StringBuilderPB6Logger11write__view(self, str) {
   self.val = `${self.val}${_M0MPC16string10StringView9to__owned(str)}`;
@@ -1304,7 +1347,7 @@ function _M0MPC16string10StringView4find(self, str) {
   const pattern_len = str.end - str.start | 0;
   switch (pattern_len) {
     case 0: {
-      return _M0MPC16string10StringView4findN6constrS555;
+      return _M0MPC16string10StringView4findN6constrS594;
     }
     case 1: {
       return _M0MPC16string10StringView16find__code__unit(self, str.str.charCodeAt(str.start));
@@ -1769,7 +1812,7 @@ function _M0MPC16string6String12trim_2einner(self, chars) {
 function _M0MPC16string6String4trim(self, chars$46$opt) {
   let chars;
   if (chars$46$opt === undefined) {
-    chars = _M0MPC16string6String4trimN6recordS879;
+    chars = _M0MPC16string6String4trimN6recordS932;
   } else {
     const _Some = chars$46$opt;
     chars = _Some;
@@ -2448,12 +2491,12 @@ function _M0IPC16string6StringPB4Hash4hash(self) {
   const _bind = self.length;
   let _tmp = 0;
   while (true) {
-    const i = _tmp;
-    if (i < _bind) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const cu = self.charCodeAt(_);
       acc = (acc >>> 0) + (4 >>> 0) | 0;
-      const v = self.charCodeAt(i);
-      acc = _M0FPB13consume4__acc(acc, v);
-      _tmp = i + 1 | 0;
+      acc = _M0FPB13consume4__acc(acc, cu);
+      _tmp = _ + 1 | 0;
       continue;
     } else {
       break;
@@ -2540,18 +2583,18 @@ function _M0MP313STW135_2d202612moondocklint3ast8Severity12from__string(s) {
             break _L;
           }
           case "style": {
-            return _M0MP313STW135_2d202612moondocklint3ast8Severity12from__stringN6constrS1132;
+            return _M0MP313STW135_2d202612moondocklint3ast8Severity12from__stringN6constrS1185;
           }
           default: {
             return undefined;
           }
         }
       }
-      return _M0MP313STW135_2d202612moondocklint3ast8Severity12from__stringN6constrS1131;
+      return _M0MP313STW135_2d202612moondocklint3ast8Severity12from__stringN6constrS1184;
     }
-    return _M0MP313STW135_2d202612moondocklint3ast8Severity12from__stringN6constrS1130;
+    return _M0MP313STW135_2d202612moondocklint3ast8Severity12from__stringN6constrS1183;
   }
-  return _M0MP313STW135_2d202612moondocklint3ast8Severity12from__stringN6constrS1129;
+  return _M0MP313STW135_2d202612moondocklint3ast8Severity12from__stringN6constrS1182;
 }
 function _M0MP313STW135_2d202612moondocklint3ast8Category5label(self) {
   switch (self) {
@@ -2602,7 +2645,7 @@ function _M0FP313STW135_2d202612moondocklint5graph18parse__nonneg__int(s) {
   return val;
 }
 function _M0FP313STW135_2d202612moondocklint5graph28looks__like__external__image(ref_str) {
-  return _M0MPC16string6String8contains(ref_str, _M0FP313STW135_2d202612moondocklint5graph28looks__like__external__imageN6recordS1147) || (_M0MPC16string6String8contains(ref_str, _M0FP313STW135_2d202612moondocklint5graph28looks__like__external__imageN6recordS1148) || _M0MPC16string6String8contains(ref_str, _M0FP313STW135_2d202612moondocklint5graph28looks__like__external__imageN6recordS1149));
+  return _M0MPC16string6String8contains(ref_str, _M0FP313STW135_2d202612moondocklint5graph28looks__like__external__imageN6recordS1200) || (_M0MPC16string6String8contains(ref_str, _M0FP313STW135_2d202612moondocklint5graph28looks__like__external__imageN6recordS1201) || _M0MPC16string6String8contains(ref_str, _M0FP313STW135_2d202612moondocklint5graph28looks__like__external__imageN6recordS1202));
 }
 function _M0FP313STW135_2d202612moondocklint5graph13contains__int(arr, target) {
   const _bind = arr.len;
@@ -2791,7 +2834,7 @@ function _M0FP313STW135_2d202612moondocklint5graph15split__by__char(s, sep) {
   return out;
 }
 function _M0FP313STW135_2d202612moondocklint5graph27extract__mount__from__stage(flag) {
-  if (!_M0MPC16string6String11has__prefix(_M0MPC16string6String9to__lower(flag), _M0FP313STW135_2d202612moondocklint5graph27extract__mount__from__stageN6recordS1187)) {
+  if (!_M0MPC16string6String11has__prefix(_M0MPC16string6String9to__lower(flag), _M0FP313STW135_2d202612moondocklint5graph27extract__mount__from__stageN6recordS1240)) {
     return undefined;
   }
   const chars = _M0MPC16string6String9to__array(flag);
@@ -2820,7 +2863,7 @@ function _M0FP313STW135_2d202612moondocklint5graph27extract__mount__from__stage(
     if (_ < _bind$2) {
       const part = _bind$3[_];
       const trimmed = _M0FP313STW135_2d202612moondocklint5graph11trim__ascii(part);
-      if (_M0MPC16string6String11has__prefix(_M0MPC16string6String9to__lower(trimmed), _M0FP313STW135_2d202612moondocklint5graph27extract__mount__from__stageN6recordS1188)) {
+      if (_M0MPC16string6String11has__prefix(_M0MPC16string6String9to__lower(trimmed), _M0FP313STW135_2d202612moondocklint5graph27extract__mount__from__stageN6recordS1241)) {
         const pc = _M0MPC16string6String9to__array(trimmed);
         const vbuf = _M0MPB13StringBuilder21StringBuilder_2einner(8);
         let _tmp$3 = 5;
@@ -2860,7 +2903,7 @@ function _M0FP313STW135_2d202612moondocklint5graph18record__stage__ref(consumer_
     const key = _M0MPC16string6String9to__lower(ref_raw);
     const _bind$2 = _M0MPB3Map3getGsiE(alias_to_index, key);
     if (_bind$2 === undefined) {
-      if (!_M0FP313STW135_2d202612moondocklint5graph28looks__like__external__image(ref_raw) && !_M0MPC16string6String11has__prefix(ref_raw, _M0FP313STW135_2d202612moondocklint5graph18record__stage__refN6recordS1208)) {
+      if (!_M0FP313STW135_2d202612moondocklint5graph28looks__like__external__image(ref_raw) && !_M0MPC16string6String11has__prefix(ref_raw, _M0FP313STW135_2d202612moondocklint5graph18record__stage__refN6recordS1261)) {
         _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(invalid_from_refs, { _0: consumer_idx, _1: ref_raw, _2: line });
         return;
       } else {
@@ -3537,13 +3580,13 @@ function _M0FP313STW135_2d202612moondocklint5graph11render__svg(graph) {
       let label_color;
       let marker_id;
       _L: {
-        if (_M0MPC16string6String11has__prefix(e.reason, _M0FP313STW135_2d202612moondocklint5graph11render__svgN6recordS1403)) {
+        if (_M0MPC16string6String11has__prefix(e.reason, _M0FP313STW135_2d202612moondocklint5graph11render__svgN6recordS1456)) {
           stroke_color = "#a78bfa";
           label_color = "#c4b5fd";
           marker_id = "arrow-mount";
           break _L;
         } else {
-          if (_M0MPC16string6String11has__prefix(e.reason, _M0FP313STW135_2d202612moondocklint5graph11render__svgN6recordS1404)) {
+          if (_M0MPC16string6String11has__prefix(e.reason, _M0FP313STW135_2d202612moondocklint5graph11render__svgN6recordS1457)) {
             stroke_color = "#34d399";
             label_color = "#6ee7b7";
             marker_id = "arrow-from";
@@ -4409,7 +4452,7 @@ function _M0FP313STW135_2d202612moondocklint6parser25split__keyword__and__args(t
 }
 function _M0FP313STW135_2d202612moondocklint6parser16parse__directive(line, line_num) {
   const trimmed = _M0FP313STW135_2d202612moondocklint6parser8trim__ws(line);
-  if (!_M0MPC16string6String11has__prefix(trimmed, _M0FP313STW135_2d202612moondocklint6parser16parse__directiveN6recordS1583)) {
+  if (!_M0MPC16string6String11has__prefix(trimmed, _M0FP313STW135_2d202612moondocklint6parser16parse__directiveN6recordS1636)) {
     return undefined;
   }
   const chars = _M0MPC16string6String9to__array(trimmed);
@@ -4442,13 +4485,13 @@ function _M0FP313STW135_2d202612moondocklint6parser16parse__directive(line, line
 }
 function _M0FP313STW135_2d202612moondocklint6parser22parse__ignore__comment(line) {
   const trimmed = _M0FP313STW135_2d202612moondocklint6parser8trim__ws(line);
-  if (!_M0MPC16string6String11has__prefix(trimmed, _M0FP313STW135_2d202612moondocklint6parser22parse__ignore__commentN6recordS1595)) {
+  if (!_M0MPC16string6String11has__prefix(trimmed, _M0FP313STW135_2d202612moondocklint6parser22parse__ignore__commentN6recordS1648)) {
     return new _M0TPB5ArrayGsE([], 0);
   }
   const chars = _M0MPC16string6String9to__array(trimmed);
   const body = _M0FP313STW135_2d202612moondocklint6parser8trim__ws(_M0FP313STW135_2d202612moondocklint6parser24chars__slice__to__string(chars, 1, chars.len));
   const lower = _M0MPC16string6String9to__lower(body);
-  const prefix_len = _M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint6parser22parse__ignore__commentN6recordS1596) ? 20 : _M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint6parser22parse__ignore__commentN6recordS1597) ? 21 : _M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint6parser22parse__ignore__commentN6recordS1598) ? 16 : -1;
+  const prefix_len = _M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint6parser22parse__ignore__commentN6recordS1649) ? 20 : _M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint6parser22parse__ignore__commentN6recordS1650) ? 21 : _M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint6parser22parse__ignore__commentN6recordS1651) ? 16 : -1;
   if (prefix_len < 0) {
     return new _M0TPB5ArrayGsE([], 0);
   }
@@ -4791,7 +4834,7 @@ function _M0FP313STW135_2d202612moondocklint6parser11parse__from(raw_args) {
     const _ = _tmp;
     if (_ < _bind$2) {
       const f = _bind$3[_];
-      if (_M0MPC16string6String11has__prefix(f, _M0FP313STW135_2d202612moondocklint6parser11parse__fromN6recordS1676)) {
+      if (_M0MPC16string6String11has__prefix(f, _M0FP313STW135_2d202612moondocklint6parser11parse__fromN6recordS1729)) {
         const fc = _M0MPC16string6String9to__array(f);
         platform = _M0FP313STW135_2d202612moondocklint6parser24chars__slice__to__string(fc, 11, fc.len);
       }
@@ -4848,15 +4891,15 @@ function _M0FP313STW135_2d202612moondocklint6parser20parse__copy__or__add(raw_ar
     const _ = _tmp;
     if (_ < _bind$2) {
       const f = _bind$3[_];
-      if (_M0MPC16string6String11has__prefix(f, _M0FP313STW135_2d202612moondocklint6parser20parse__copy__or__addN6recordS1695)) {
+      if (_M0MPC16string6String11has__prefix(f, _M0FP313STW135_2d202612moondocklint6parser20parse__copy__or__addN6recordS1748)) {
         const fc = _M0MPC16string6String9to__array(f);
         from_stage = _M0FP313STW135_2d202612moondocklint6parser24chars__slice__to__string(fc, 7, fc.len);
       } else {
-        if (_M0MPC16string6String11has__prefix(f, _M0FP313STW135_2d202612moondocklint6parser20parse__copy__or__addN6recordS1696)) {
+        if (_M0MPC16string6String11has__prefix(f, _M0FP313STW135_2d202612moondocklint6parser20parse__copy__or__addN6recordS1749)) {
           const fc = _M0MPC16string6String9to__array(f);
           chown = _M0FP313STW135_2d202612moondocklint6parser24chars__slice__to__string(fc, 8, fc.len);
         } else {
-          if (_M0MPC16string6String11has__prefix(f, _M0FP313STW135_2d202612moondocklint6parser20parse__copy__or__addN6recordS1697)) {
+          if (_M0MPC16string6String11has__prefix(f, _M0FP313STW135_2d202612moondocklint6parser20parse__copy__or__addN6recordS1750)) {
             const fc = _M0MPC16string6String9to__array(f);
             chmod = _M0FP313STW135_2d202612moondocklint6parser24chars__slice__to__string(fc, 8, fc.len);
           } else {
@@ -5076,7 +5119,7 @@ function _M0FP313STW135_2d202612moondocklint6parser13parse_2einner(source, sourc
         i = i + 1 | 0;
         continue;
       }
-      if (_M0MPC16string6String11has__prefix(trimmed, _M0FP313STW135_2d202612moondocklint6parser13parse_2einnerN6recordS1763)) {
+      if (_M0MPC16string6String11has__prefix(trimmed, _M0FP313STW135_2d202612moondocklint6parser13parse_2einnerN6recordS1816)) {
         if (in_directives) {
           const _bind$2 = _M0FP313STW135_2d202612moondocklint6parser16parse__directive(trimmed, line_num);
           if (_bind$2 === undefined) {
@@ -5166,7 +5209,7 @@ function _M0FP313STW135_2d202612moondocklint6parser13parse_2einner(source, sourc
             _M0IPB13StringBuilderPB6Logger11write__char(raw_buf, 10);
             raw_buf.val = `${raw_buf.val}${next_line}`;
             end_line = i + 1 | 0;
-            if (_M0MPC16string6String11has__prefix(next_trim, _M0FP313STW135_2d202612moondocklint6parser13parse_2einnerN6recordS1764)) {
+            if (_M0MPC16string6String11has__prefix(next_trim, _M0FP313STW135_2d202612moondocklint6parser13parse_2einnerN6recordS1817)) {
               i = i + 1 | 0;
               continue;
             }
@@ -5381,6 +5424,402 @@ function _M0FP313STW135_2d202612moondocklint6parser13parse_2einner(source, sourc
   }
   return new _M0TP313STW135_2d202612moondocklint3ast10Dockerfile(source_name, escape_char, directives, instructions, lines, parse_warnings);
 }
+function _M0FP313STW135_2d202612moondocklint6parser23normalize__ignore__path(raw) {
+  const replaced = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _bind = raw.length;
+  let _tmp = 0;
+  while (true) {
+    const _string_index = _tmp;
+    if (_string_index < _bind) {
+      let _decoded_next_string_index;
+      let _decoded_char;
+      _L: {
+        const _bind$2 = raw.charCodeAt(_string_index);
+        if (_bind$2 >= 55296 && _bind$2 <= 56319 && (_string_index + 1 | 0) < _bind) {
+          const _bind$3 = raw.charCodeAt(_string_index + 1 | 0);
+          if (_bind$3 >= 56320 && _bind$3 <= 57343) {
+            const _tmp$2 = _string_index + 2 | 0;
+            const _p = (((Math.imul(_bind$2 - 55296 | 0, 1024) | 0) + _bind$3 | 0) - 56320 | 0) + 65536 | 0;
+            _decoded_next_string_index = _tmp$2;
+            _decoded_char = _p;
+            break _L;
+          } else {
+            const _tmp$2 = _string_index + 1 | 0;
+            const _p = _bind$2;
+            _decoded_next_string_index = _tmp$2;
+            _decoded_char = _p;
+            break _L;
+          }
+        } else {
+          const _tmp$2 = _string_index + 1 | 0;
+          const _p = _bind$2;
+          _decoded_next_string_index = _tmp$2;
+          _decoded_char = _p;
+          break _L;
+        }
+      }
+      if (_decoded_char === 92) {
+        _M0IPB13StringBuilderPB6Logger11write__char(replaced, 47);
+      } else {
+        _M0IPB13StringBuilderPB6Logger11write__char(replaced, _decoded_char);
+      }
+      _tmp = _decoded_next_string_index;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let s = _M0FP313STW135_2d202612moondocklint6parser8trim__ws(replaced.val);
+  while (true) {
+    if (_M0MPC16string6String11has__prefix(s, _M0FP313STW135_2d202612moondocklint6parser23normalize__ignore__pathN6recordS1897)) {
+      const chars = _M0MPC16string6String9to__array(s);
+      s = _M0FP313STW135_2d202612moondocklint6parser24chars__slice__to__string(chars, 2, chars.len);
+      continue;
+    } else {
+      break;
+    }
+  }
+  while (true) {
+    if (_M0MPC16string6String11has__prefix(s, _M0FP313STW135_2d202612moondocklint6parser23normalize__ignore__pathN6recordS1898)) {
+      const chars = _M0MPC16string6String9to__array(s);
+      s = _M0FP313STW135_2d202612moondocklint6parser24chars__slice__to__string(chars, 1, chars.len);
+      continue;
+    } else {
+      break;
+    }
+  }
+  while (true) {
+    if (s.length > 1 && _M0MPC16string6String11has__suffix(s, _M0FP313STW135_2d202612moondocklint6parser23normalize__ignore__pathN6recordS1899)) {
+      const chars = _M0MPC16string6String9to__array(s);
+      s = _M0FP313STW135_2d202612moondocklint6parser24chars__slice__to__string(chars, 0, chars.len - 1 | 0);
+      continue;
+    } else {
+      break;
+    }
+  }
+  return s;
+}
+function _M0FP313STW135_2d202612moondocklint6parser19parse__dockerignore(content) {
+  const lines = _M0FP313STW135_2d202612moondocklint6parser12split__lines(content);
+  const rules = new _M0TPB5ArrayGRP313STW135_2d202612moondocklint6parser16DockerignoreRuleE([], 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < lines.len) {
+      _L: {
+        if (i < 0 || i >= lines.len) {
+          $panic();
+        }
+        const trimmed = _M0FP313STW135_2d202612moondocklint6parser8trim__ws(lines.buf[i]);
+        if (trimmed === "" || _M0MPC16string6String11has__prefix(trimmed, _M0FP313STW135_2d202612moondocklint6parser19parse__dockerignoreN6recordS1917)) {
+          break _L;
+        }
+        let negated;
+        let rest;
+        _L$2: {
+          if (_M0MPC16string6String11has__prefix(trimmed, _M0FP313STW135_2d202612moondocklint6parser19parse__dockerignoreN6recordS1918)) {
+            const chars = _M0MPC16string6String9to__array(trimmed);
+            negated = true;
+            rest = _M0FP313STW135_2d202612moondocklint6parser24chars__slice__to__string(chars, 1, chars.len);
+            break _L$2;
+          } else {
+            negated = false;
+            rest = trimmed;
+            break _L$2;
+          }
+        }
+        const pat = _M0FP313STW135_2d202612moondocklint6parser23normalize__ignore__path(rest);
+        const _p = "";
+        if (!(pat === _p)) {
+          _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(rules, new _M0TP313STW135_2d202612moondocklint6parser16DockerignoreRule(pat, negated, i + 1 | 0));
+        }
+        break _L;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0TP313STW135_2d202612moondocklint6parser16DockerignoreFile(rules);
+}
+function _M0FP313STW135_2d202612moondocklint6parser21split__path__segments(path) {
+  const out = new _M0TPB5ArrayGsE([], 0);
+  const buf = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _bind = path.length;
+  let _tmp = 0;
+  while (true) {
+    const _string_index = _tmp;
+    if (_string_index < _bind) {
+      let _decoded_next_string_index;
+      let _decoded_char;
+      _L: {
+        const _bind$2 = path.charCodeAt(_string_index);
+        if (_bind$2 >= 55296 && _bind$2 <= 56319 && (_string_index + 1 | 0) < _bind) {
+          const _bind$3 = path.charCodeAt(_string_index + 1 | 0);
+          if (_bind$3 >= 56320 && _bind$3 <= 57343) {
+            const _tmp$2 = _string_index + 2 | 0;
+            const _p = (((Math.imul(_bind$2 - 55296 | 0, 1024) | 0) + _bind$3 | 0) - 56320 | 0) + 65536 | 0;
+            _decoded_next_string_index = _tmp$2;
+            _decoded_char = _p;
+            break _L;
+          } else {
+            const _tmp$2 = _string_index + 1 | 0;
+            const _p = _bind$2;
+            _decoded_next_string_index = _tmp$2;
+            _decoded_char = _p;
+            break _L;
+          }
+        } else {
+          const _tmp$2 = _string_index + 1 | 0;
+          const _p = _bind$2;
+          _decoded_next_string_index = _tmp$2;
+          _decoded_char = _p;
+          break _L;
+        }
+      }
+      if (_decoded_char === 47) {
+        const s = buf.val;
+        const _p = "";
+        if (!(s === _p)) {
+          _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(out, s);
+        }
+        buf.val = "";
+      } else {
+        _M0IPB13StringBuilderPB6Logger11write__char(buf, _decoded_char);
+      }
+      _tmp = _decoded_next_string_index;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const last = buf.val;
+  const _p = "";
+  if (!(last === _p)) {
+    _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(out, last);
+  }
+  return out;
+}
+function _M0FP313STW135_2d202612moondocklint6parser20glob__match__segment(pat, text) {
+  const p = _M0MPC16string6String9to__array(pat);
+  const t = _M0MPC16string6String9to__array(text);
+  const pn = p.len;
+  const tn = t.len;
+  let pi = 0;
+  let ti = 0;
+  let star_p = -1;
+  let star_t = 0;
+  while (true) {
+    if (ti < tn) {
+      let _tmp;
+      if (pi < pn) {
+        let _tmp$2;
+        const _bind = pi;
+        if (_bind < 0 || _bind >= p.len) {
+          $panic();
+        }
+        if (p.buf[_bind] === 63) {
+          _tmp$2 = true;
+        } else {
+          const _bind$2 = pi;
+          if (_bind$2 < 0 || _bind$2 >= p.len) {
+            $panic();
+          }
+          const _tmp$3 = p.buf[_bind$2];
+          const _bind$3 = ti;
+          if (_bind$3 < 0 || _bind$3 >= t.len) {
+            $panic();
+          }
+          _tmp$2 = _tmp$3 === t.buf[_bind$3];
+        }
+        _tmp = _tmp$2;
+      } else {
+        _tmp = false;
+      }
+      if (_tmp) {
+        pi = pi + 1 | 0;
+        ti = ti + 1 | 0;
+      } else {
+        let _tmp$2;
+        if (pi < pn) {
+          const _bind = pi;
+          if (_bind < 0 || _bind >= p.len) {
+            $panic();
+          }
+          _tmp$2 = p.buf[_bind] === 42;
+        } else {
+          _tmp$2 = false;
+        }
+        if (_tmp$2) {
+          star_p = pi;
+          star_t = ti;
+          pi = pi + 1 | 0;
+        } else {
+          if (star_p >= 0) {
+            pi = star_p + 1 | 0;
+            star_t = star_t + 1 | 0;
+            ti = star_t;
+          } else {
+            return false;
+          }
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  while (true) {
+    let _tmp;
+    if (pi < pn) {
+      const _bind = pi;
+      if (_bind < 0 || _bind >= p.len) {
+        $panic();
+      }
+      _tmp = p.buf[_bind] === 42;
+    } else {
+      _tmp = false;
+    }
+    if (_tmp) {
+      pi = pi + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return pi === pn;
+}
+function _M0FP313STW135_2d202612moondocklint6parser15match__segments(pat_segs, pi, path_segs, ti) {
+  let _tmp = pi;
+  let _tmp$2 = ti;
+  while (true) {
+    const pi$2 = _tmp;
+    const ti$2 = _tmp$2;
+    const pn = pat_segs.len;
+    const tn = path_segs.len;
+    if (pi$2 === pn) {
+      return ti$2 === tn;
+    }
+    if (pi$2 < 0 || pi$2 >= pat_segs.len) {
+      $panic();
+    }
+    if (pat_segs.buf[pi$2] === "**") {
+      let next_pi = pi$2 + 1 | 0;
+      while (true) {
+        let _tmp$3;
+        if (next_pi < pn) {
+          const _bind = next_pi;
+          if (_bind < 0 || _bind >= pat_segs.len) {
+            $panic();
+          }
+          _tmp$3 = pat_segs.buf[_bind] === "**";
+        } else {
+          _tmp$3 = false;
+        }
+        if (_tmp$3) {
+          next_pi = next_pi + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (next_pi === pn) {
+        return true;
+      }
+      let _tmp$3 = ti$2;
+      while (true) {
+        const k = _tmp$3;
+        if (k <= tn) {
+          if (_M0FP313STW135_2d202612moondocklint6parser15match__segments(pat_segs, next_pi, path_segs, k)) {
+            return true;
+          }
+          _tmp$3 = k + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      return false;
+    }
+    let _tmp$3;
+    if (ti$2 < tn) {
+      if (pi$2 < 0 || pi$2 >= pat_segs.len) {
+        $panic();
+      }
+      const _tmp$4 = pat_segs.buf[pi$2];
+      if (ti$2 < 0 || ti$2 >= path_segs.len) {
+        $panic();
+      }
+      _tmp$3 = _M0FP313STW135_2d202612moondocklint6parser20glob__match__segment(_tmp$4, path_segs.buf[ti$2]);
+    } else {
+      _tmp$3 = false;
+    }
+    if (_tmp$3) {
+      _tmp = pi$2 + 1 | 0;
+      _tmp$2 = ti$2 + 1 | 0;
+      continue;
+    }
+    return false;
+  }
+}
+function _M0FP313STW135_2d202612moondocklint6parser27dockerignore__rule__matches(pattern, path) {
+  if (pattern === "*" || pattern === "**") {
+    return true;
+  }
+  const pat_segs = _M0FP313STW135_2d202612moondocklint6parser21split__path__segments(pattern);
+  const path_segs = _M0FP313STW135_2d202612moondocklint6parser21split__path__segments(path);
+  if (pat_segs.len === 0 || path_segs.len === 0) {
+    return false;
+  }
+  if (_M0FP313STW135_2d202612moondocklint6parser15match__segments(pat_segs, 0, path_segs, 0)) {
+    return true;
+  }
+  const prefix = new _M0TPB5ArrayGsE([], 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if ((i + 1 | 0) < path_segs.len) {
+      if (i < 0 || i >= path_segs.len) {
+        $panic();
+      }
+      _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(prefix, path_segs.buf[i]);
+      if (_M0FP313STW135_2d202612moondocklint6parser15match__segments(pat_segs, 0, prefix, 0)) {
+        return true;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return false;
+}
+function _M0MP313STW135_2d202612moondocklint6parser16DockerignoreFile11is__ignored(self, path) {
+  const norm = _M0FP313STW135_2d202612moondocklint6parser23normalize__ignore__path(path);
+  if (norm === "") {
+    return false;
+  }
+  let ignored = false;
+  const _bind = self.rules;
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const rule = _bind$3[_];
+      if (_M0FP313STW135_2d202612moondocklint6parser27dockerignore__rule__matches(rule.pattern, norm)) {
+        ignored = !rule.negated;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return ignored;
+}
 function _M0FP313STW135_2d202612moondocklint5rules30is__scratch__or__nonroot__base(spec) {
   const img_lower = _M0MPC16string6String9to__lower(spec.image);
   if (img_lower === "scratch") {
@@ -5392,7 +5831,7 @@ function _M0FP313STW135_2d202612moondocklint5rules30is__scratch__or__nonroot__ba
   } else {
     const _Some = _bind;
     const _t = _Some;
-    return _M0MPC16string6String8contains(_M0MPC16string6String9to__lower(_t), _M0FP313STW135_2d202612moondocklint5rules30is__scratch__or__nonroot__baseN6recordS1844);
+    return _M0MPC16string6String8contains(_M0MPC16string6String9to__lower(_t), _M0FP313STW135_2d202612moondocklint5rules30is__scratch__or__nonroot__baseN6recordS1992);
   }
 }
 function _M0FP313STW135_2d202612moondocklint5rules14is__root__user(user_str) {
@@ -5400,21 +5839,21 @@ function _M0FP313STW135_2d202612moondocklint5rules14is__root__user(user_str) {
   if (trimmed === "" || (trimmed === "root" || trimmed === "0")) {
     return true;
   }
-  return _M0MPC16string6String11has__prefix(trimmed, _M0FP313STW135_2d202612moondocklint5rules14is__root__userN6recordS1850) || _M0MPC16string6String11has__prefix(trimmed, _M0FP313STW135_2d202612moondocklint5rules14is__root__userN6recordS1851);
+  return _M0MPC16string6String11has__prefix(trimmed, _M0FP313STW135_2d202612moondocklint5rules14is__root__userN6recordS1998) || _M0MPC16string6String11has__prefix(trimmed, _M0FP313STW135_2d202612moondocklint5rules14is__root__userN6recordS1999);
 }
 function _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__key(key) {
   const u = _M0MPC16string6String9to__upper(key);
-  if (_M0MPC16string6String11has__suffix(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1854) || (_M0MPC16string6String11has__suffix(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1855) || (_M0MPC16string6String11has__suffix(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1856) || (_M0MPC16string6String11has__suffix(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1857) || (_M0MPC16string6String11has__suffix(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1858) || _M0MPC16string6String11has__prefix(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1859)))))) {
+  if (_M0MPC16string6String11has__suffix(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2002) || (_M0MPC16string6String11has__suffix(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2003) || (_M0MPC16string6String11has__suffix(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2004) || (_M0MPC16string6String11has__suffix(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2005) || (_M0MPC16string6String11has__suffix(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2006) || _M0MPC16string6String11has__prefix(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2007)))))) {
     return false;
   }
-  return _M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1860) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1861) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1862) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1863) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1864) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1865) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1866) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1867) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1868) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1869) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1870) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1871) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1872) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1873) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1874) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS1875) || (u === "TOKEN" || (u === "GH_TOKEN" || (u === "GH_PAT" || (u === "NPM_TOKEN" || u === "OPENAI_API_KEY")))))))))))))))))));
+  return _M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2008) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2009) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2010) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2011) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2012) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2013) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2014) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2015) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2016) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2017) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2018) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2019) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2020) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2021) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2022) || (_M0MPC16string6String8contains(u, _M0FP313STW135_2d202612moondocklint5rules18is__sensitive__keyN6recordS2023) || (u === "TOKEN" || (u === "GH_TOKEN" || (u === "GH_PAT" || (u === "NPM_TOKEN" || u === "OPENAI_API_KEY")))))))))))))))))));
 }
 function _M0FP313STW135_2d202612moondocklint5rules28is__hardcoded__secret__value(val) {
   const t = _M0FP313STW135_2d202612moondocklint6parser8trim__ws(val);
   if (t === "" || (t === "\"\"" || t === "''")) {
     return false;
   }
-  if (_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28is__hardcoded__secret__valueN6recordS1878)) {
+  if (_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28is__hardcoded__secret__valueN6recordS2026)) {
     return false;
   }
   const l = _M0MPC16string6String9to__lower(t);
@@ -5425,19 +5864,19 @@ function _M0FP313STW135_2d202612moondocklint5rules28is__hardcoded__secret__value
 }
 function _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literal(val) {
   const t = _M0FP313STW135_2d202612moondocklint6parser8trim__ws(val);
-  if (t === "" || _M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1882)) {
+  if (t === "" || _M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2030)) {
     return false;
   }
-  if ((_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1883) || (_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1884) || (_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1885) || (_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1886) || _M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1887))))) && t.length >= 20) {
+  if ((_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2031) || (_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2032) || (_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2033) || (_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2034) || _M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2035))))) && t.length >= 20) {
     return true;
   }
-  if ((_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1888) || (_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1889) || _M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1890))) && t.length >= 16) {
+  if ((_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2036) || (_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2037) || _M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2038))) && t.length >= 16) {
     return true;
   }
-  if (_M0MPC16string6String8contains(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1891) && _M0MPC16string6String8contains(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1892)) {
+  if (_M0MPC16string6String8contains(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2039) && _M0MPC16string6String8contains(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2040)) {
     return true;
   }
-  if (_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1893) && t.length === 20) {
+  if (_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2041) && t.length === 20) {
     const chars = _M0MPC16string6String9to__array(t);
     let valid_aws = true;
     let _tmp = 4;
@@ -5463,7 +5902,7 @@ function _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literal
     }
   }
   const lower = _M0MPC16string6String9to__lower(t);
-  const has_db_scheme = _M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1894) || (_M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1895) || (_M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1896) || (_M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1897) || (_M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1898) || (_M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1899) || _M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS1900))))));
+  const has_db_scheme = _M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2042) || (_M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2043) || (_M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2044) || (_M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2045) || (_M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2046) || (_M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2047) || _M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint5rules28looks__like__secret__literalN6recordS2048))))));
   if (has_db_scheme) {
     const chars = _M0MPC16string6String9to__array(t);
     const n = chars.len;
@@ -5620,7 +6059,7 @@ function _M0FP313STW135_2d202612moondocklint5rules11split__char(s, sep) {
 }
 function _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__source(src) {
   const raw = _M0FP313STW135_2d202612moondocklint6parser8trim__ws(src);
-  if (raw === "" || (raw === "." || (raw === "./" || _M0MPC16string6String11has__prefix(raw, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1937)))) {
+  if (raw === "" || (raw === "." || (raw === "./" || _M0MPC16string6String11has__prefix(raw, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2085)))) {
     return false;
   }
   const norm_buf = _M0MPB13StringBuilder21StringBuilder_2einner(8);
@@ -5669,7 +6108,7 @@ function _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__source(
   }
   let norm = norm_buf.val;
   while (true) {
-    if (norm.length > 1 && _M0MPC16string6String11has__suffix(norm, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1938)) {
+    if (norm.length > 1 && _M0MPC16string6String11has__suffix(norm, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2086)) {
       const chars = _M0MPC16string6String9to__array(norm);
       const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
       let _tmp$2 = 0;
@@ -5715,21 +6154,21 @@ function _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__source(
     $panic();
   }
   const base = _M0MPC16string6String9to__lower(segments.buf[_bind$4]);
-  if (base === "" || (base === ".env.example" || (base === ".env.sample" || (base === ".env.template" || (base === ".env.dist" || (base === ".env.defaults" || (_M0MPC16string6String11has__suffix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1939) || (_M0MPC16string6String11has__suffix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1940) || _M0MPC16string6String11has__suffix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1941))))))))) {
+  if (base === "" || (base === ".env.example" || (base === ".env.sample" || (base === ".env.template" || (base === ".env.dist" || (base === ".env.defaults" || (_M0MPC16string6String11has__suffix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2087) || (_M0MPC16string6String11has__suffix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2088) || _M0MPC16string6String11has__suffix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2089))))))))) {
     return false;
   }
-  if (base === ".env" || (_M0MPC16string6String11has__prefix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1942) || (base === "id_rsa" || (base === "id_ed25519" || (base === "id_ecdsa" || (base === "id_dsa" || (base === ".npmrc" || (base === ".netrc" || (base === ".pypirc" || (base === ".dockercfg" || (base === "credentials.json" || (base === "service-account.json" || (base === "secrets.yaml" || (base === "secrets.yml" || (base === "secrets.json" || (_M0MPC16string6String11has__suffix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1943) || (_M0MPC16string6String11has__suffix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1944) || (_M0MPC16string6String11has__suffix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1945) || (_M0MPC16string6String11has__suffix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1946) || (_M0MPC16string6String11has__suffix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1947) || _M0MPC16string6String11has__suffix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS1948))))))))))))))))))))) {
+  if (base === ".env" || (_M0MPC16string6String11has__prefix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2090) || (base === "id_rsa" || (base === "id_ed25519" || (base === "id_ecdsa" || (base === "id_dsa" || (base === ".npmrc" || (base === ".netrc" || (base === ".pypirc" || (base === ".dockercfg" || (base === "credentials.json" || (base === "service-account.json" || (base === "secrets.yaml" || (base === "secrets.yml" || (base === "secrets.json" || (_M0MPC16string6String11has__suffix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2091) || (_M0MPC16string6String11has__suffix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2092) || (_M0MPC16string6String11has__suffix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2093) || (_M0MPC16string6String11has__suffix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2094) || (_M0MPC16string6String11has__suffix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2095) || _M0MPC16string6String11has__suffix(base, _M0FP313STW135_2d202612moondocklint5rules27is__sensitive__copy__sourceN6recordS2096))))))))))))))))))))) {
     return true;
   }
   return false;
 }
 function _M0FP313STW135_2d202612moondocklint5rules17is__archive__path(src) {
   const l = _M0MPC16string6String9to__lower(src);
-  return _M0MPC16string6String11has__suffix(l, _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS1975) || (_M0MPC16string6String11has__suffix(l, _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS1976) || (_M0MPC16string6String11has__suffix(l, _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS1977) || (_M0MPC16string6String11has__suffix(l, _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS1978) || (_M0MPC16string6String11has__suffix(l, _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS1979) || (_M0MPC16string6String11has__suffix(l, _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS1980) || (_M0MPC16string6String11has__suffix(l, _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS1981) || _M0MPC16string6String11has__suffix(l, _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS1982)))))));
+  return _M0MPC16string6String11has__suffix(l, _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS2123) || (_M0MPC16string6String11has__suffix(l, _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS2124) || (_M0MPC16string6String11has__suffix(l, _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS2125) || (_M0MPC16string6String11has__suffix(l, _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS2126) || (_M0MPC16string6String11has__suffix(l, _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS2127) || (_M0MPC16string6String11has__suffix(l, _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS2128) || (_M0MPC16string6String11has__suffix(l, _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS2129) || _M0MPC16string6String11has__suffix(l, _M0FP313STW135_2d202612moondocklint5rules17is__archive__pathN6recordS2130)))))));
 }
 function _M0FP313STW135_2d202612moondocklint5rules15is__remote__url(src) {
   const l = _M0MPC16string6String9to__lower(src);
-  return _M0MPC16string6String11has__prefix(l, _M0FP313STW135_2d202612moondocklint5rules15is__remote__urlN6recordS1985) || (_M0MPC16string6String11has__prefix(l, _M0FP313STW135_2d202612moondocklint5rules15is__remote__urlN6recordS1986) || _M0MPC16string6String11has__prefix(l, _M0FP313STW135_2d202612moondocklint5rules15is__remote__urlN6recordS1987));
+  return _M0MPC16string6String11has__prefix(l, _M0FP313STW135_2d202612moondocklint5rules15is__remote__urlN6recordS2133) || (_M0MPC16string6String11has__prefix(l, _M0FP313STW135_2d202612moondocklint5rules15is__remote__urlN6recordS2134) || _M0MPC16string6String11has__prefix(l, _M0FP313STW135_2d202612moondocklint5rules15is__remote__urlN6recordS2135));
 }
 function _M0FP313STW135_2d202612moondocklint5rules17has__single__pipe(cmd) {
   const chars = _M0MPC16string6String9to__array(cmd);
@@ -6015,7 +6454,7 @@ function _M0FP313STW135_2d202612moondocklint5rules20has__pipe__to__shell(cmd) {
           break _L;
         }
         const lower = _M0MPC16string6String9to__lower(seg);
-        const has_fetcher = _M0MPC16string6String8contains(lower, _M0FP313STW135_2d202612moondocklint5rules20has__pipe__to__shellN6recordS2041) || (_M0MPC16string6String8contains(lower, _M0FP313STW135_2d202612moondocklint5rules20has__pipe__to__shellN6recordS2042) || (_M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint5rules20has__pipe__to__shellN6recordS2043) || _M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint5rules20has__pipe__to__shellN6recordS2044)));
+        const has_fetcher = _M0MPC16string6String8contains(lower, _M0FP313STW135_2d202612moondocklint5rules20has__pipe__to__shellN6recordS2189) || (_M0MPC16string6String8contains(lower, _M0FP313STW135_2d202612moondocklint5rules20has__pipe__to__shellN6recordS2190) || (_M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint5rules20has__pipe__to__shellN6recordS2191) || _M0MPC16string6String11has__prefix(lower, _M0FP313STW135_2d202612moondocklint5rules20has__pipe__to__shellN6recordS2192)));
         if (!has_fetcher) {
           break _L;
         }
@@ -6091,10 +6530,10 @@ function _M0FP313STW135_2d202612moondocklint5rules27has__world__writable__chmod(
                     $panic();
                   }
                   const tok = tokens.buf[j];
-                  if (_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules27has__world__writable__chmodN6recordS2061)) {
+                  if (_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules27has__world__writable__chmodN6recordS2209)) {
                     break _L;
                   }
-                  if (tok === "777" || (tok === "0777" || (tok === "666" || (tok === "0666" || (_M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules27has__world__writable__chmodN6recordS2062) || (_M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules27has__world__writable__chmodN6recordS2063) || _M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules27has__world__writable__chmodN6recordS2064))))))) {
+                  if (tok === "777" || (tok === "0777" || (tok === "666" || (tok === "0666" || (_M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules27has__world__writable__chmodN6recordS2210) || (_M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules27has__world__writable__chmodN6recordS2211) || _M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules27has__world__writable__chmodN6recordS2212))))))) {
                     return true;
                   }
                   break;
@@ -6147,8 +6586,8 @@ function _M0FP313STW135_2d202612moondocklint5rules18parse__int__strict(s) {
   return val;
 }
 function _M0FP313STW135_2d202612moondocklint5rules20check__expose__token(tok) {
-  if (_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules20check__expose__tokenN6recordS2087)) {
-    return _M0FP313STW135_2d202612moondocklint5rules20check__expose__tokenN5tupleS2088;
+  if (_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules20check__expose__tokenN6recordS2235)) {
+    return _M0FP313STW135_2d202612moondocklint5rules20check__expose__tokenN5tupleS2236;
   }
   const parts = _M0FP313STW135_2d202612moondocklint5rules11split__char(tok, 47);
   if (0 >= parts.len) {
@@ -6244,7 +6683,7 @@ function _M0FP313STW135_2d202612moondocklint5rules20check__expose__token(tok) {
       break;
     }
   }
-  return _M0FP313STW135_2d202612moondocklint5rules20check__expose__tokenN5tupleS2089;
+  return _M0FP313STW135_2d202612moondocklint5rules20check__expose__tokenN5tupleS2237;
 }
 function _M0FP313STW135_2d202612moondocklint5rules13command__text(form) {
   if (form.$tag === 1) {
@@ -6341,7 +6780,7 @@ function _M0FP313STW135_2d202612moondocklint5rules16invokes__command(cmd, target
                 $panic();
               }
               const tok = tokens.buf[_bind$5];
-              if (_M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules16invokes__commandN6recordS2123) && (!_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules16invokes__commandN6recordS2124) && !_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules16invokes__commandN6recordS2125))) {
+              if (_M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules16invokes__commandN6recordS2271) && (!_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules16invokes__commandN6recordS2272) && !_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules16invokes__commandN6recordS2273))) {
                 idx = idx + 1 | 0;
                 continue;
               }
@@ -6355,7 +6794,7 @@ function _M0FP313STW135_2d202612moondocklint5rules16invokes__command(cmd, target
                     if (_bind$6 < 0 || _bind$6 >= tokens.len) {
                       $panic();
                     }
-                    _tmp$3 = _M0MPC16string6String11has__prefix(tokens.buf[_bind$6], _M0FP313STW135_2d202612moondocklint5rules16invokes__commandN6recordS2126);
+                    _tmp$3 = _M0MPC16string6String11has__prefix(tokens.buf[_bind$6], _M0FP313STW135_2d202612moondocklint5rules16invokes__commandN6recordS2274);
                   } else {
                     _tmp$3 = false;
                   }
@@ -6474,6 +6913,15 @@ function _M0FP313STW135_2d202612moondocklint5rules19normalize__rule__id(id) {
     case "DL3005": {
       return "MDL036";
     }
+    case "DL3026": {
+      return "MDL038";
+    }
+    case "DL3049": {
+      return "MDL039";
+    }
+    case "DL3027": {
+      return "MDL040";
+    }
     default: {
       return u;
     }
@@ -6546,7 +6994,7 @@ function _M0FP313STW135_2d202612moondocklint5rules25stage__inheritance__chain(gr
         const _ = _tmp$2;
         if (_ < _bind$6) {
           const e = _bind$7[_];
-          if (e.consumer_stage === cur && _M0MPC16string6String11has__prefix(e.reason, _M0FP313STW135_2d202612moondocklint5rules25stage__inheritance__chainN6recordS2161)) {
+          if (e.consumer_stage === cur && _M0MPC16string6String11has__prefix(e.reason, _M0FP313STW135_2d202612moondocklint5rules25stage__inheritance__chainN6recordS2309)) {
             parent = e.provider_stage;
             break;
           }
@@ -6629,7 +7077,7 @@ function _M0FP313STW135_2d202612moondocklint5rules20run__security__rules(df, gra
               const _prev = _Some;
               is_local_stage = _prev < stage_idx;
             }
-            const is_var = _M0MPC16string6String11has__prefix(_spec.image, _M0FP313STW135_2d202612moondocklint5rules20run__security__rulesN6recordS2187);
+            const is_var = _M0MPC16string6String11has__prefix(_spec.image, _M0FP313STW135_2d202612moondocklint5rules20run__security__rulesN6recordS2335);
             let _tmp$3;
             const _p = "scratch";
             if (!(img_lower === _p)) {
@@ -7048,7 +7496,7 @@ function _M0FP313STW135_2d202612moondocklint5rules20run__security__rules(df, gra
           _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(out, new _M0TP313STW135_2d202612moondocklint3ast10Diagnostic("MDL001", 1, 0, _tmp$5, _string_builder.val, "Switch back to a dedicated non-root user before `CMD`/`ENTRYPOINT`.", false));
         }
       }
-      const is_distroless = _M0MPC16string6String8contains(_M0MPC16string6String9to__lower(root_from_spec.image), _M0FP313STW135_2d202612moondocklint5rules20run__security__rulesN6recordS2188);
+      const is_distroless = _M0MPC16string6String8contains(_M0MPC16string6String9to__lower(root_from_spec.image), _M0FP313STW135_2d202612moondocklint5rules20run__security__rulesN6recordS2336);
       if (!has_healthcheck && (!from_ignores_mdl007 && !is_distroless)) {
         _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(out, new _M0TP313STW135_2d202612moondocklint3ast10Diagnostic("MDL007", 2, 0, final_stage.span, "Final stage does not define a `HEALTHCHECK` instruction.", "Add a `HEALTHCHECK` (e.g., `HEALTHCHECK --interval=30s --timeout=3s CMD curl -f http://localhost:8080/health || exit 1`) or `HEALTHCHECK NONE` if managed externally.", false));
         return;
@@ -7064,47 +7512,47 @@ function _M0FP313STW135_2d202612moondocklint5rules20run__security__rules(df, gra
 }
 function _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__tool(cmd) {
   const l = _M0MPC16string6String9to__lower(cmd);
-  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2338) || _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2339)) {
-    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2340;
+  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2486) || _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2487)) {
+    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2488;
   }
-  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2341) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2342) || l === "pnpm i")) {
-    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2343;
+  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2489) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2490) || l === "pnpm i")) {
+    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2491;
   }
-  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2344) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2345) || l === "bun i")) {
-    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2346;
+  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2492) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2493) || l === "bun i")) {
+    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2494;
   }
-  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2347) || (l === "yarn" || _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2348))) {
-    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2349;
+  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2495) || (l === "yarn" || _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2496))) {
+    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2497;
   }
-  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2350) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2351) || _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2352))) {
-    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2353;
+  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2498) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2499) || _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2500))) {
+    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2501;
   }
-  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2354) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2355) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2356) || _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2357)))) {
-    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2358;
+  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2502) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2503) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2504) || _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2505)))) {
+    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2506;
   }
-  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2359)) {
-    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2360;
+  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2507)) {
+    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2508;
   }
-  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2361) || _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2362)) {
-    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2363;
+  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2509) || _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2510)) {
+    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2511;
   }
-  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2364) || _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2365)) {
-    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2366;
+  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2512) || _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2513)) {
+    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2514;
   }
-  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2367)) {
-    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2368;
+  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2515)) {
+    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2516;
   }
-  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2369)) {
-    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2370;
+  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2517)) {
+    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2518;
   }
-  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2371)) {
-    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2372;
+  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2519)) {
+    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2520;
   }
-  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2373)) {
-    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2374;
+  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2521)) {
+    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2522;
   }
-  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2375)) {
-    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2376;
+  if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6recordS2523)) {
+    return _M0FP313STW135_2d202612moondocklint5rules26detect__dep__install__toolN6constrS2524;
   }
   return undefined;
 }
@@ -7256,7 +7704,7 @@ function _M0FP313STW135_2d202612moondocklint5rules17has__cache__mount(flags) {
     const _ = _tmp;
     if (_ < _bind) {
       const f = _bind$2[_];
-      if (_M0MPC16string6String8contains(_M0MPC16string6String9to__lower(f), _M0FP313STW135_2d202612moondocklint5rules17has__cache__mountN6recordS2420)) {
+      if (_M0MPC16string6String8contains(_M0MPC16string6String9to__lower(f), _M0FP313STW135_2d202612moondocklint5rules17has__cache__mountN6recordS2568)) {
         return true;
       }
       _tmp = _ + 1 | 0;
@@ -7426,11 +7874,11 @@ function _M0FP313STW135_2d202612moondocklint5rules37has__pip__install__without__
 }
 function _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__clean(cmd) {
   const l = _M0MPC16string6String9to__lower(cmd);
-  const has_install = _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2457) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2458) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2459) || _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2460)));
+  const has_install = _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2605) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2606) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2607) || _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2608)));
   if (!has_install) {
     return false;
   }
-  return !(_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2461) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2462) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2463) || _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2464))));
+  return !(_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2609) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2610) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2611) || _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules29has__yum__dnf__without__cleanN6recordS2612))));
 }
 function _M0FP313STW135_2d202612moondocklint5rules30inherited__pip__no__cache__env(graph, stage_idx) {
   const chain = _M0FP313STW135_2d202612moondocklint5rules25stage__inheritance__chain(graph, stage_idx);
@@ -7536,7 +7984,7 @@ function _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copy(spec) {
     if (_ < _bind$2) {
       const src = _bind$3[_];
       const l = _M0MPC16string6String9to__lower(src);
-      if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2501) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2502) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2503) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2504) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2505) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2506) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2507) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2508) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2509) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2510) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2511) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2512) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2513) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2514) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2515) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2516) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2517) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2518) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2519) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2520) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2521) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2522) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2523) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2524) || _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2525))))))))))))))))))))))))) {
+      if (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2649) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2650) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2651) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2652) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2653) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2654) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2655) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2656) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2657) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2658) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2659) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2660) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2661) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2662) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2663) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2664) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2665) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2666) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2667) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2668) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2669) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2670) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2671) || (_M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2672) || _M0MPC16string6String8contains(l, _M0FP313STW135_2d202612moondocklint5rules18is__manifest__copyN6recordS2673))))))))))))))))))))))))) {
         return true;
       }
       _tmp = _ + 1 | 0;
@@ -7650,11 +8098,23 @@ function _M0FP313STW135_2d202612moondocklint5rules17run__cache__rules(graph, out
                   if (apt_upd && (!apt_inst && !_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL011"))) {
                     _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(out, new _M0TP313STW135_2d202612moondocklint3ast10Diagnostic("MDL011", 1, 1, inst.span, "`apt-get update` is executed in its own `RUN` layer without `apt-get install`.", "Chain `apt-get update && apt-get install -y --no-install-recommends ...` in the same `RUN` instruction to avoid stale package index cache.", false));
                   }
-                  if (apt_inst && (!_M0MPC16string6String8contains(cmd, _M0FP313STW135_2d202612moondocklint5rules17run__cache__rulesN6recordS2534) && !_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL012"))) {
+                  if (apt_inst && (!_M0MPC16string6String8contains(cmd, _M0FP313STW135_2d202612moondocklint5rules17run__cache__rulesN6recordS2682) && !_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL012"))) {
                     _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(out, new _M0TP313STW135_2d202612moondocklint3ast10Diagnostic("MDL012", 2, 1, inst.span, "`apt-get install` without `--no-install-recommends` pulls unnecessary extra packages.", "Add `--no-install-recommends` to `apt-get install` to reduce image size.", true));
                   }
-                  if (apt_inst && (!uses_cache_mount && (!_M0MPC16string6String8contains(cmd, _M0FP313STW135_2d202612moondocklint5rules17run__cache__rulesN6recordS2535) && !_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL013")))) {
-                    _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(out, new _M0TP313STW135_2d202612moondocklint3ast10Diagnostic("MDL013", 1, 1, inst.span, "`apt-get install` does not remove `/var/lib/apt/lists/*` in the same layer.", "Append `&& rm -rf /var/lib/apt/lists/*` at the end of the `RUN` instruction (or use a BuildKit cache mount).", false));
+                  if (apt_inst && (!uses_cache_mount && (!_M0MPC16string6String8contains(cmd, _M0FP313STW135_2d202612moondocklint5rules17run__cache__rulesN6recordS2683) && !_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL013")))) {
+                    let can_autofix_lists;
+                    if (inst.span.start_line === inst.span.end_line) {
+                      let _tmp$4;
+                      if (_form.$tag === 1) {
+                        _tmp$4 = !_M0MPC16string6String8contains(cmd, _M0FP313STW135_2d202612moondocklint5rules17run__cache__rulesN6recordS2684);
+                      } else {
+                        _tmp$4 = false;
+                      }
+                      can_autofix_lists = _tmp$4;
+                    } else {
+                      can_autofix_lists = false;
+                    }
+                    _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(out, new _M0TP313STW135_2d202612moondocklint3ast10Diagnostic("MDL013", 1, 1, inst.span, "`apt-get install` does not remove `/var/lib/apt/lists/*` in the same layer.", "Append `&& rm -rf /var/lib/apt/lists/*` at the end of the `RUN` instruction (or use a BuildKit cache mount).", can_autofix_lists));
                   }
                   if (!uses_cache_mount && (_M0FP313STW135_2d202612moondocklint5rules33has__apk__add__without__no__cache(cmd) && !_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL014"))) {
                     _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(out, new _M0TP313STW135_2d202612moondocklint3ast10Diagnostic("MDL014", 1, 1, inst.span, "`apk add` used without `--no-cache`, leaving package index cache in the image layer.", "Use `apk add --no-cache <packages>` to keep Alpine layers minimal.", true));
@@ -7701,6 +8161,403 @@ function _M0FP313STW135_2d202612moondocklint5rules17run__cache__rules(graph, out
     }
   }
 }
+function _M0FP313STW135_2d202612moondocklint5rules13join__strings(items, sep) {
+  const buf = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < items.len) {
+      if (i > 0) {
+        buf.val = `${buf.val}${sep}`;
+      }
+      if (i < 0 || i >= items.len) {
+        $panic();
+      }
+      const _p = items.buf[i];
+      buf.val = `${buf.val}${_p}`;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return buf.val;
+}
+function _M0FP313STW135_2d202612moondocklint5rules26matches__trusted__registry(full_image, trusted_registries) {
+  const img = _M0MPC16string6String9to__lower(full_image);
+  const _bind = trusted_registries.len;
+  const _bind$2 = trusted_registries.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const raw = _bind$2[_];
+      _L: {
+        const entry = _M0MPC16string6String9to__lower(_M0FP313STW135_2d202612moondocklint6parser8trim__ws(raw));
+        if (entry === "") {
+          break _L;
+        }
+        if (img === entry || _M0MPC16string6String11has__prefix(img, new _M0TPC16string10StringView(entry, 0, entry.length))) {
+          return true;
+        }
+        let _tmp$2;
+        if (!_M0MPC16string6String11has__suffix(entry, _M0FP313STW135_2d202612moondocklint5rules26matches__trusted__registryN6recordS2740)) {
+          let _tmp$3;
+          if (!_M0MPC16string6String11has__suffix(entry, _M0FP313STW135_2d202612moondocklint5rules26matches__trusted__registryN6recordS2741)) {
+            let _tmp$4;
+            const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder, entry);
+            const _p = "/";
+            _string_builder.val = `${_string_builder.val}${_p}`;
+            const _bind$3 = _string_builder.val;
+            if (_M0MPC16string6String11has__prefix(img, new _M0TPC16string10StringView(_bind$3, 0, _bind$3.length))) {
+              _tmp$4 = true;
+            } else {
+              const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+              _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, entry);
+              const _p$2 = ":";
+              _string_builder$2.val = `${_string_builder$2.val}${_p$2}`;
+              const _bind$4 = _string_builder$2.val;
+              _tmp$4 = _M0MPC16string6String11has__prefix(img, new _M0TPC16string10StringView(_bind$4, 0, _bind$4.length));
+            }
+            _tmp$3 = _tmp$4;
+          } else {
+            _tmp$3 = false;
+          }
+          _tmp$2 = _tmp$3;
+        } else {
+          _tmp$2 = false;
+        }
+        if (_tmp$2) {
+          return true;
+        }
+        break _L;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return false;
+}
+function _M0FP313STW135_2d202612moondocklint5rules18run__policy__rules(df, graph, policy, out) {
+  const _bind = policy.dockerignore;
+  if (_bind === undefined) {
+  } else {
+    const _Some = _bind;
+    const _ignore_text = _Some;
+    const parsed = _M0FP313STW135_2d202612moondocklint6parser19parse__dockerignore(_ignore_text);
+    const missing = new _M0TPB5ArrayGsE([], 0);
+    if (!_M0MP313STW135_2d202612moondocklint6parser16DockerignoreFile11is__ignored(parsed, ".git")) {
+      _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(missing, ".git");
+    }
+    if (!_M0MP313STW135_2d202612moondocklint6parser16DockerignoreFile11is__ignored(parsed, ".env")) {
+      _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(missing, ".env");
+    }
+    if (!(missing.len === 0)) {
+      const missing_str = _M0FP313STW135_2d202612moondocklint5rules13join__strings(missing, ", ");
+      const _bind$2 = df.instructions;
+      const _bind$3 = _bind$2.len;
+      const _bind$4 = _bind$2.buf;
+      let _tmp = 0;
+      while (true) {
+        const _ = _tmp;
+        if (_ < _bind$3) {
+          const inst = _bind$4[_];
+          let spec;
+          _L: {
+            _L$2: {
+              const _bind$5 = inst.kind;
+              switch (_bind$5.$tag) {
+                case 2: {
+                  const _Copy = _bind$5;
+                  const _spec = _Copy._0;
+                  spec = _spec;
+                  break _L$2;
+                }
+                case 3: {
+                  const _Add = _bind$5;
+                  const _spec$2 = _Add._0;
+                  spec = _spec$2;
+                  break _L$2;
+                }
+              }
+              break _L;
+            }
+            if (_M0FP313STW135_2d202612moondocklint5rules24is__broad__context__copy(spec) && !_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL037")) {
+              const _tmp$2 = inst.span;
+              const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+              const _p = "Broad context copy (`COPY . .`) with `.dockerignore` not excluding: ";
+              _string_builder.val = `${_string_builder.val}${_p}`;
+              _M0MPB13StringBuilder13write__objectGsE(_string_builder, missing_str);
+              const _p$2 = ".";
+              _string_builder.val = `${_string_builder.val}${_p$2}`;
+              const _tmp$3 = _string_builder.val;
+              const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+              const _p$3 = "Add `";
+              _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+              _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, missing_str);
+              const _p$4 = "` entries to `.dockerignore` so secrets and VCS history are excluded from the build context.";
+              _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+              _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(out, new _M0TP313STW135_2d202612moondocklint3ast10Diagnostic("MDL037", 1, 0, _tmp$2, _tmp$3, _string_builder$2.val, false));
+            }
+          }
+          _tmp = _ + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+    }
+  }
+  const _p = policy.trusted_registries;
+  if (!(_p.len === 0)) {
+    const _bind$2 = [];
+    const stage_aliases = _M0MPB3Map3MapGsiE(new _M0TPB9ArrayViewGUsiEE(_bind$2, 0, 0), undefined);
+    const _bind$3 = graph.stages;
+    const _bind$4 = _bind$3.len;
+    const _bind$5 = _bind$3.buf;
+    let _tmp = 0;
+    while (true) {
+      const _ = _tmp;
+      if (_ < _bind$4) {
+        const st = _bind$5[_];
+        const _bind$6 = st.alias_name;
+        if (_bind$6 === undefined) {
+        } else {
+          const _Some = _bind$6;
+          const _a = _Some;
+          _M0MPB3Map3setGsiE(stage_aliases, _M0MPC16string6String9to__lower(_a), st.index);
+        }
+        _tmp = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    let stage_idx = -1;
+    const _bind$6 = df.instructions;
+    const _bind$7 = _bind$6.len;
+    const _bind$8 = _bind$6.buf;
+    let _tmp$2 = 0;
+    while (true) {
+      const _ = _tmp$2;
+      if (_ < _bind$7) {
+        const inst = _bind$8[_];
+        const _bind$9 = inst.kind;
+        if (_bind$9.$tag === 0) {
+          const _From = _bind$9;
+          const _spec = _From._0;
+          stage_idx = stage_idx + 1 | 0;
+          if (!_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL038")) {
+            const img_lower = _M0MPC16string6String9to__lower(_spec.image);
+            const _bind$10 = _M0MPB3Map3getGsiE(stage_aliases, img_lower);
+            let is_local_stage;
+            if (_bind$10 === undefined) {
+              is_local_stage = false;
+            } else {
+              const _Some = _bind$10;
+              const _prev = _Some;
+              is_local_stage = _prev < stage_idx;
+            }
+            const is_var = _M0MPC16string6String11has__prefix(_spec.image, _M0FP313STW135_2d202612moondocklint5rules18run__policy__rulesN6recordS2756);
+            let _tmp$3;
+            const _p$2 = "scratch";
+            if (!(img_lower === _p$2)) {
+              _tmp$3 = !is_local_stage && !is_var;
+            } else {
+              _tmp$3 = false;
+            }
+            if (_tmp$3) {
+              const full_img = _M0FP313STW135_2d202612moondocklint5graph19format__from__image(_spec);
+              if (!_M0FP313STW135_2d202612moondocklint5rules26matches__trusted__registry(full_img, policy.trusted_registries)) {
+                const allowed = _M0FP313STW135_2d202612moondocklint5rules13join__strings(policy.trusted_registries, ", ");
+                const _tmp$4 = inst.span;
+                const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                const _p$3 = "Base image `";
+                _string_builder.val = `${_string_builder.val}${_p$3}`;
+                _M0MPB13StringBuilder13write__objectGsE(_string_builder, full_img);
+                const _p$4 = "` does not match any trusted registry (`";
+                _string_builder.val = `${_string_builder.val}${_p$4}`;
+                _M0MPB13StringBuilder13write__objectGsE(_string_builder, allowed);
+                const _p$5 = "`).";
+                _string_builder.val = `${_string_builder.val}${_p$5}`;
+                _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(out, new _M0TP313STW135_2d202612moondocklint3ast10Diagnostic("MDL038", 0, 0, _tmp$4, _string_builder.val, "Use an approved base image from your organization's trusted registry allowlist.", false));
+              }
+            }
+          }
+        }
+        _tmp$2 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  }
+  let _tmp;
+  const _p$2 = policy.required_labels;
+  if (!(_p$2.len === 0)) {
+    const _p$3 = graph.stages;
+    _tmp = !(_p$3.len === 0);
+  } else {
+    _tmp = false;
+  }
+  if (_tmp) {
+    const _bind$2 = graph.target_stage;
+    let target_idx;
+    if (_bind$2 === undefined) {
+      target_idx = graph.stages.len - 1 | 0;
+    } else {
+      const _Some = _bind$2;
+      target_idx = _Some;
+    }
+    const _bind$3 = graph.stages;
+    if (target_idx < 0 || target_idx >= _bind$3.len) {
+      $panic();
+    }
+    const target_stage = _bind$3.buf[target_idx];
+    let target_from_inst = undefined;
+    let seen_from = 0;
+    const _bind$4 = df.instructions;
+    const _bind$5 = _bind$4.len;
+    const _bind$6 = _bind$4.buf;
+    let _tmp$2 = 0;
+    while (true) {
+      const _ = _tmp$2;
+      if (_ < _bind$5) {
+        const inst = _bind$6[_];
+        const _bind$7 = inst.kind;
+        if (_bind$7.$tag === 0) {
+          if (seen_from === target_idx) {
+            target_from_inst = inst;
+          }
+          seen_from = seen_from + 1 | 0;
+        }
+        _tmp$2 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _bind$7 = target_from_inst;
+    let ignored_mdl039;
+    if (_bind$7 === undefined) {
+      ignored_mdl039 = false;
+    } else {
+      const _Some = _bind$7;
+      const _fi = _Some;
+      ignored_mdl039 = _M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(_fi, "MDL039");
+    }
+    if (!ignored_mdl039) {
+      const _bind$8 = [];
+      const defined_labels = _M0MPB3Map3MapGsbE(new _M0TPB9ArrayViewGUsbEE(_bind$8, 0, 0), undefined);
+      const chain = _M0FP313STW135_2d202612moondocklint5rules25stage__inheritance__chain(graph, target_idx);
+      const _bind$9 = chain.len;
+      const _bind$10 = chain.buf;
+      let _tmp$3 = 0;
+      while (true) {
+        const _ = _tmp$3;
+        if (_ < _bind$9) {
+          const st = _bind$10[_];
+          const _bind$11 = st.instructions;
+          const _bind$12 = _bind$11.len;
+          const _bind$13 = _bind$11.buf;
+          let _tmp$4 = 0;
+          while (true) {
+            const _$2 = _tmp$4;
+            if (_$2 < _bind$12) {
+              const inst = _bind$13[_$2];
+              const _bind$14 = inst.kind;
+              if (_bind$14.$tag === 9) {
+                const _Label = _bind$14;
+                const _kvs = _Label._0;
+                const _bind$15 = _kvs.len;
+                const _bind$16 = _kvs.buf;
+                let _tmp$5 = 0;
+                while (true) {
+                  const _$3 = _tmp$5;
+                  if (_$3 < _bind$15) {
+                    const kv = _bind$16[_$3];
+                    _M0MPB3Map3setGsbE(defined_labels, _M0MPC16string6String9to__lower(kv.key), true);
+                    _tmp$5 = _$3 + 1 | 0;
+                    continue;
+                  } else {
+                    break;
+                  }
+                }
+              }
+              _tmp$4 = _$2 + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          _tmp$3 = _ + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      const _bind$11 = policy.required_labels;
+      const _bind$12 = _bind$11.len;
+      const _bind$13 = _bind$11.buf;
+      let _tmp$4 = 0;
+      while (true) {
+        const _ = _tmp$4;
+        if (_ < _bind$12) {
+          const req = _bind$13[_];
+          const key = _M0FP313STW135_2d202612moondocklint6parser8trim__ws(req);
+          let _tmp$5;
+          const _p$3 = "";
+          if (!(key === _p$3)) {
+            const _bind$14 = _M0MPB3Map3getGsbE(defined_labels, _M0MPC16string6String9to__lower(key));
+            let _tmp$6;
+            if (_bind$14 === -1) {
+              _tmp$6 = false;
+            } else {
+              const _Some = _bind$14;
+              const _x = _Some;
+              if (_x === true) {
+                _tmp$6 = true;
+              } else {
+                _tmp$6 = false;
+              }
+            }
+            _tmp$5 = !_tmp$6;
+          } else {
+            _tmp$5 = false;
+          }
+          if (_tmp$5) {
+            const _tmp$6 = target_stage.span;
+            const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p$4 = "Target stage is missing required label `";
+            _string_builder.val = `${_string_builder.val}${_p$4}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder, key);
+            const _p$5 = "`.";
+            _string_builder.val = `${_string_builder.val}${_p$5}`;
+            const _tmp$7 = _string_builder.val;
+            const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p$6 = "Add `LABEL ";
+            _string_builder$2.val = `${_string_builder$2.val}${_p$6}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, key);
+            const _p$7 = "=\"...\"` to the final/target stage or an inherited base stage.";
+            _string_builder$2.val = `${_string_builder$2.val}${_p$7}`;
+            _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(out, new _M0TP313STW135_2d202612moondocklint3ast10Diagnostic("MDL039", 2, 4, _tmp$6, _tmp$7, _string_builder$2.val, false));
+          }
+          _tmp$4 = _ + 1 | 0;
+          continue;
+        } else {
+          return;
+        }
+      }
+    } else {
+      return;
+    }
+  } else {
+    return;
+  }
+}
 function _M0FP313STW135_2d202612moondocklint5rules32detect__system__package__upgrade(cmd) {
   const segments = _M0FP313STW135_2d202612moondocklint5rules22split__shell__segments(cmd);
   const _bind = segments.len;
@@ -7724,7 +8581,7 @@ function _M0FP313STW135_2d202612moondocklint5rules32detect__system__package__upg
               tool = tok;
               break _L;
             }
-            if (tool === "" || _M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules32detect__system__package__upgradeN6recordS2585)) {
+            if (tool === "" || _M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules32detect__system__package__upgradeN6recordS2864)) {
               break _L;
             }
             if ((tool === "apt-get" || tool === "apt") && (tok === "upgrade" || (tok === "dist-upgrade" || tok === "full-upgrade"))) {
@@ -7736,7 +8593,7 @@ function _M0FP313STW135_2d202612moondocklint5rules32detect__system__package__upg
               return _string_builder.val;
             }
             if (tool === "apk" && tok === "upgrade") {
-              return _M0FP313STW135_2d202612moondocklint5rules32detect__system__package__upgradeN6constrS2586;
+              return _M0FP313STW135_2d202612moondocklint5rules32detect__system__package__upgradeN6constrS2865;
             }
             if ((tool === "yum" || tool === "dnf") && (tok === "upgrade" || tok === "update")) {
               const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
@@ -7762,8 +8619,72 @@ function _M0FP313STW135_2d202612moondocklint5rules32detect__system__package__upg
   }
   return undefined;
 }
+function _M0FP313STW135_2d202612moondocklint5rules26detect__unstable__apt__cli(cmd) {
+  const segments = _M0FP313STW135_2d202612moondocklint5rules22split__shell__segments(cmd);
+  const _bind = segments.len;
+  const _bind$2 = segments.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const seg = _bind$2[_];
+      const tokens = _M0FP313STW135_2d202612moondocklint6parser20split__shell__tokens(seg);
+      let idx = 0;
+      while (true) {
+        if (idx < tokens.len) {
+          const _bind$3 = idx;
+          if (_bind$3 < 0 || _bind$3 >= tokens.len) {
+            $panic();
+          }
+          const tok = tokens.buf[_bind$3];
+          if (_M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules26detect__unstable__apt__cliN6recordS2883) && (!_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules26detect__unstable__apt__cliN6recordS2884) && !_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules26detect__unstable__apt__cliN6recordS2885))) {
+            idx = idx + 1 | 0;
+            continue;
+          }
+          if (tok === "apt") {
+            let _tmp$2 = idx + 1 | 0;
+            while (true) {
+              const j = _tmp$2;
+              if (j < tokens.len) {
+                _L: {
+                  if (j < 0 || j >= tokens.len) {
+                    $panic();
+                  }
+                  const sub = tokens.buf[j];
+                  if (_M0MPC16string6String11has__prefix(sub, _M0FP313STW135_2d202612moondocklint5rules26detect__unstable__apt__cliN6recordS2886)) {
+                    break _L;
+                  }
+                  if (sub === "update" || (sub === "install" || (sub === "upgrade" || (sub === "dist-upgrade" || (sub === "full-upgrade" || (sub === "remove" || sub === "purge")))))) {
+                    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                    const _p = "apt ";
+                    _string_builder.val = `${_string_builder.val}${_p}`;
+                    _M0MPB13StringBuilder13write__objectGsE(_string_builder, sub);
+                    return _string_builder.val;
+                  }
+                  break;
+                }
+                _tmp$2 = j + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+          }
+          break;
+        } else {
+          break;
+        }
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
 function _M0FP313STW135_2d202612moondocklint5rules25enables__pipefail__inline(cmd) {
-  return _M0MPC16string6String8contains(cmd, _M0FP313STW135_2d202612moondocklint5rules25enables__pipefail__inlineN6recordS2604) || (_M0MPC16string6String8contains(cmd, _M0FP313STW135_2d202612moondocklint5rules25enables__pipefail__inlineN6recordS2605) || (_M0MPC16string6String8contains(cmd, _M0FP313STW135_2d202612moondocklint5rules25enables__pipefail__inlineN6recordS2606) || _M0MPC16string6String8contains(cmd, _M0FP313STW135_2d202612moondocklint5rules25enables__pipefail__inlineN6recordS2607)));
+  return _M0MPC16string6String8contains(cmd, _M0FP313STW135_2d202612moondocklint5rules25enables__pipefail__inlineN6recordS2904) || (_M0MPC16string6String8contains(cmd, _M0FP313STW135_2d202612moondocklint5rules25enables__pipefail__inlineN6recordS2905) || (_M0MPC16string6String8contains(cmd, _M0FP313STW135_2d202612moondocklint5rules25enables__pipefail__inlineN6recordS2906) || _M0MPC16string6String8contains(cmd, _M0FP313STW135_2d202612moondocklint5rules25enables__pipefail__inlineN6recordS2907)));
 }
 function _M0FP313STW135_2d202612moondocklint5rules20is__arg__ident__char(c) {
   return c >= 65 && c <= 90 || (c >= 97 && c <= 122 || (c >= 48 && c <= 57 || c === 95));
@@ -8012,22 +8933,22 @@ function _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packages(cmd
                 skip_next = true;
                 break _L$2;
               }
-              if (_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2633) || (tok === "." || (_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2634) || (_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2635) || (_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2636) || (_M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2637) || _M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2638))))))) {
+              if (_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2933) || (tok === "." || (_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2934) || (_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2935) || (_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2936) || (_M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2937) || _M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2938))))))) {
                 break _L$2;
               }
               const _bind$3 = mode;
               let is_pinned;
               switch (_bind$3) {
                 case "apt": {
-                  is_pinned = _M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2639);
+                  is_pinned = _M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2939);
                   break;
                 }
                 case "apk": {
-                  is_pinned = _M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2640) || (_M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2641) || _M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2642));
+                  is_pinned = _M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2940) || (_M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2941) || _M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2942));
                   break;
                 }
                 case "pip": {
-                  is_pinned = _M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2643) || (_M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2644) || (_M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2645) || (_M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2646) || _M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2647))));
+                  is_pinned = _M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2943) || (_M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2944) || (_M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2945) || (_M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2946) || _M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules24find__unpinned__packagesN6recordS2947))));
                   break;
                 }
                 default: {
@@ -8085,7 +9006,7 @@ function _M0FP313STW135_2d202612moondocklint5rules31has__apt__install__without__
                 if (tok === "-y" || (tok === "--yes" || (tok === "--assume-yes" || tok === "-qq"))) {
                   saw_yes = true;
                 } else {
-                  if (_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules31has__apt__install__without__yesN6recordS2673) && (!_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules31has__apt__install__without__yesN6recordS2674) && _M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules31has__apt__install__without__yesN6recordS2675))) {
+                  if (_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules31has__apt__install__without__yesN6recordS2973) && (!_M0MPC16string6String11has__prefix(tok, _M0FP313STW135_2d202612moondocklint5rules31has__apt__install__without__yesN6recordS2974) && _M0MPC16string6String8contains(tok, _M0FP313STW135_2d202612moondocklint5rules31has__apt__install__without__yesN6recordS2975))) {
                     saw_yes = true;
                   }
                 }
@@ -8199,7 +9120,7 @@ function _M0FP313STW135_2d202612moondocklint5rules21is__absolute__workdir(path) 
   if (t === "") {
     return false;
   }
-  if (_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules21is__absolute__workdirN6recordS2721) || (_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules21is__absolute__workdirN6recordS2722) || _M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules21is__absolute__workdirN6recordS2723))) {
+  if (_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules21is__absolute__workdirN6recordS3021) || (_M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules21is__absolute__workdirN6recordS3022) || _M0MPC16string6String11has__prefix(t, _M0FP313STW135_2d202612moondocklint5rules21is__absolute__workdirN6recordS3023))) {
     return true;
   }
   const chars = _M0MPC16string6String9to__array(t);
@@ -8268,28 +9189,6 @@ function _M0FP313STW135_2d202612moondocklint5rules21is__absolute__workdir(path) 
 }
 function _M0FP313STW135_2d202612moondocklint5rules26is__builtin__buildkit__arg(name) {
   return name === "TARGETPLATFORM" || (name === "TARGETOS" || (name === "TARGETARCH" || (name === "TARGETVARIANT" || (name === "BUILDPLATFORM" || (name === "BUILDOS" || (name === "BUILDARCH" || name === "BUILDVARIANT"))))));
-}
-function _M0FP313STW135_2d202612moondocklint5rules13join__strings(items, sep) {
-  const buf = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-  let _tmp = 0;
-  while (true) {
-    const i = _tmp;
-    if (i < items.len) {
-      if (i > 0) {
-        buf.val = `${buf.val}${sep}`;
-      }
-      if (i < 0 || i >= items.len) {
-        $panic();
-      }
-      const _p = items.buf[i];
-      buf.val = `${buf.val}${_p}`;
-      _tmp = i + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  return buf.val;
 }
 function _M0FP313STW135_2d202612moondocklint5rules35run__reliability__and__style__rules(df, graph, strict_pinning, out) {
   let _tmp;
@@ -8715,7 +9614,7 @@ function _M0FP313STW135_2d202612moondocklint5rules35run__reliability__and__style
               const _p$4 = _spec.dest;
               const _p$5 = "";
               if (!(_p$4 === _p$5)) {
-                _tmp$11 = !_M0MPC16string6String11has__suffix(_spec.dest, _M0FP313STW135_2d202612moondocklint5rules35run__reliability__and__style__rulesN6recordS2733) && !_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL030");
+                _tmp$11 = !_M0MPC16string6String11has__suffix(_spec.dest, _M0FP313STW135_2d202612moondocklint5rules35run__reliability__and__style__rulesN6recordS3028) && !_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL030");
               } else {
                 _tmp$11 = false;
               }
@@ -8867,13 +9766,29 @@ function _M0FP313STW135_2d202612moondocklint5rules35run__reliability__and__style
               if (_M0FP313STW135_2d202612moondocklint5rules17has__single__pipe(cmd) && (!shell_has_pipefail && (!_M0FP313STW135_2d202612moondocklint5rules25enables__pipefail__inline(cmd) && !_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL027")))) {
                 _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(out, new _M0TP313STW135_2d202612moondocklint3ast10Diagnostic("MDL027", 1, 3, inst.span, "Pipe `|` in `RUN` without `pipefail` masks upstream command failures.", "Add `SHELL [\"/bin/bash\", \"-o\", \"pipefail\", \"-c\"]` or prefix the command with `set -o pipefail;`.", false));
               }
-              if (_M0FP313STW135_2d202612moondocklint5rules31has__apt__install__without__yes(cmd) && !_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL033")) {
-                _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(out, new _M0TP313STW135_2d202612moondocklint3ast10Diagnostic("MDL033", 1, 3, inst.span, "`apt-get install` without `-y` / `--yes` will fail or hang in non-interactive Docker builds.", "Pass `-y` (e.g., `apt-get install -y --no-install-recommends ...`) for non-interactive installs.", true));
-              }
-              const _bind$29 = _M0FP313STW135_2d202612moondocklint5rules32detect__system__package__upgrade(cmd);
+              const _bind$29 = _M0FP313STW135_2d202612moondocklint5rules26detect__unstable__apt__cli(cmd);
               if (_bind$29 === undefined) {
               } else {
                 const _Some = _bind$29;
+                const _apt_cmd = _Some;
+                if (!_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL040")) {
+                  const _tmp$11 = inst.span;
+                  const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                  const _p$2 = "`";
+                  _string_builder.val = `${_string_builder.val}${_p$2}`;
+                  _M0MPB13StringBuilder13write__objectGsE(_string_builder, _apt_cmd);
+                  const _p$3 = "` uses the unstable `apt` CLI interface inside a Dockerfile.";
+                  _string_builder.val = `${_string_builder.val}${_p$3}`;
+                  _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(out, new _M0TP313STW135_2d202612moondocklint3ast10Diagnostic("MDL040", 1, 3, _tmp$11, _string_builder.val, "Use `apt-get` instead of `apt` for stable scripted behavior.", true));
+                }
+              }
+              if (_M0FP313STW135_2d202612moondocklint5rules31has__apt__install__without__yes(cmd) && !_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL033")) {
+                _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(out, new _M0TP313STW135_2d202612moondocklint3ast10Diagnostic("MDL033", 1, 3, inst.span, "`apt-get install` without `-y` / `--yes` will fail or hang in non-interactive Docker builds.", "Pass `-y` (e.g., `apt-get install -y --no-install-recommends ...`) for non-interactive installs.", true));
+              }
+              const _bind$30 = _M0FP313STW135_2d202612moondocklint5rules32detect__system__package__upgrade(cmd);
+              if (_bind$30 === undefined) {
+              } else {
+                const _Some = _bind$30;
                 const _upg_cmd = _Some;
                 if (!_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL036")) {
                   const _tmp$11 = inst.span;
@@ -9011,7 +9926,8 @@ function _M0FP313STW135_2d202612moondocklint5rules17sort__diagnostics(diags) {
     }
   }
 }
-function _M0FP313STW135_2d202612moondocklint5rules5check(df, graph, config) {
+function _M0FP313STW135_2d202612moondocklint5rules19check__with__policy(df, graph, policy) {
+  const config = policy.config;
   const raw = new _M0TPB5ArrayGRP313STW135_2d202612moondocklint3ast10DiagnosticE([], 0);
   const _bind = df.parse_warnings;
   const _bind$2 = _bind.len;
@@ -9031,6 +9947,7 @@ function _M0FP313STW135_2d202612moondocklint5rules5check(df, graph, config) {
   _M0FP313STW135_2d202612moondocklint5rules20run__security__rules(df, graph, raw);
   _M0FP313STW135_2d202612moondocklint5rules17run__cache__rules(graph, raw);
   _M0FP313STW135_2d202612moondocklint5rules35run__reliability__and__style__rules(df, graph, config.strict_pinning, raw);
+  _M0FP313STW135_2d202612moondocklint5rules18run__policy__rules(df, graph, policy, raw);
   const filtered = new _M0TPB5ArrayGRP313STW135_2d202612moondocklint3ast10DiagnosticE([], 0);
   const _bind$4 = raw.len;
   const _bind$5 = raw.buf;
@@ -9648,7 +10565,7 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
                 val = _Some;
               }
               let formatted_val;
-              if (_M0MPC16string6String8contains(val, _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3031) || _M0MPC16string6String8contains(val, _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3032)) {
+              if (_M0MPC16string6String8contains(val, _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3331) || _M0MPC16string6String8contains(val, _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3332)) {
                 const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
                 const _p$3 = "\"";
                 _string_builder.val = `${_string_builder.val}${_p$3}`;
@@ -9741,7 +10658,7 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
                   const _p$3 = _spec$2.dest;
                   const _p$4 = "";
                   if (!(_p$3 === _p$4)) {
-                    _tmp$8 = !_M0MPC16string6String11has__suffix(_spec$2.dest, _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3033) && !_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL030");
+                    _tmp$8 = !_M0MPC16string6String11has__suffix(_spec$2.dest, _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3333) && !_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL030");
                   } else {
                     _tmp$8 = false;
                   }
@@ -9860,7 +10777,7 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
                   if (ln_i < 0 || ln_i >= out_lines.len) {
                     $panic();
                   }
-                  if (_M0MPC16string6String11has__prefix(_M0FP313STW135_2d202612moondocklint6parser8trim__ws(out_lines.buf[ln_i]), _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3034)) {
+                  if (_M0MPC16string6String11has__prefix(_M0FP313STW135_2d202612moondocklint6parser8trim__ws(out_lines.buf[ln_i]), _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3334)) {
                     break _L$2;
                   }
                   let _tmp$7;
@@ -9872,7 +10789,7 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
                         if (ln_i < 0 || ln_i >= out_lines.len) {
                           $panic();
                         }
-                        _tmp$9 = !_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3035);
+                        _tmp$9 = !_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3335);
                       } else {
                         _tmp$9 = false;
                       }
@@ -9889,7 +10806,7 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
                     if (ln_i < 0 || ln_i >= out_lines.len) {
                       $panic();
                     }
-                    if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3036)) {
+                    if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3336)) {
                       if (ln_i < 0 || ln_i >= out_lines.len) {
                         $panic();
                       }
@@ -9898,7 +10815,7 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
                       if (ln_i < 0 || ln_i >= out_lines.len) {
                         $panic();
                       }
-                      if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3037)) {
+                      if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3337)) {
                         if (ln_i < 0 || ln_i >= out_lines.len) {
                           $panic();
                         }
@@ -9929,7 +10846,7 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
                           if (ln_i < 0 || ln_i >= out_lines.len) {
                             $panic();
                           }
-                          _tmp$11 = !_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3038);
+                          _tmp$11 = !_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3338);
                         } else {
                           _tmp$11 = false;
                         }
@@ -9949,7 +10866,7 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
                     if (ln_i < 0 || ln_i >= out_lines.len) {
                       $panic();
                     }
-                    if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3039)) {
+                    if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3339)) {
                       if (ln_i < 0 || ln_i >= out_lines.len) {
                         $panic();
                       }
@@ -9968,7 +10885,7 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
                       if (ln_i < 0 || ln_i >= out_lines.len) {
                         $panic();
                       }
-                      if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3040)) {
+                      if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3340)) {
                         if (ln_i < 0 || ln_i >= out_lines.len) {
                           $panic();
                         }
@@ -9986,12 +10903,87 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
                       }
                     }
                   }
+                  const _bind$11 = _M0FP313STW135_2d202612moondocklint5rules26detect__unstable__apt__cli(cmd);
+                  if (_bind$11 === undefined) {
+                  } else {
+                    if (!_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL040")) {
+                      let subcmds_buf = ["update", "install", "remove", "purge", "upgrade", "dist-upgrade", "full-upgrade"];
+                      let subcmds_len = 7;
+                      const _bind$12 = subcmds_len;
+                      const _bind$13 = subcmds_buf;
+                      let _tmp$9 = 0;
+                      while (true) {
+                        const _$2 = _tmp$9;
+                        if (_$2 < _bind$12) {
+                          const sub = _bind$13[_$2];
+                          const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                          const _p$3 = "apt ";
+                          _string_builder.val = `${_string_builder.val}${_p$3}`;
+                          _M0MPB13StringBuilder13write__objectGsE(_string_builder, sub);
+                          const needle = _string_builder.val;
+                          const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                          const _p$4 = "apt-get ";
+                          _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+                          _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, sub);
+                          const repl = _string_builder$2.val;
+                          let _tmp$10;
+                          if (ln_i < 0 || ln_i >= out_lines.len) {
+                            $panic();
+                          }
+                          if (_M0MPC16string6String8contains(out_lines.buf[ln_i], new _M0TPC16string10StringView(needle, 0, needle.length))) {
+                            if (ln_i < 0 || ln_i >= out_lines.len) {
+                              $panic();
+                            }
+                            const _tmp$11 = out_lines.buf[ln_i];
+                            const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                            const _p$5 = "apt-get ";
+                            _string_builder$3.val = `${_string_builder$3.val}${_p$5}`;
+                            _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, sub);
+                            const _bind$14 = _string_builder$3.val;
+                            _tmp$10 = !_M0MPC16string6String8contains(_tmp$11, new _M0TPC16string10StringView(_bind$14, 0, _bind$14.length));
+                          } else {
+                            _tmp$10 = false;
+                          }
+                          if (_tmp$10) {
+                            if (ln_i < 0 || ln_i >= out_lines.len) {
+                              $panic();
+                            }
+                            const _bind$14 = _M0FP313STW135_2d202612moondocklint5rules14replace__first(out_lines.buf[ln_i], needle, repl);
+                            if (_bind$14 === undefined) {
+                            } else {
+                              const _Some = _bind$14;
+                              const _updated = _Some;
+                              if (ln_i < 0 || ln_i >= out_lines.len) {
+                                $panic();
+                              }
+                              out_lines.buf[ln_i] = _updated;
+                              const _tmp$11 = ln_i + 1 | 0;
+                              const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                              const _p$5 = "Replaced `";
+                              _string_builder$3.val = `${_string_builder$3.val}${_p$5}`;
+                              _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, needle);
+                              const _p$6 = "` with stable `";
+                              _string_builder$3.val = `${_string_builder$3.val}${_p$6}`;
+                              _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, repl);
+                              const _p$7 = "`";
+                              _string_builder$3.val = `${_string_builder$3.val}${_p$7}`;
+                              _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(applied, new _M0TP313STW135_2d202612moondocklint5rules10AppliedFix("MDL040", _tmp$11, _string_builder$3.val));
+                            }
+                          }
+                          _tmp$9 = _$2 + 1 | 0;
+                          continue;
+                        } else {
+                          break;
+                        }
+                      }
+                    }
+                  }
                   if (_M0FP313STW135_2d202612moondocklint5rules31has__apt__install__without__yes(cmd) && !_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL033")) {
                     let apt_y_patched;
                     if (ln_i < 0 || ln_i >= out_lines.len) {
                       $panic();
                     }
-                    if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3041)) {
+                    if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3341)) {
                       if (ln_i < 0 || ln_i >= out_lines.len) {
                         $panic();
                       }
@@ -10000,7 +10992,7 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
                       if (ln_i < 0 || ln_i >= out_lines.len) {
                         $panic();
                       }
-                      if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3042)) {
+                      if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3342)) {
                         if (ln_i < 0 || ln_i >= out_lines.len) {
                           $panic();
                         }
@@ -10023,13 +11015,13 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
                   let _tmp$9;
                   if (_M0FP313STW135_2d202612moondocklint5rules17has__apt__install(cmd)) {
                     let _tmp$10;
-                    if (!_M0MPC16string6String8contains(cmd, _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3043)) {
+                    if (!_M0MPC16string6String8contains(cmd, _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3343)) {
                       let _tmp$11;
                       if (!_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL012")) {
                         if (ln_i < 0 || ln_i >= out_lines.len) {
                           $panic();
                         }
-                        _tmp$11 = !_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3044);
+                        _tmp$11 = !_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3344);
                       } else {
                         _tmp$11 = false;
                       }
@@ -10046,7 +11038,7 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
                     if (ln_i < 0 || ln_i >= out_lines.len) {
                       $panic();
                     }
-                    if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3045)) {
+                    if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3345)) {
                       if (ln_i < 0 || ln_i >= out_lines.len) {
                         $panic();
                       }
@@ -10055,7 +11047,7 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
                       if (ln_i < 0 || ln_i >= out_lines.len) {
                         $panic();
                       }
-                      if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3046)) {
+                      if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3346)) {
                         if (ln_i < 0 || ln_i >= out_lines.len) {
                           $panic();
                         }
@@ -10064,7 +11056,7 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
                         if (ln_i < 0 || ln_i >= out_lines.len) {
                           $panic();
                         }
-                        if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3047)) {
+                        if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3347)) {
                           if (ln_i < 0 || ln_i >= out_lines.len) {
                             $panic();
                           }
@@ -10073,7 +11065,7 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
                           if (ln_i < 0 || ln_i >= out_lines.len) {
                             $panic();
                           }
-                          if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3048)) {
+                          if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3348)) {
                             if (ln_i < 0 || ln_i >= out_lines.len) {
                               $panic();
                             }
@@ -10082,7 +11074,7 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
                             if (ln_i < 0 || ln_i >= out_lines.len) {
                               $panic();
                             }
-                            if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3049)) {
+                            if (_M0MPC16string6String8contains(out_lines.buf[ln_i], _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3349)) {
                               if (ln_i < 0 || ln_i >= out_lines.len) {
                                 $panic();
                               }
@@ -10111,6 +11103,36 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
                 continue;
               } else {
                 break;
+              }
+            }
+            if (is_single_line) {
+              if (!uses_cache) {
+                if (_M0FP313STW135_2d202612moondocklint5rules17has__apt__install(cmd)) {
+                  if (!_M0MPC16string6String8contains(cmd, _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3350)) {
+                    if (!_M0MPC16string6String8contains(cmd, _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3351)) {
+                      if (_form.$tag === 1) {
+                        if (!_M0FP313STW135_2d202612moondocklint5rules17is__inst__ignored(inst, "MDL013")) {
+                          if (idx < 0 || idx >= out_lines.len) {
+                            $panic();
+                          }
+                          const trimmed_line = _M0FP313STW135_2d202612moondocklint5rules22trim__trailing__spaces(out_lines.buf[idx]);
+                          if (!_M0MPC16string6String8contains(trimmed_line, _M0FP313STW135_2d202612moondocklint5rules7autofixN6recordS3352)) {
+                            const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                            _M0MPB13StringBuilder13write__objectGsE(_string_builder, trimmed_line);
+                            const _p$3 = " && rm -rf /var/lib/apt/lists/*";
+                            _string_builder.val = `${_string_builder.val}${_p$3}`;
+                            const _bind$11 = _string_builder.val;
+                            if (idx < 0 || idx >= out_lines.len) {
+                              $panic();
+                            }
+                            out_lines.buf[idx] = _bind$11;
+                            _M0MPC15array5Array4pushGRP313STW135_2d202612moondocklint3ast10DiagnosticE(applied, new _M0TP313STW135_2d202612moondocklint5rules10AppliedFix("MDL013", inst.span.start_line, "Appended `&& rm -rf /var/lib/apt/lists/*` to clean apt index lists"));
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
               }
             }
             break;
@@ -10146,7 +11168,7 @@ function _M0FP313STW135_2d202612moondocklint5rules7autofix(df) {
   return new _M0TP313STW135_2d202612moondocklint5rules9FixResult(buf.val, applied);
 }
 function _M0FP313STW135_2d202612moondocklint5rules10all__rules() {
-  return new _M0TPB5ArrayGRP313STW135_2d202612moondocklint3ast8RuleInfoE([_M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3168, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL002", "Possible hardcoded secret in ENV or ARG", 0, 0, false, undefined, "Avoid embedding secrets, passwords, API keys, or tokens in ENV/ARG instructions; use BuildKit secret mounts or runtime env injection."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3170, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL004", "Piping remote script directly to shell", 0, 0, false, undefined, "Piping curl/wget directly into sh/bash executes unverified remote code during build."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3172, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL006", "Overly permissive chmod (777 / a+w / o+w)", 0, 0, false, undefined, "Granting world-writable permissions (chmod 777) weakens container filesystem isolation."), new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL007", "Missing HEALTHCHECK in final stage", 2, 0, false, undefined, "Define a HEALTHCHECK instruction in the final runtime stage so orchestrators can verify container readiness."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3174, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3176, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL010", "Layer cache busting before dependency install", 1, 1, false, undefined, "Copying the entire build context (`COPY . .`) before installing dependencies invalidates the dependency cache on every source file change."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3178, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3180, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3182, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3184, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3186, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL016", "Prefer npm ci over npm install", 2, 1, false, undefined, "Use `npm ci` in Docker builds for deterministic lockfile installs and faster CI builds."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3188, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3190, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL019", "Unused build stage", 1, 2, false, undefined, "This build stage is not reachable from the final target stage via `COPY --from` or `FROM`."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3192, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3194, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3196, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3198, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3200, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3202, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3204, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3206, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3208, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL029", "Legacy ENV key value syntax", 3, 4, true, undefined, "Prefer `ENV KEY=VALUE` over legacy `ENV KEY VALUE` syntax."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3210, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL031", "Instruction keyword should be UPPERCASE", 3, 4, true, undefined, "Dockerfile convention uses UPPERCASE instruction keywords (e.g., `FROM`, `RUN`, `COPY`) for readability."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3212, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3214, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL034", "Undefined ARG referenced in FROM", 0, 2, false, undefined, "Variables expanded in `FROM` must be declared with a global `ARG` before the first `FROM` (except built-in BuildKit platform args)."), new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL035", "Copying sensitive file into image", 0, 0, false, undefined, "Avoid copying `.env`, `.git`, SSH private keys, certificates/keys (`.pem`/`.key`), or credential files into image layers."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3216], 36);
+  return new _M0TPB5ArrayGRP313STW135_2d202612moondocklint3ast8RuleInfoE([_M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3492, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL002", "Possible hardcoded secret in ENV or ARG", 0, 0, false, undefined, "Avoid embedding secrets, passwords, API keys, or tokens in ENV/ARG instructions; use BuildKit secret mounts or runtime env injection."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3494, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL004", "Piping remote script directly to shell", 0, 0, false, undefined, "Piping curl/wget directly into sh/bash executes unverified remote code during build."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3496, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL006", "Overly permissive chmod (777 / a+w / o+w)", 0, 0, false, undefined, "Granting world-writable permissions (chmod 777) weakens container filesystem isolation."), new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL007", "Missing HEALTHCHECK in final stage", 2, 0, false, undefined, "Define a HEALTHCHECK instruction in the final runtime stage so orchestrators can verify container readiness."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3498, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3500, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL010", "Layer cache busting before dependency install", 1, 1, false, undefined, "Copying the entire build context (`COPY . .`) before installing dependencies invalidates the dependency cache on every source file change."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3502, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3504, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3506, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3508, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3510, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL016", "Prefer npm ci over npm install", 2, 1, false, undefined, "Use `npm ci` in Docker builds for deterministic lockfile installs and faster CI builds."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3512, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3514, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL019", "Unused build stage", 1, 2, false, undefined, "This build stage is not reachable from the final target stage via `COPY --from` or `FROM`."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3516, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3518, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3520, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3522, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3524, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3526, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3528, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3530, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3532, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL029", "Legacy ENV key value syntax", 3, 4, true, undefined, "Prefer `ENV KEY=VALUE` over legacy `ENV KEY VALUE` syntax."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3534, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL031", "Instruction keyword should be UPPERCASE", 3, 4, true, undefined, "Dockerfile convention uses UPPERCASE instruction keywords (e.g., `FROM`, `RUN`, `COPY`) for readability."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3536, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3538, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL034", "Undefined ARG referenced in FROM", 0, 2, false, undefined, "Variables expanded in `FROM` must be declared with a global `ARG` before the first `FROM` (except built-in BuildKit platform args)."), new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL035", "Copying sensitive file into image", 0, 0, false, undefined, "Avoid copying `.env`, `.git`, SSH private keys, certificates/keys (`.pem`/`.key`), or credential files into image layers."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3540, new _M0TP313STW135_2d202612moondocklint3ast8RuleInfo("MDL037", "Broad COPY with .dockerignore missing .git/.env exclusions", 1, 0, false, undefined, "When copying the entire build context (`COPY . .`), `.dockerignore` should exclude `.git` and `.env` to prevent leaking repository history and secrets."), _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3542, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3544, _M0FP313STW135_2d202612moondocklint5rules10all__rulesN6recordS3546], 40);
 }
 function _M0FP313STW135_2d202612moondocklint6report12escape__json(s) {
   const buf = _M0MPB13StringBuilder21StringBuilder_2einner(8);
@@ -10606,7 +11628,7 @@ function _M0FP313STW135_2d202612moondocklint6report20format__sarif__multi(result
   buf.val = `${buf.val}${_p$6}`;
   const _p$7 = "          \"name\": \"MoonDockLint\",\n";
   buf.val = `${buf.val}${_p$7}`;
-  const _p$8 = "          \"version\": \"0.2.0\",\n";
+  const _p$8 = "          \"version\": \"0.3.0\",\n";
   buf.val = `${buf.val}${_p$8}`;
   const _p$9 = "          \"informationUri\": \"https://github.com/STW135-2026/moondocklint\",\n";
   buf.val = `${buf.val}${_p$9}`;
@@ -11406,14 +12428,17 @@ function _M0FP313STW135_2d202612moondocklint6report19format__rules__json(catalog
   buf.val = `${buf.val}${_p$2}`;
   return buf.val;
 }
-function _M0FP213STW135_2d202612moondocklint26lint__with__config_2einner(source, config, source_name, target_stage) {
+function _M0FP213STW135_2d202612moondocklint26lint__with__policy_2einner(source, policy, source_name) {
   const df = _M0FP313STW135_2d202612moondocklint6parser13parse_2einner(source, source_name);
-  const g = _M0FP313STW135_2d202612moondocklint5graph15analyze_2einner(df, target_stage);
-  const diags = _M0FP313STW135_2d202612moondocklint5rules5check(df, g, config);
+  const g = _M0FP313STW135_2d202612moondocklint5graph15analyze_2einner(df, policy.target_stage);
+  const diags = _M0FP313STW135_2d202612moondocklint5rules19check__with__policy(df, g, policy);
   const _bind = _M0FP313STW135_2d202612moondocklint5rules14compute__score(diags);
   const _score = _bind._0;
   const _grade = _bind._1;
   return new _M0TP313STW135_2d202612moondocklint3ast10LintResult(df, g, diags, _score, _grade);
+}
+function _M0FP213STW135_2d202612moondocklint26lint__with__config_2einner(source, config, source_name, target_stage) {
+  return _M0FP213STW135_2d202612moondocklint26lint__with__policy_2einner(source, new _M0TP313STW135_2d202612moondocklint3ast10LintPolicy(config, target_stage, undefined, new _M0TPB5ArrayGsE([], 0), new _M0TPB5ArrayGsE([], 0), undefined), source_name);
 }
 function _M0FP213STW135_2d202612moondocklint12lint_2einner(source, source_name, target_stage) {
   return _M0FP213STW135_2d202612moondocklint26lint__with__config_2einner(source, _M0MP313STW135_2d202612moondocklint3ast10LintConfig7default(), source_name, target_stage);
@@ -11487,19 +12512,19 @@ function _M0FP213STW135_2d202612moondocklint16demo__dockerfile(name) {
   const _bind = _M0MPC16string6String9to__lower(name);
   switch (_bind) {
     case "buildkit": {
-      return { _0: "examples/bad_buildkit.Dockerfile", _1: _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3476 };
+      return { _0: "examples/bad_buildkit.Dockerfile", _1: _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3809 };
     }
     case "python": {
-      return { _0: "examples/bad_python.Dockerfile", _1: _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3477 };
+      return { _0: "examples/bad_python.Dockerfile", _1: _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3810 };
     }
     case "multistage": {
-      return { _0: "examples/bad_multistage.Dockerfile", _1: _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3478 };
+      return { _0: "examples/bad_multistage.Dockerfile", _1: _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3811 };
     }
     case "good": {
-      return { _0: "examples/good_go.Dockerfile", _1: _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3479 };
+      return { _0: "examples/good_go.Dockerfile", _1: _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3812 };
     }
     default: {
-      return { _0: "examples/bad_node.Dockerfile", _1: _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3480 };
+      return { _0: "examples/bad_node.Dockerfile", _1: _M0FP213STW135_2d202612moondocklint16demo__dockerfileN3srcS3813 };
     }
   }
 }
@@ -11579,6 +12604,21 @@ function _M0FP413STW135_2d202612moondocklint3web6bridge25lint__json__with__optio
   const target = target_stage === "" ? undefined : target_stage;
   return _M0FP213STW135_2d202612moondocklint12format__json(_M0FP213STW135_2d202612moondocklint26lint__with__config_2einner(source, config, name, target));
 }
+function _M0FP413STW135_2d202612moondocklint3web6bridge24lint__json__with__policy(source, filename, ignored_csv, min_severity, strict_pinning, target_stage, dockerignore_text, trusted_registries_csv, required_labels_csv) {
+  const name = filename === "" ? "Dockerfile" : filename;
+  const _bind = _M0MP313STW135_2d202612moondocklint3ast8Severity12from__string(min_severity);
+  let sev;
+  if (_bind === undefined) {
+    sev = 3;
+  } else {
+    const _Some = _bind;
+    sev = _Some;
+  }
+  const target = target_stage === "" ? undefined : target_stage;
+  const di = dockerignore_text === "" ? undefined : dockerignore_text;
+  const policy = new _M0TP313STW135_2d202612moondocklint3ast10LintPolicy(new _M0TP313STW135_2d202612moondocklint3ast10LintConfig(_M0FP413STW135_2d202612moondocklint3web6bridge19parse__ignored__csv(ignored_csv), sev, strict_pinning), target, undefined, _M0FP413STW135_2d202612moondocklint3web6bridge19parse__ignored__csv(trusted_registries_csv), _M0FP413STW135_2d202612moondocklint3web6bridge19parse__ignored__csv(required_labels_csv), di);
+  return _M0FP213STW135_2d202612moondocklint12format__json(_M0FP213STW135_2d202612moondocklint26lint__with__policy_2einner(source, policy, name));
+}
 function _M0FP413STW135_2d202612moondocklint3web6bridge11lint__sarif(source, filename) {
   const name = filename === "" ? "Dockerfile" : filename;
   return _M0FP213STW135_2d202612moondocklint13format__sarif(_M0FP213STW135_2d202612moondocklint4lint(source, name, _M0DTPC16option6OptionGOsE4None__));
@@ -11616,4 +12656,4 @@ function _M0FP413STW135_2d202612moondocklint3web6bridge9get__demo(name) {
   const _bind = _M0FP213STW135_2d202612moondocklint16demo__dockerfile(name);
   return _bind._1;
 }
-export { _M0FP413STW135_2d202612moondocklint3web6bridge10lint__json as lint_json, _M0FP413STW135_2d202612moondocklint3web6bridge25lint__json__with__options as lint_json_with_options, _M0FP413STW135_2d202612moondocklint3web6bridge11lint__sarif as lint_sarif, _M0FP413STW135_2d202612moondocklint3web6bridge14lint__markdown as lint_markdown, _M0FP413STW135_2d202612moondocklint3web6bridge12lint__github as lint_github, _M0FP413STW135_2d202612moondocklint3web6bridge16render__dag__svg as render_dag_svg, _M0FP413STW135_2d202612moondocklint3web6bridge29render__dag__svg__for__target as render_dag_svg_for_target, _M0FP413STW135_2d202612moondocklint3web6bridge20render__dag__mermaid as render_dag_mermaid, _M0FP413STW135_2d202612moondocklint3web6bridge15autofix__source as autofix_source, _M0FP413STW135_2d202612moondocklint3web6bridge13autofix__diff as autofix_diff, _M0FP413STW135_2d202612moondocklint3web6bridge17list__rules__json as list_rules_json, _M0FP413STW135_2d202612moondocklint3web6bridge9get__demo as get_demo }
+export { _M0FP413STW135_2d202612moondocklint3web6bridge10lint__json as lint_json, _M0FP413STW135_2d202612moondocklint3web6bridge25lint__json__with__options as lint_json_with_options, _M0FP413STW135_2d202612moondocklint3web6bridge24lint__json__with__policy as lint_json_with_policy, _M0FP413STW135_2d202612moondocklint3web6bridge11lint__sarif as lint_sarif, _M0FP413STW135_2d202612moondocklint3web6bridge14lint__markdown as lint_markdown, _M0FP413STW135_2d202612moondocklint3web6bridge12lint__github as lint_github, _M0FP413STW135_2d202612moondocklint3web6bridge16render__dag__svg as render_dag_svg, _M0FP413STW135_2d202612moondocklint3web6bridge29render__dag__svg__for__target as render_dag_svg_for_target, _M0FP413STW135_2d202612moondocklint3web6bridge20render__dag__mermaid as render_dag_mermaid, _M0FP413STW135_2d202612moondocklint3web6bridge15autofix__source as autofix_source, _M0FP413STW135_2d202612moondocklint3web6bridge13autofix__diff as autofix_diff, _M0FP413STW135_2d202612moondocklint3web6bridge17list__rules__json as list_rules_json, _M0FP413STW135_2d202612moondocklint3web6bridge9get__demo as get_demo }

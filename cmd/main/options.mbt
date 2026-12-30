@@ -12,13 +12,20 @@ priv struct CliOptions {
   graph_mode : String?
   target_stage : String?
   output_file : String?
+  config_file : String?
+  dockerignore_file : String?
+  trusted_registries : Array[String]
+  required_labels : Array[String]
   show_fix : Bool
   show_diff : Bool
   write_fix : Bool
   use_color : Bool
   strict_pinning : Bool
+  strict_pinning_set : Bool
   min_severity : @ast.Severity
+  min_severity_set : Bool
   fail_on : String
+  fail_on_set : Bool
   demo_name : String?
   target_files : Array[String]
   ignored_rules : Array[String]
@@ -27,43 +34,47 @@ priv struct CliOptions {
 ///|
 fn usage_text() -> String {
   let text =
-    #|MoonDockLint v0.2.0 — Pure MoonBit Dockerfile Static Analyzer & Build Graph Inspector
+    #|MoonDockLint v0.3.0 — Pure MoonBit Dockerfile Static Analyzer & Build Graph Inspector
     #|
     #|Usage:
-    #|  moondocklint [OPTIONS] <Dockerfile> [Dockerfile...]
+    #|  moondocklint [OPTIONS] <Dockerfile|-> [Dockerfile...]
     #|  moondocklint --demo [node|python|multistage|buildkit|good] [OPTIONS]
     #|  moon run cmd/main -- [OPTIONS] <Dockerfile>
     #|
     #|Options:
-    #|  -f, --format <fmt>        Output format: text (default), json, sarif, markdown, github
-    #|  -g, --graph [mode]        Render multi-stage DAG: ascii (default), mermaid, svg
-    #|      --target <stage>      Analyze reachability & runtime rules for a specific stage alias/index
-    #|  -o, --output <file>       Write formatted report or graph output to <file> (UTF-8)
-    #|      --fix                 Print auto-fixed Dockerfile to stdout
-    #|      --diff                Print unified diff of safe auto-fixes
-    #|      --write               Apply safe auto-fixes directly to target file(s)
-    #|      --ignore <ids>        Comma-separated rule IDs to ignore (e.g., MDL001,DL3007)
-    #|      --min-severity <lvl>  Minimum severity: error, warning, info, style (default)
-    #|      --strict-pinning      Upgrade unpinned package versions (MDL032) to Warning
-    #|      --fail-on <lvl>       Exit 1 when issues >= error|warning|info|style|none (default: error)
-    #|      --no-color            Disable ANSI colors in terminal output
-    #|      --rules               List all 36 built-in lint rules
-    #|      --demo [name]         Run built-in demo: node (default), python, multistage, buildkit, good
-    #|  -v, --version             Show version
-    #|  -h, --help                Show this help message
+    #|  -f, --format <fmt>              Output format: text (default), json, sarif, markdown, github
+    #|  -g, --graph [mode]              Render multi-stage DAG: ascii (default), mermaid, svg
+    #|      --target <stage>            Analyze reachability & runtime rules for a specific stage alias/index
+    #|  -o, --output <file>             Write formatted report or graph output to <file> (UTF-8)
+    #|  -c, --config <file>             Load project policy from `.moondocklint.json`
+    #|      --dockerignore <file>       Cross-check `.dockerignore` against broad `COPY . .` (MDL037)
+    #|      --trusted-registry <list>   Comma-separated allowed base image/registry prefixes (MDL038)
+    #|      --require-label <list>      Comma-separated required OCI LABEL keys on target stage (MDL039)
+    #|      --fix                       Print auto-fixed Dockerfile to stdout
+    #|      --diff                      Print unified diff of safe auto-fixes
+    #|      --write                     Apply safe auto-fixes directly to target file(s)
+    #|      --ignore <ids>              Comma-separated rule IDs to ignore (e.g., MDL001,DL3007)
+    #|      --min-severity <lvl>        Minimum severity: error, warning, info, style (default)
+    #|      --strict-pinning            Upgrade unpinned package versions (MDL032) to Warning
+    #|      --fail-on <lvl>             Exit 1 when issues >= error|warning|info|style|none (default: error)
+    #|      --no-color                  Disable ANSI colors in terminal output
+    #|      --rules                     List all 40 built-in lint rules
+    #|      --demo [name]               Run built-in demo: node (default), python, multistage, buildkit, good
+    #|  -v, --version                   Show version
+    #|  -h, --help                      Show this help message
     #|
     #|Exit codes:
     #|  0  No issues meeting --fail-on threshold (or informational command succeeded)
     #|  1  Lint issues met --fail-on threshold, or target file could not be read/written
-    #|  2  Invalid command-line arguments or unknown --target stage
+    #|  2  Invalid command-line arguments, invalid config JSON, or unknown --target stage
     #|
     #|Examples:
     #|  moondocklint examples/good_go.Dockerfile --graph
-    #|  moondocklint examples/bad_multistage.Dockerfile --graph --fail-on none
+    #|  moondocklint examples/good_go.Dockerfile --config examples/policy.moondocklint.json
+    #|  moondocklint examples/bad_node.Dockerfile --dockerignore examples/sample.dockerignore --fail-on none
     #|  moondocklint examples/bad_buildkit.Dockerfile --target dev --graph --fail-on none
-    #|  moondocklint examples/bad_multistage.Dockerfile --diff
     #|  moondocklint examples/bad_python.Dockerfile --format sarif -o results.sarif --fail-on none
-    #|  moondocklint examples/bad_node.Dockerfile --format github --fail-on none
+    #|  cat examples/good_go.Dockerfile | moondocklint - --format json
   text
 }
 
@@ -119,13 +130,20 @@ fn parse_options(raw_args : Array[String]) -> Result[CliAction, String] {
   let mut graph_mode : String? = None
   let mut target_stage : String? = None
   let mut output_file : String? = None
+  let mut config_file : String? = None
+  let mut dockerignore_file : String? = None
+  let trusted_registries : Array[String] = []
+  let required_labels : Array[String] = []
   let mut show_fix = false
   let mut show_diff = false
   let mut write_fix = false
   let mut use_color = true
   let mut strict_pinning = false
+  let mut strict_pinning_set = false
   let mut min_severity = @ast.Severity::Style
+  let mut min_severity_set = false
   let mut fail_on = "error"
+  let mut fail_on_set = false
   let mut demo_name : String? = None
   let target_files : Array[String] = []
   let ignored_rules : Array[String] = []
@@ -156,6 +174,7 @@ fn parse_options(raw_args : Array[String]) -> Result[CliAction, String] {
       }
       "--strict-pinning" => {
         strict_pinning = true
+        strict_pinning_set = true
         i = i + 1
       }
       "-f" | "--format" =>
@@ -203,6 +222,38 @@ fn parse_options(raw_args : Array[String]) -> Result[CliAction, String] {
         } else {
           return Err("--output requires a destination file path")
         }
+      "-c" | "--config" =>
+        if i + 1 < n && !args[i + 1].has_prefix("-") {
+          config_file = Some(args[i + 1])
+          i = i + 2
+        } else {
+          return Err("--config requires a JSON policy file path")
+        }
+      "--dockerignore" =>
+        if i + 1 < n && !args[i + 1].has_prefix("-") {
+          dockerignore_file = Some(args[i + 1])
+          i = i + 2
+        } else {
+          return Err("--dockerignore requires a file path")
+        }
+      "--trusted-registry" =>
+        if i + 1 < n {
+          for r in split_csv(args[i + 1]) {
+            trusted_registries.push(r)
+          }
+          i = i + 2
+        } else {
+          return Err("--trusted-registry requires comma-separated prefixes")
+        }
+      "--require-label" =>
+        if i + 1 < n {
+          for l in split_csv(args[i + 1]) {
+            required_labels.push(l)
+          }
+          i = i + 2
+        } else {
+          return Err("--require-label requires comma-separated label keys")
+        }
       "--ignore" =>
         if i + 1 < n {
           for r in split_csv(args[i + 1]) {
@@ -217,6 +268,7 @@ fn parse_options(raw_args : Array[String]) -> Result[CliAction, String] {
           match @ast.Severity::from_string(args[i + 1]) {
             Some(sev) => {
               min_severity = sev
+              min_severity_set = true
               i = i + 2
             }
             None =>
@@ -235,6 +287,7 @@ fn parse_options(raw_args : Array[String]) -> Result[CliAction, String] {
           match lvl {
             "error" | "warning" | "info" | "style" | "none" => {
               fail_on = lvl
+              fail_on_set = true
               i = i + 2
             }
             _ =>
@@ -262,6 +315,10 @@ fn parse_options(raw_args : Array[String]) -> Result[CliAction, String] {
           demo_name = Some("node")
           i = i + 1
         }
+      "-" => {
+        target_files.push("-")
+        i = i + 1
+      }
       _ =>
         if arg.has_prefix("-") {
           return Err("unknown option `\{arg}`")
@@ -273,10 +330,17 @@ fn parse_options(raw_args : Array[String]) -> Result[CliAction, String] {
   }
 
   if demo_name is None && target_files.is_empty() {
-    return Err("please specify a Dockerfile path or pass `--demo`")
+    return Err("please specify a Dockerfile path, `-` for stdin, or `--demo`")
   }
-  if write_fix && target_files.is_empty() {
-    return Err("--write requires a target file path (cannot write `--demo`)")
+  if write_fix {
+    if target_files.is_empty() {
+      return Err("--write requires a target file path (cannot write `--demo`)")
+    }
+    for tf in target_files {
+      if tf == "-" {
+        return Err("--write cannot be used with stdin (`-`)")
+      }
+    }
   }
 
   Ok(
@@ -285,13 +349,20 @@ fn parse_options(raw_args : Array[String]) -> Result[CliAction, String] {
       graph_mode,
       target_stage,
       output_file,
+      config_file,
+      dockerignore_file,
+      trusted_registries,
+      required_labels,
       show_fix,
       show_diff,
       write_fix,
       use_color,
       strict_pinning,
+      strict_pinning_set,
       min_severity,
+      min_severity_set,
       fail_on,
+      fail_on_set,
       demo_name,
       target_files,
       ignored_rules,

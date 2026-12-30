@@ -21,11 +21,45 @@ pub fn lint_with_config(
   source_name~ : String = "Dockerfile",
   target_stage~ : String? = None,
 ) -> @ast.LintResult {
+  lint_with_policy(
+    source,
+    {
+      config,
+      target_stage,
+      fail_on: None,
+      trusted_registries: [],
+      required_labels: [],
+      dockerignore: None,
+    },
+    source_name~,
+  )
+}
+
+///|
+/// Lint a Dockerfile source string with an extended `LintPolicy`
+/// (including `.dockerignore` context checks, trusted registries, and required OCI labels).
+pub fn lint_with_policy(
+  source : String,
+  policy : @ast.LintPolicy,
+  source_name~ : String = "Dockerfile",
+) -> @ast.LintResult {
   let df = @parser.parse(source, source_name~)
-  let g = @graph.analyze(df, target_stage~)
-  let diags = @rules.check(df, g, config)
+  let g = @graph.analyze(df, target_stage=policy.target_stage)
+  let diags = @rules.check_with_policy(df, g, policy)
   let (score, grade) = @rules.compute_score(diags)
   { dockerfile: df, graph: g, diagnostics: diags, score, grade, }
+}
+
+///|
+/// Parse a `.moondocklint.json` policy file into an `@ast.LintPolicy`.
+pub fn parse_policy_json(source : String) -> Result[@ast.LintPolicy, String] {
+  @parser.parse_policy_json(source)
+}
+
+///|
+/// Parse a `.dockerignore` file for build-context exclusion matching.
+pub fn parse_dockerignore(content : String) -> @parser.DockerignoreFile {
+  @parser.parse_dockerignore(content)
 }
 
 ///|
@@ -123,7 +157,7 @@ pub fn format_unified_diff(
 }
 
 ///|
-/// Return metadata for all 36 built-in lint rules.
+/// Return metadata for all 40 built-in lint rules.
 pub fn all_rules() -> Array[@ast.RuleInfo] {
   @rules.all_rules()
 }

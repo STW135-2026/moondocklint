@@ -66,12 +66,30 @@ test "end-to-end lint with custom config filters ignored rules and min severity"
 }
 
 ///|
-test "rule catalog exposes all 36 rules and valid JSON" {
+test "rule catalog exposes all 40 rules and valid JSON" {
   let catalog = @moondocklint.all_rules()
-  assert_eq(catalog.length(), 36)
+  assert_eq(catalog.length(), 40)
   let json = @moondocklint.format_rules_json()
   assert_true(json.contains("MDL001"))
-  assert_true(json.contains("MDL036"))
+  assert_true(json.contains("MDL040"))
+}
+
+///|
+test "end-to-end lint_with_policy parses JSON config and dockerignore cleanly" {
+  let cfg_json =
+    #|{
+    #|  "trusted_registries": ["golang:", "gcr.io/distroless/"],
+    #|  "required_labels": ["org.opencontainers.image.title"]
+    #|}
+  let base = match @moondocklint.parse_policy_json(cfg_json) {
+    Ok(p) => p
+    Err(e) => fail("unexpected error: \{e}")
+  }
+  let policy : @ast.LintPolicy = { ..base, dockerignore: Some(".git\n.env\n"), }
+  let (name, src) = @moondocklint.demo_dockerfile("good")
+  let res = @moondocklint.lint_with_policy(src, policy, source_name=name)
+  assert_eq(res.diagnostics.length(), 0)
+  assert_eq(res.score, 100)
 }
 
 ///|

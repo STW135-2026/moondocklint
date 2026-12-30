@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "STW135-2026/moondocklint/web/bridge"
 
 // Values
@@ -13,6 +13,8 @@ pub fn lint_github(String, String) -> String
 pub fn lint_json(String, String) -> String
 
 pub fn lint_json_with_options(String, String, String, String, Bool, String) -> String
+
+pub fn lint_json_with_policy(String, String, String, String, Bool, String, String, String, String) -> String
 
 pub fn lint_markdown(String, String) -> String
 
