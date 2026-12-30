@@ -166,3 +166,56 @@ test "parse_exec_array rejects trailing comma JSON arrays" {
   )
   assert_eq(@parser.parse_exec_array("[\"node\", \"app.js\",]"), None)
 }
+
+///|
+test "parse_dockerignore handles comments, globs, ** wildcards, and ! negation" {
+  let content =
+    #|# Ignore git and env files
+    #|.git/
+    #|.env*
+    #|!.env.example
+    #|**/*.pem
+    #|node_modules
+  let di = @parser.parse_dockerignore(content)
+  assert_eq(di.rules.length(), 5)
+  assert_true(di.is_ignored(".git"))
+  assert_true(di.is_ignored(".git/config"))
+  assert_true(di.is_ignored(".env"))
+  assert_true(di.is_ignored(".env.local"))
+  assert_false(di.is_ignored(".env.example"))
+  assert_true(di.is_ignored("certs/prod/server.pem"))
+  assert_true(di.is_ignored("node_modules/pkg/index.js"))
+  assert_false(di.is_ignored("src/main.mbt"))
+}
+
+///|
+test "parse_policy_json parses valid config and rejects malformed or unknown fields" {
+  let valid =
+    #|{
+    #|  "ignore": ["MDL007", "DL3008"],
+    #|  "min_severity": "warning",
+    #|  "strict_pinning": true,
+    #|  "fail_on": "warning",
+    #|  "target_stage": "runtime",
+    #|  "trusted_registries": ["ghcr.io/org/", "gcr.io/distroless/"],
+    #|  "required_labels": ["org.opencontainers.image.source"]
+    #|}
+  match @parser.parse_policy_json(valid) {
+    Ok(p) => {
+      assert_eq(p.config.ignored_rules, ["MDL007", "DL3008"])
+      assert_eq(p.config.min_severity, @ast.Severity::Warning)
+      assert_eq(p.config.strict_pinning, true)
+      assert_eq(p.fail_on, Some("warning"))
+      assert_eq(p.target_stage, Some("runtime"))
+      assert_eq(p.trusted_registries, ["ghcr.io/org/", "gcr.io/distroless/"])
+      assert_eq(p.required_labels, ["org.opencontainers.image.source"])
+    }
+    Err(e) => fail("unexpected config error: \{e}")
+  }
+
+  assert_true(@parser.parse_policy_json("{\"unknown\": true}") is Err(_))
+  assert_true(
+    @parser.parse_policy_json("{\"min_severity\": \"bogus\"}") is Err(_),
+  )
+  assert_true(@parser.parse_policy_json("not json") is Err(_))
+}

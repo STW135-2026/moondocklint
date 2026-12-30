@@ -1,16 +1,21 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "STW135-2026/moondocklint/parser"
 
 import {
   "STW135-2026/moondocklint/ast",
+  "moonbitlang/core/debug",
 }
 
 // Values
 pub fn parse(String, source_name? : String) -> @ast.Dockerfile
 
+pub fn parse_dockerignore(String) -> DockerignoreFile
+
 pub fn parse_exec_array(String) -> Array[String]?
 
 pub fn parse_image_ref(String) -> (String, String?, String?)
+
+pub fn parse_policy_json(String) -> Result[@ast.LintPolicy, String]
 
 pub fn split_lines(String) -> Array[String]
 
@@ -21,6 +26,18 @@ pub fn trim_ws(String) -> String
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct DockerignoreFile {
+  rules : Array[DockerignoreRule]
+}
+pub fn DockerignoreFile::is_ignored(Self, String) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DockerignoreRule {
+  pattern : String
+  negated : Bool
+  line : Int32
+}
 
 // Type aliases
 

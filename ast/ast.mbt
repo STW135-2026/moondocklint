@@ -264,6 +264,32 @@ pub fn LintConfig::allows(self : LintConfig, diag : Diagnostic) -> Bool {
 }
 
 ///|
+/// Extended enterprise policy combining `LintConfig`, target stage, `.dockerignore` text,
+/// trusted registry allowlist (`MDL038`), and required OCI labels (`MDL039`).
+#derive(Eq, Debug)
+pub(all) struct LintPolicy {
+  config : LintConfig
+  target_stage : String?
+  fail_on : String?
+  trusted_registries : Array[String]
+  required_labels : Array[String]
+  dockerignore : String?
+}
+
+///|
+/// Default lint policy with no extra registry, label, or `.dockerignore` constraints.
+pub fn LintPolicy::default() -> LintPolicy {
+  {
+    config: LintConfig::default(),
+    target_stage: None,
+    fail_on: None,
+    trusted_registries: [],
+    required_labels: [],
+    dockerignore: None,
+  }
+}
+
+///|
 /// A single stage in a multi-stage Dockerfile.
 #derive(Eq, Debug)
 pub(all) struct BuildStage {

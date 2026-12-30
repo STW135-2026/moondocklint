@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "STW135-2026/moondocklint/ast"
 
 import {
@@ -138,6 +138,17 @@ pub(all) struct LintConfig {
 pub fn LintConfig::allows(Self, Diagnostic) -> Bool
 pub fn LintConfig::default() -> Self
 pub fn LintConfig::is_ignored(Self, String) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LintPolicy {
+  config : LintConfig
+  target_stage : String?
+  fail_on : String?
+  trusted_registries : Array[String]
+  required_labels : Array[String]
+  dockerignore : String?
+}
+pub fn LintPolicy::default() -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct LintResult {
